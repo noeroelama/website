@@ -12,6 +12,7 @@ import {
   requestEventApprovalAction,
   saveEventAction,
   saveEventAfterAction,
+  saveEventRegistrationAction,
   setEventPublishedAction,
 } from "@/app/(panel)/events/actions";
 import { actionMessage } from "@/components/action-message";
@@ -51,7 +52,11 @@ import {
 } from "./events-model";
 import { Select } from "@/components/ui/select";
 import { EventCommitteePanel, type PublicFormChoice } from "./event-committee-panel";
-import { EventRegistrationPanel, type RegistrationFormChoice } from "./event-registration-panel";
+import {
+  EventRegistrationPanel,
+  registrationSetupOf,
+  type RegistrationFormChoice,
+} from "./event-registration-panel";
 import { downloadCsv } from "@/components/csv";
 
 const EVENT_PATH = "/events/";
@@ -213,6 +218,7 @@ function EventsList({
   const [view, setView] = useState<"list" | "form">("list");
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [registration, setRegistration] = useState(registrationSetupOf());
   const [form, setForm] = useState<EventForm>(EMPTY_FORM);
   const bannerInputRef = useRef<HTMLInputElement>(null);
 
@@ -359,6 +365,7 @@ function EventsList({
   const toForm = (mode: "create" | "edit", ev?: EventItem) => {
     setFormMode(mode);
     setEditingId(ev?.id ?? null);
+    setRegistration(registrationSetupOf(ev));
     setFieldErrors({});
     setForm(ev ? formFrom(ev) : { ...EMPTY_FORM, timezone: browserZone() });
     setAfter({
@@ -401,10 +408,30 @@ function EventsList({
       return;
     }
     setFieldErrors({});
+    let version = result.data.version;
+    const before = current?.registration;
+    const registrationChanged = before
+      ? registration.formId !== before.formId ||
+        registration.showOnTicket !== before.showOnTicket ||
+        registration.attendanceModes.join() !== before.attendanceModes.join()
+      : registration.formId !== "";
+    if (editingId && canEdit && registrationChanged) {
+      const saved = await saveEventRegistrationAction({
+        id: editingId,
+        version,
+        setup: registration.formId ? registration : null,
+      });
+      if (!saved.ok) {
+        fail(saved);
+        router.refresh(); // the event itself is saved: show its new version
+        return;
+      }
+      version = saved.data.version;
+    }
     if (ask) {
       const asked = await requestEventApprovalAction({
         id: result.data.id,
-        version: result.data.version,
+        version,
       });
       if (!asked.ok) {
         fail(asked);
@@ -908,6 +935,27 @@ function EventsList({
               {errorFor("slug")}
             </div>
 
+            {editing && canEdit ? (
+              <div className="admin-field">
+                <label className="admin-field__label" htmlFor="event-reg-form">
+                  Registration Form
+                </label>
+                <Select
+                  id="event-reg-form"
+                  className="admin-select"
+                  value={registration.formId}
+                  onChange={(e) => setRegistration({ ...registration, formId: e.target.value })}
+                >
+                  <option value="">None</option>
+                  {forms.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.title} ({f.status})
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            ) : null}
+
             <div className="admin-field admin-form-grid__full">
               <label className="admin-field__label" htmlFor="event-desc">
                 Description *
@@ -1174,8 +1222,9 @@ function EventsList({
             <EventRegistrationPanel
               key={`${editing.id}:${editing.version}`}
               event={editing}
-              forms={forms}
               canEdit={canEdit}
+              setup={registration}
+              onSetup={setRegistration}
               canSeeRegistrants={canSeeRegistrants || serving[editing.id] !== undefined}
               canCheckPayments={canCheckPayments}
               publicBase={publicBase}

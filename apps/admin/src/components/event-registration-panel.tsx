@@ -8,13 +8,11 @@ import {
   createEventShortLinkAction,
   listEventRegistrantsAction,
   rejectEventPaymentAction,
-  saveEventRegistrationAction,
   verifyEventPaymentAction,
 } from "@/app/(panel)/events/actions";
 import { actionMessage } from "@/components/action-message";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
-import { Select } from "@/components/ui/select";
 import { EventFeePanel } from "./event-fee-panel";
 import type { EventItem } from "./events-model";
 import type { RegistrantRow } from "@/server/event-registration";
@@ -25,6 +23,19 @@ export interface RegistrationFormChoice {
   status: string;
 }
 
+/** What the event form saves with the event: the form, who may attend how, the ticket note. */
+export interface RegistrationSetup {
+  formId: string;
+  attendanceModes: readonly AttendanceMode[];
+  showOnTicket: string;
+}
+
+export const registrationSetupOf = (event?: EventItem): RegistrationSetup => ({
+  formId: event?.registration?.formId ?? "",
+  attendanceModes: event?.registration?.attendanceModes ?? ["online", "onsite"],
+  showOnTicket: event?.registration?.showOnTicket ?? "",
+});
+
 interface Registrants {
   columns: readonly string[];
   rows: readonly RegistrantRow[];
@@ -33,21 +44,18 @@ interface Registrants {
 /** The questions people answer to register, the way to reach them, and who answered (N1.2). */
 export function EventRegistrationPanel(props: {
   event: EventItem;
-  forms: readonly RegistrationFormChoice[];
   canEdit: boolean;
+  setup: RegistrationSetup;
+  onSetup: (setup: RegistrationSetup) => void;
   canSeeRegistrants: boolean;
   canCheckPayments: boolean;
   publicBase: string;
   show: (message: string) => void;
 }) {
-  const { event, forms, canEdit, canSeeRegistrants, canCheckPayments, publicBase, show } = props;
+  const { event, canEdit, setup, onSetup, canSeeRegistrants, canCheckPayments, publicBase, show } =
+    props;
   const router = useRouter();
   const saved = event.registration;
-  const [formId, setFormId] = useState(saved?.formId ?? "");
-  const [modes, setModes] = useState<readonly AttendanceMode[]>(
-    saved?.attendanceModes ?? ["online", "onsite"],
-  );
-  const [onTicket, setOnTicket] = useState(saved?.showOnTicket ?? "");
   const [version, setVersion] = useState(event.version);
   const [shortUrl, setShortUrl] = useState(saved?.shortUrl ?? null);
   const [qr, setQr] = useState<string | null>(null);
@@ -74,24 +82,6 @@ export function EventRegistrationPanel(props: {
     done(result.data);
     router.refresh();
   };
-
-  const save = (withForm: boolean) =>
-    run(
-      () =>
-        saveEventRegistrationAction({
-          id: event.id,
-          version,
-          setup: withForm ? { formId, attendanceModes: modes, showOnTicket: onTicket } : null,
-        }),
-      () => {
-        if (!withForm) {
-          setFormId("");
-          setShortUrl(null);
-          setQr(null);
-        }
-        show(withForm ? "Registration form saved" : "Back to one-click registration");
-      },
-    );
 
   const makeShortLink = () =>
     run(
@@ -200,32 +190,24 @@ export function EventRegistrationPanel(props: {
 
   return (
     <fieldset className="admin-form-grid__full admin-event-registration">
-      <legend className="admin-field__label">Registration form</legend>
+      <legend className="admin-field__label">Registration</legend>
       {canEdit ? (
         <>
-          <div className="admin-field">
-            <label className="admin-field__label" htmlFor="event-reg-form">
-              Questions people answer to register
-            </label>
-            <Select id="event-reg-form" value={formId} onChange={(e) => setFormId(e.target.value)}>
-              <option value="">No form: one-click registration</option>
-              {forms.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.title} ({f.status})
-                </option>
-              ))}
-            </Select>
-          </div>
-          {formId ? (
+          {setup.formId ? (
             <>
               <div className="admin-question__flags">
                 {ATTENDANCE_MODES.map((m) => (
                   <label key={m} className="admin-check-label">
                     <input
                       type="checkbox"
-                      checked={modes.includes(m)}
+                      checked={setup.attendanceModes.includes(m)}
                       onChange={(e) =>
-                        setModes(e.target.checked ? [...modes, m] : modes.filter((x) => x !== m))
+                        onSetup({
+                          ...setup,
+                          attendanceModes: e.target.checked
+                            ? [...setup.attendanceModes, m]
+                            : setup.attendanceModes.filter((x) => x !== m),
+                        })
                       }
                     />
                     {m === "online" ? "Online" : "On site"}
@@ -241,38 +223,27 @@ export function EventRegistrationPanel(props: {
                   className="admin-input"
                   type="text"
                   maxLength={200}
-                  value={onTicket}
-                  onChange={(e) => setOnTicket(e.target.value)}
+                  value={setup.showOnTicket}
+                  onChange={(e) => onSetup({ ...setup, showOnTicket: e.target.value })}
                 />
               </div>
             </>
           ) : null}
-          <div className="admin-form-actions">
-            <Button
-              variant="outline"
-              size="sm"
-              icon="check"
-              disabled={busy || (formId === "" && saved === null)}
-              onClick={() => void save(formId !== "")}
-            >
-              {formId === "" ? "Remove the form" : "Save form"}
-            </Button>
-            {saved ? (
-              <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => void makeShortLink()}
-                >
-                  {shortUrl ? "Show short link and QR" : "Create short link and QR"}
-                </Button>
-                <a className="admin-link" href={practiceUrl} target="_blank" rel="noreferrer">
-                  Try the form
-                </a>
-              </>
-            ) : null}
-          </div>
+          {saved ? (
+            <div className="admin-form-actions">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => void makeShortLink()}
+              >
+                {shortUrl ? "Show short link and QR" : "Create short link and QR"}
+              </Button>
+              <a className="admin-link" href={practiceUrl} target="_blank" rel="noreferrer">
+                Try the form
+              </a>
+            </div>
+          ) : null}
           {shortUrl ? (
             <p className="admin-event-registration__link">
               <a className="admin-link" href={shortUrl} target="_blank" rel="noreferrer">

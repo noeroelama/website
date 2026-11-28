@@ -204,7 +204,7 @@ export function EventCommitteePanel(props: {
     <fieldset className="admin-form-grid__full admin-event-committee">
       <legend className="admin-field__label">Committee</legend>
       {divisions.length === 0 ? (
-        <p>
+        <p className="admin-event-committee__inline">
           Start from a template:{" "}
           {(Object.keys(COMMITTEE_TEMPLATES) as Array<keyof typeof COMMITTEE_TEMPLATES>).map(
             (k) => (
@@ -216,7 +216,7 @@ export function EventCommitteePanel(props: {
         </p>
       ) : null}
       {divisions.map((d, i) => (
-        <div key={d.id} className="admin-form-grid">
+        <div key={d.id} className="admin-event-committee__row">
           <div className="admin-field">
             <label className="admin-field__label" htmlFor={`division-name-${d.id}`}>
               {i === 0 ? "Event board" : "Division"}
@@ -294,7 +294,7 @@ export function EventCommitteePanel(props: {
       ) : null}
       <h3 className="admin-section-title">People</h3>
       {members.map((m, i) => (
-        <div key={m.userId ?? `${m.name}-${i}`} className="admin-form-grid">
+        <div key={m.userId ?? `${m.name}-${i}`} className="admin-event-committee__row">
           <span className="admin-table__title">
             {m.shownName}
             {m.userId ? "" : " (outside helper)"}
@@ -334,22 +334,24 @@ export function EventCommitteePanel(props: {
         <label className="admin-field__label" htmlFor="committee-search">
           Find an account (name or e-mail)
         </label>
-        <input
-          id="committee-search"
-          className="admin-input"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={query.trim().length < 2}
-          onClick={() => void search()}
-        >
-          Search
-        </Button>
+        <div className="admin-event-committee__inline">
+          <input
+            id="committee-search"
+            className="admin-input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={query.trim().length < 2}
+            onClick={() => void search()}
+          >
+            Search
+          </Button>
+        </div>
       </div>
-      <ul>
+      <ul className="admin-event-committee__found">
         {found.map((p) => (
           <li key={p.uid}>
             <Button
@@ -369,20 +371,24 @@ export function EventCommitteePanel(props: {
         <label className="admin-field__label" htmlFor="committee-helper">
           Or type the name of a helper without an account
         </label>
-        <input
-          id="committee-helper"
-          className="admin-input"
-          value={helper}
-          onChange={(e) => setHelper(e.target.value)}
-        />
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={helper.trim() === ""}
-          onClick={() => addMember({ userId: null, name: helper.trim(), shownName: helper.trim() })}
-        >
-          Add helper
-        </Button>
+        <div className="admin-event-committee__inline">
+          <input
+            id="committee-helper"
+            className="admin-input"
+            value={helper}
+            onChange={(e) => setHelper(e.target.value)}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={helper.trim() === ""}
+            onClick={() =>
+              addMember({ userId: null, name: helper.trim(), shownName: helper.trim() })
+            }
+          >
+            Add helper
+          </Button>
+        </div>
       </div>
       <h3 className="admin-section-title">Applications</h3>
       <p className="admin-field__hint">
@@ -390,7 +396,7 @@ export function EventCommitteePanel(props: {
         committee applications. Save the committee, then place the answers below.
       </p>
       {links.map((link, i) => (
-        <div key={link.formId} className="admin-form-grid">
+        <div key={link.formId} className="admin-event-committee__row">
           <Select
             aria-label="Form"
             value={link.formId}
@@ -443,7 +449,7 @@ export function EventCommitteePanel(props: {
         Link a form
       </Button>
       <h3 className="admin-section-title">Evaluation</h3>
-      <div className="admin-form-grid">
+      <div className="admin-event-committee__stack">
         <div className="admin-field">
           <label className="admin-field__label" htmlFor="eval-form">
             Participant evaluation (a public form; answered with an account it counts for the
@@ -497,24 +503,26 @@ export function EventCommitteePanel(props: {
         {evaluation.committeeFormId ? (
           <div className="admin-field">
             <span className="admin-field__label">Window after the event</span>
-            {[3, 7, 14].map((days) => (
-              <Button
-                key={days}
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setEvaluation({
-                    ...evaluation,
-                    committeeOpensAt: startsAt,
-                    committeeClosesAt: new Date(
-                      new Date(startsAt).getTime() + days * DAY,
-                    ).toISOString(),
-                  })
-                }
-              >
-                +{days} days
-              </Button>
-            ))}
+            <div className="admin-event-committee__inline">
+              {[3, 7, 14].map((days) => (
+                <Button
+                  key={days}
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setEvaluation({
+                      ...evaluation,
+                      committeeOpensAt: startsAt,
+                      committeeClosesAt: new Date(
+                        new Date(startsAt).getTime() + days * DAY,
+                      ).toISOString(),
+                    })
+                  }
+                >
+                  +{days} days
+                </Button>
+              ))}
+            </div>
             <span className="admin-field__hint">
               {evaluation.committeeClosesAt
                 ? `Open until ${evaluation.committeeClosesAt.slice(0, 10)}`
@@ -523,12 +531,20 @@ export function EventCommitteePanel(props: {
           </div>
         ) : null}
       </div>
-      <Button variant="outline" size="sm" icon="check" disabled={busy} onClick={() => void save()}>
-        Save committee
-      </Button>
-      <Button variant="outline" size="sm" onClick={() => void loadApplicants()}>
-        Show applicants
-      </Button>
+      <div className="admin-form-actions">
+        <Button variant="outline" size="sm" onClick={() => void loadApplicants()}>
+          Show applicants
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          icon="check"
+          disabled={busy}
+          onClick={() => void save()}
+        >
+          Save committee
+        </Button>
+      </div>
       {applicants?.map((form) => (
         <div key={form.formId}>
           <h4 className="admin-section-title">
@@ -538,7 +554,7 @@ export function EventCommitteePanel(props: {
           {form.rows.map((row) => {
             const pick = choice[row.responseId] ?? { divisionId: first, seat: "member" as const };
             return (
-              <div key={row.responseId} className="admin-form-grid">
+              <div key={row.responseId} className="admin-event-committee__row">
                 <div>
                   <span className="admin-table__title">{row.name || row.email}</span>
                   <span className="admin-table__sub">

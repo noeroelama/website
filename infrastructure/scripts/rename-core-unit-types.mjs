@@ -16,6 +16,8 @@ if (!process.env.DATABASE_URL) {
   process.exit(2);
 }
 
+// The store's own imports leave out ".ts"; this lets plain `node` load them.
+await import("./ts-register.mjs");
 const { getDatabase } = await import("../../packages/db/src/sql/store.ts");
 const db = getDatabase({ url: process.env.DATABASE_URL });
 const mapRef = db.collection("settings").doc("appointmentRoles");
