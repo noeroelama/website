@@ -119,6 +119,35 @@ describe("per-IP rate limiting", () => {
     expect((await guardRequest(from("198.51.100.7"), o)).blocked).toBeNull();
   });
 
+  it("answers a browser page with a readable HTML page; API calls and the gateway keep JSON", async () => {
+    const policy = { perMinute: 1, perDay: 10_000, throttleDelayMs: 0 };
+    const from = (path: string, accept = "text/html,application/xhtml+xml") =>
+      req(path, {
+        headers: { "x-real-ip": "203.0.113.9", "sec-fetch-site": "same-origin", accept },
+      });
+    const site = opts({ policy, now: () => new Date("2026-10-07T10:00:20Z") });
+    await guardRequest(from("/news"), site);
+    const page = (await guardRequest(from("/news"), site)).blocked;
+    expect(page?.status).toBe(429);
+    expect(page?.headers.get("content-type")).toContain("text/html");
+    expect(page?.headers.get("retry-after")).toBe("40");
+    expect(page?.headers.get("cache-control")).toBe("no-store");
+    const html = (await page?.text()) ?? "";
+    expect(html).toContain("<title>Too many requests</title>");
+    expect(html).toContain("40 seconds");
+    expect(
+      (await guardRequest(from("/news", "*/*"), site)).blocked?.headers.get("content-type"),
+    ).toContain("application/json");
+    expect(
+      (await guardRequest(from("/api/x"), site)).blocked?.headers.get("content-type"),
+    ).toContain("application/json");
+    const gateway = opts({ policy, mode: "public-api" });
+    await guardRequest(from("/v1/events"), gateway);
+    expect(
+      (await guardRequest(from("/v1/events"), gateway)).blocked?.headers.get("content-type"),
+    ).toContain("application/json");
+  });
+
   it("extra limits count only their own requests (verification: 20/minute)", async () => {
     const o = opts({
       now: () => new Date("2026-10-07T10:00:45Z"),

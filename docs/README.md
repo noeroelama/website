@@ -49,7 +49,7 @@ and link to it from the others.
 | Admin page pattern (list, add/edit form, confirm, labels)              | [apps/admin/docs/admin-shell.md](../apps/admin/docs/admin-shell.md)                         |
 | Role Manager: people, invites, roles (staff second sign-in method)     | [apps/admin/docs/users-and-roles.md](../apps/admin/docs/users-and-roles.md)                 |
 | Design tokens (colours, Poppins type scale, spacing)                   | [packages/ui/docs/design-tokens.md](../packages/ui/docs/design-tokens.md)                   |
-| Error pages (401, 403, 404, 500)                                       | [packages/ui/docs/error-pages.md](../packages/ui/docs/error-pages.md)                       |
+| Error pages (403, 404, 410, 429, 500, 503, offline)                    | [packages/ui/docs/error-pages.md](../packages/ui/docs/error-pages.md)                       |
 
 Add a row here when you add a feature doc.
 

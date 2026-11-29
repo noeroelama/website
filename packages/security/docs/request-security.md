@@ -12,7 +12,8 @@ action (`src/proxy.ts` in web/admin/store, `requestGuard` middleware in the gate
 2. **Per-IP rate limit** — 100 requests/minute and 10,000 requests/day per client IP.
    10,000/day is far beyond normal use, so after it the client is **not blocked**: every further
    request that day is delayed by **500 ms** (`throttleDelayMs`) until 00:00 UTC. The 100/minute
-   limit always applies: over it the response is `429` with `Retry-After`. Responses carry
+   limit always applies: over it the response is `429` with `Retry-After` (a readable HTML page
+   for a browser opening a page on web/admin/store, JSON otherwise). Responses carry
    `RateLimit-Limit` and `RateLimit-Remaining`. Gateway API keys also have their own per-key minute limit.
 3. **Private caching** — private paths get `Cache-Control: private, no-store`
    (web: `/api/`, `/settings`; store: `/api/`, `/account`, `/cart`, `/checkout`; admin and gateway: everything).
