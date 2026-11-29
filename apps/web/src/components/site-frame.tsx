@@ -6,6 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { LEGAL_VERSION } from "@/i18n/dictionaries";
 import { getAppUrls } from "@/server/env";
 import { getSignedInUser } from "@/server/session";
+import { HeaderScroll } from "./header-scroll";
 import { AccountFallback, LoginChip, SiteAccount } from "./site-account";
 import { SocialLinks } from "./social-links";
 import { SiteNav } from "./site-nav";
@@ -39,6 +40,7 @@ export function SiteHeader({ t }: { t: Dictionary }) {
   ] as const;
   return (
     <header className="site-header">
+      <HeaderScroll />
       <div className="site-frame__inner site-header__inner">
         <Logo t={t} />
         <SiteNav label={t.nav.label} links={links} />

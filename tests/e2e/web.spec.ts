@@ -99,3 +99,23 @@ test("document verification: the code page needs no sign-in and is never indexed
   const bad = await (await request.get("/verify?code=not-a-code")).text();
   expect(bad).toContain("8F3KM-QRTVW");
 });
+
+test("header sticks to the top, hides on scroll down and returns on scroll up", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const header = page.locator(".site-header");
+  await expect(header).toHaveCSS("position", "sticky");
+  await page.mouse.wheel(0, 1200);
+  await expect(page.locator("html")).toHaveAttribute("data-header-hidden", "");
+  await page.mouse.wheel(0, -200);
+  await expect(page.locator("html")).not.toHaveAttribute("data-header-hidden");
+});
+
+test("page content is at least as tall as the screen", async ({ page }) => {
+  await page.goto("/privacy");
+  const main = await page
+    .locator("body > main")
+    .evaluate((el) => el.getBoundingClientRect().height);
+  expect(main).toBeGreaterThanOrEqual(page.viewportSize()?.height ?? 0);
+});
