@@ -70,9 +70,11 @@ test("sign-in, sign-up and password-reset pages are available", async ({ request
 test("the settings pages require a session", async ({ request }) => {
   const old = await request.get("/account/profile?next=/events", { maxRedirects: 0 });
   expect(old.headers()["location"]).toContain("/settings/profile?next=");
-  const response = await request.get("/settings/account", { maxRedirects: 0 });
-  expect(response.status()).toBe(307);
-  expect(response.headers()["location"]).toContain("/login");
+  for (const tab of ["account", "certificates"]) {
+    const response = await request.get(`/settings/${tab}`, { maxRedirects: 0 });
+    expect(response.status(), tab).toBe(307);
+    expect(response.headers()["location"], tab).toContain("/login");
+  }
 });
 
 test("the language switch shows English after the lang cookie is set", async ({ request }) => {
@@ -111,10 +113,73 @@ test("header sticks to the top, hides on scroll down and returns on scroll up", 
   await expect(page.locator("html")).not.toHaveAttribute("data-header-hidden");
 });
 
+test("header is transparent at the top of Home and About only", async ({ page }) => {
+  const transparent = "rgba(0, 0, 0, 0)";
+  for (const path of ["/", "/about"]) {
+    await page.goto(path);
+    const header = page.locator(".site-header");
+    await expect(header, path).toHaveCSS("background-color", transparent);
+    await page.mouse.wheel(0, 300);
+    await expect(header, path).not.toHaveCSS("background-color", transparent);
+  }
+  await page.goto("/privacy");
+  await expect(page.locator(".site-header")).not.toHaveCSS("background-color", transparent);
+});
+
 test("page content is at least as tall as the screen", async ({ page }) => {
   await page.goto("/privacy");
   const main = await page
     .locator("body > main")
     .evaluate((el) => el.getBoundingClientRect().height);
   expect(main).toBeGreaterThanOrEqual(page.viewportSize()?.height ?? 0);
+});
+
+test.describe("About mission scroll effect", () => {
+  test("pins and stacks the missions by default", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.locator(".site-about__missions")).toHaveClass(/is-stacked/);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("keeps the plain mission list", async ({ page }) => {
+      await page.goto("/about");
+      await expect(page.locator(".site-about__missions li").first()).toBeVisible();
+      await expect(page.locator(".site-about__missions")).not.toHaveClass(/is-stacked/);
+    });
+  });
+});
+
+test.describe("Universe backdrop on home and about", () => {
+  // the canvas width attribute is set by the component once it has measured the screen
+  const drawn = /^[1-9]\d*$/;
+
+  for (const path of ["/", "/about"]) {
+    test(`${path} draws the particle field behind the content`, async ({ page }) => {
+      await page.goto(path);
+      const canvas = page.locator("canvas.universe__cosmos");
+      await expect(canvas).toHaveAttribute("aria-hidden", "true");
+      await expect(canvas).toHaveAttribute("width", drawn);
+    });
+  }
+
+  test("a holographic card tilts toward the mouse", async ({ page }) => {
+    await page.goto("/");
+    const card = page.locator(".home-welcome__inner.holo");
+    await card.hover({ position: { x: 10, y: 10 } });
+    await expect(card).toHaveAttribute("style", /--holo-ry/);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("draws one still frame and does not tilt cards", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator("canvas.universe__cosmos")).toHaveAttribute("width", drawn);
+      const card = page.locator(".home-welcome__inner.holo");
+      await card.hover({ position: { x: 10, y: 10 } });
+      await expect(card).not.toHaveAttribute("style", /--holo-ry/);
+    });
+  });
 });

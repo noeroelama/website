@@ -41,17 +41,18 @@ describe("University directory", () => {
 
     const directory = await buildUniversityDirectory(
       [
-        { countryCode: "JP", slug: "jepang" },
-        { countryCode: "KR", slug: "korea" },
-        { countryCode: "NZ", slug: "selandia-baru" },
+        { countryCode: "JP" },
+        { countryCode: "KR" },
+        { countryCode: "NZ" },
       ],
       store,
     );
 
-    expect(directory.map((c) => [c.slug, c.campuses.map((u) => u.name)])).toEqual([
-      ["jepang", ["Tokyo Univ"]],
-      ["korea", ["Seoul Univ"]],
+    expect(directory.map((c) => [c.countryCode, c.campuses.map((u) => u.name)])).toEqual([
+      ["JP", ["Tokyo Univ"]],
+      ["KR", ["Seoul Univ"]],
     ]);
     expect(JSON.stringify(directory)).not.toContain("Waseda");
+    expect(directory[0]).not.toHaveProperty("slug");
   });
 });

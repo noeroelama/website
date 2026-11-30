@@ -463,6 +463,9 @@ importers:
       '@website/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      gsap:
+        specifier: 3.15.1
+        version: 3.15.1
       next:
         specifier: 16.3.8
         version: 16.3.8(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -601,6 +604,10 @@ importers:
         version: 2.16.2
 
   packages/ui:
+    dependencies:
+      gsap:
+        specifier: 3.15.1
+        version: 3.15.1
     devDependencies:
       '@types/react':
         specifier: 19.3.0
@@ -2252,6 +2259,9 @@ packages:
   globals@16.4.0:
     resolution: {integrity: sha512-ob/2LcVVaVGCYN+r14cnwnoDPUufjiYgSqRhiFD0Q1iI4Odora5RE8Iv1D24hAz5oMophRGkGz+yuvQmmUMnMw==}
     engines: {node: '>=18'}
+
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   has-flag@4.0.0:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
@@ -4499,6 +4509,8 @@ snapshots:
   globals@14.0.0: {}
 
   globals@16.4.0: {}
+
+  gsap@3.15.1: {}
 
   has-flag@4.0.0: {}
 

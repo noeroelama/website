@@ -33,6 +33,7 @@ const id = {
     profile: "Profil",
     account: "Akun",
     settings: "Pengaturan",
+    dashboard: "Dashboard",
     logout: "Keluar",
     signOutFailed: "Gagal keluar. Silakan coba lagi.",
   },
@@ -95,10 +96,15 @@ const id = {
     heroTitle: "Menyatukan Pelajar Indonesia di Asia & Oseania",
     heroSubtitle: "Menghubungkan pelajar Indonesia di seluruh Asia & Oseania",
     heroCta: "Pelajari Lebih Lanjut",
-    eventsHeading: "Acara Terbaru",
+    eventsHeading: "Acara Sebelumnya",
+    eventsReadMore: "Baca selengkapnya",
+    eventsUpcomingHeading: "Acara Mendatang",
+    eventsAll: "Lihat Acara",
+    scrollPrevious: "Geser ke kiri",
+    scrollNext: "Geser ke kanan",
     newsHeading: "Berita Terbaru",
-    readMore: "Baca",
-    register: "Daftar",
+    newsAll: "Lihat Berita",
+    exploreMore: "Jelajahi lebih banyak",
     welcomeHeading: "Sambutan Sekretaris Jenderal",
     welcomeQuote:
       "“Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\n\nSed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.”",
@@ -113,31 +119,6 @@ const id = {
       phone: "Telepon",
       social: "Media sosial",
     },
-    fallbackEvents: [
-      {
-        title: "Forum Diskusi",
-        desc: "Diskusi antar pelajar se-Asia & Oseania tentang inovasi dan budaya.",
-      },
-      {
-        title: "Webinar Karier",
-        desc: "Berbagi pengalaman studi dan karier bersama alumni lintas negara.",
-      },
-      {
-        title: "Festival Budaya",
-        desc: "Merayakan keberagaman budaya Nusantara bersama keluarga besar PPI.",
-      },
-    ],
-    fallbackNews: [
-      {
-        title: "Berita Perhimpunan",
-        desc: "Kabar terbaru dari perhimpunan pelajar Indonesia di kawasan.",
-      },
-      {
-        title: "Kegiatan Anggota",
-        desc: "Cerita dan dokumentasi kegiatan anggota dari berbagai negara.",
-      },
-      { title: "Pengumuman", desc: "Informasi penting untuk anggota dan calon anggota." },
-    ],
   },
   pages: {
     news: "Blog & Artikel",
@@ -324,7 +305,6 @@ const id = {
       others: "Lainnya",
     },
     detail: {
-      back: "Kembali ke Peta",
       email: "E-mail",
       phone: "Telepon",
       instagram: "Instagram",
@@ -1230,6 +1210,7 @@ const en: Dictionary = {
     profile: "Profile",
     account: "Account",
     settings: "Settings",
+    dashboard: "Dashboard",
     logout: "Log out",
     signOutFailed: "Could not sign out. Please try again.",
   },
@@ -1293,10 +1274,15 @@ const en: Dictionary = {
     heroSubtitle:
       "Building bonds, sharing knowledge, and celebrating Indonesian culture across the region.",
     heroCta: "Learn More",
-    eventsHeading: "Latest Events",
+    eventsHeading: "Our Past Events",
+    eventsReadMore: "Read more",
+    eventsUpcomingHeading: "Upcoming Events",
+    eventsAll: "View Events",
+    scrollPrevious: "Scroll left",
+    scrollNext: "Scroll right",
     newsHeading: "Latest News",
-    readMore: "Read",
-    register: "Register",
+    newsAll: "View News",
+    exploreMore: "Explore more",
     welcomeHeading: "A Word from the Secretary General",
     welcomeQuote:
       "“Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\n\nSed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.”",
@@ -1311,34 +1297,6 @@ const en: Dictionary = {
       phone: "Phone",
       social: "Social media",
     },
-    fallbackEvents: [
-      {
-        title: "Discussion Forum",
-        desc: "A discussion among students across Asia & Oceania on innovation and culture.",
-      },
-      {
-        title: "Career Webinar",
-        desc: "Insights into studying and working abroad from alumni across the region.",
-      },
-      {
-        title: "Cultural Festival",
-        desc: "Celebrating Indonesia's rich cultural diversity with the PPI family.",
-      },
-    ],
-    fallbackNews: [
-      {
-        title: "Association News",
-        desc: "The latest from Indonesian student associations across the region.",
-      },
-      {
-        title: "Member Activities",
-        desc: "Stories and photos from members' activities in different countries.",
-      },
-      {
-        title: "Announcements",
-        desc: "Important information for members and prospective members.",
-      },
-    ],
   },
   pages: {
     news: "Blog & Article",
@@ -1524,7 +1482,6 @@ const en: Dictionary = {
       others: "Others",
     },
     detail: {
-      back: "Back to Map",
       email: "Email",
       phone: "Phone",
       instagram: "Instagram",

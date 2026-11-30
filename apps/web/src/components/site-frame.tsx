@@ -1,11 +1,12 @@
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import { ORGANISATION_NAME } from "@website/domain/shared";
+import { canAccessAdmin } from "@website/permissions";
 import { initials } from "@website/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { LEGAL_VERSION } from "@/i18n/dictionaries";
 import { getAppUrls } from "@/server/env";
-import { getSignedInUser } from "@/server/session";
+import { getSignedInUser, users } from "@/server/session";
 import { HeaderScroll } from "./header-scroll";
 import { AccountFallback, LoginChip, SiteAccount } from "./site-account";
 import { SocialLinks } from "./social-links";
@@ -56,11 +57,14 @@ async function HeaderAccount({ t }: { t: Dictionary }) {
   const user = await getSignedInUser();
   if (!user) return <LoginChip t={t.account} forget />;
   const name = user.name ?? user.email ?? t.account.menu;
+  const principal = await users().findPrincipalByUid(user.uid);
+  const adminUrl = principal && canAccessAdmin(principal) ? (getAppUrls().ADMIN_URL ?? null) : null;
   return (
     <SiteAccount
       name={name}
       initials={initials(name)}
       picture={user.picture ?? null}
+      adminUrl={adminUrl}
       t={t.account}
     />
   );

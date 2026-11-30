@@ -58,7 +58,7 @@ These members are display data for the cabinet page only — not accounts and no
   these fields existed read as 0 / none / "none".
 - Country: 2-letter ISO code (upper-cased); time zone: IANA name; links http(s); at most 5 other
   links.
-- Public chapter profile (the detail page `/map/[slug]`, user): `description` (long text),
+- Public chapter profile (the chapter card on `/map`, user): `description` (long text),
   `role` (the contact person's role, e.g. "Ketua", shown with the name) and `phone` are chapter
   fields like the rest — the page reads only the chapter document, nothing is hardcoded.
 - One reader list (`listActive`) drives the map, the About list, the count and the `/map`

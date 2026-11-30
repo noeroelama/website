@@ -44,6 +44,8 @@ export function SiteAccount(props: {
   name: string;
   initials: string;
   picture: string | null;
+  /** Set only for people who can open the admin app: adds its Dashboard to the menu. */
+  adminUrl?: string | null;
   t: Labels;
 }) {
   const [open, setOpen] = useState(false);
@@ -140,6 +142,11 @@ export function SiteAccount(props: {
           className="site-account-menu"
           onKeyDown={onMenuKeyDown}
         >
+          {props.adminUrl ? (
+            <a role="menuitem" href={props.adminUrl}>
+              {props.t.dashboard}
+            </a>
+          ) : null}
           <a role="menuitem" href="/settings/profile">
             {props.t.profile}
           </a>

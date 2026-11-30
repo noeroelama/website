@@ -30,3 +30,27 @@ export function NewsCards({ items, t }: { items: readonly PublicNews[]; t: Dicti
     </ul>
   );
 }
+
+/** The home "Latest News" cards: the same tall photo card as the past events. */
+export function NewsRailCards({ items, t }: { items: readonly PublicNews[]; t: Dictionary }) {
+  return items.map((n) => (
+    <li key={n.slug} className="past-event">
+      {n.featuredImage && (
+        // eslint-disable-next-line @next/next/no-img-element -- Storage serves a sized WebP
+        <img className="past-event__image" src={n.featuredImage.url} alt="" loading="lazy" />
+      )}
+      <div className="past-event__body">
+        <span className="past-event__tag">{t.news.categories[n.category]}</span>
+        <h3 className="past-event__title">{n.title}</h3>
+        <p className="past-event__date">{formatEventDate(n.publishAt, "UTC")}</p>
+        <a
+          className="past-event__action"
+          href={`/news/${n.slug}`}
+          aria-label={`${t.home.eventsReadMore}: ${n.title}`}
+        >
+          {t.home.eventsReadMore}
+        </a>
+      </div>
+    </li>
+  ));
+}

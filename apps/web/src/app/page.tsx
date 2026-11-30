@@ -1,21 +1,20 @@
 import { cookies } from "next/headers";
 import { Suspense } from "react";
-import { Highlights } from "@/components/highlights";
+import { CardRail, RailMoreCard } from "@/components/card-rail";
+import { PastEventCards } from "@/components/event-cards";
+import { NewsRailCards } from "@/components/news-cards";
 import { NewsletterField } from "@/components/newsletter-field";
 import { PpiSlider } from "@/components/ppi-slider";
-import { HomeCardsSkeleton, LinesSkeleton } from "@/components/site-skeleton";
+import { HeroParallax } from "@/components/scroll-motion";
+import { Universe } from "@/components/universe";
+import { HomeCardsSkeleton, HomeEventsSkeleton, LinesSkeleton } from "@/components/site-skeleton";
 import { DICTIONARIES, LANG_COOKIE, languageFrom } from "@/i18n/dictionaries";
 import { Localized } from "@/i18n/localized";
+import { homeEvents } from "@/lib/event-query";
 import { publicEvents } from "@/server/events";
 import { publicNews } from "@/server/news";
 import { publicSponsors } from "@/server/sponsors";
 import { logger } from "@/server/session";
-
-interface FeaturedCard {
-  title: string;
-  desc: string;
-  href: string;
-}
 
 /** The sponsors of the active period, from the directory; nothing is shown while there are none. */
 async function SponsorStrip() {
@@ -50,41 +49,39 @@ async function SponsorStrip() {
   );
 }
 
-async function LatestEvents() {
+/** The real finished events (else the coming ones) as a wide sideways card row; nothing is shown while there are none. */
+async function PastEvents() {
   const language = languageFrom((await cookies()).get(LANG_COOKIE)?.value);
   const t = DICTIONARIES[language];
-  const events = await publicEvents().catch((error: unknown) => {
-    logger().error("home_latest_events_failed", { error: String(error) });
-    return [];
-  });
-  const cards: FeaturedCard[] = events.slice(0, 3).map((e) => ({
-    title: e.title,
-    desc: e.description,
-    href: `/events/${e.slug}`,
-  }));
-  if (cards.length === 0) {
-    cards.push(...t.home.fallbackEvents.map((f) => ({ ...f, href: "/events" })));
-  }
+  const { kind, items } = await publicEvents()
+    .then((all) => homeEvents(all, new Date()))
+    .catch((error: unknown) => {
+      logger().error("home_past_events_failed", { error: String(error) });
+      return { kind: "past" as const, items: [] };
+    });
+  if (items.length === 0) return null;
   return (
-    <section className="home-section">
-      <h2>{t.home.eventsHeading}</h2>
-      <ul className="home-cards">
-        {cards.map((card) => (
-          <li key={card.href + card.title} className="home-card">
-            <h3>
-              <a href={card.href}>{card.title}</a>
-            </h3>
-            <p>{card.desc}</p>
-            <a className="home-card__action" href={card.href}>
-              {t.home.register}
+    <section className="home-events">
+      <div className="home-events__inner">
+        <CardRail
+          title={kind === "past" ? t.home.eventsHeading : t.home.eventsUpcomingHeading}
+          previous={t.home.scrollPrevious}
+          next={t.home.scrollNext}
+          action={
+            <a className="card-rail__all" href="/events">
+              {t.home.eventsAll}
             </a>
-          </li>
-        ))}
-      </ul>
+          }
+        >
+          <PastEventCards items={items} t={t} />
+          <RailMoreCard className="event-wide" href="/events" label={t.home.exploreMore} />
+        </CardRail>
+      </div>
     </section>
   );
 }
 
+/** The latest news as a sideways card row; nothing is shown while there is none. */
 async function LatestNews() {
   const language = languageFrom((await cookies()).get(LANG_COOKIE)?.value);
   const t = DICTIONARIES[language];
@@ -92,40 +89,44 @@ async function LatestNews() {
     logger().error("home_latest_news_failed", { error: String(error) });
     return [];
   });
-  const cards: FeaturedCard[] = news.slice(0, 3).map((n) => ({
-    title: n.title,
-    desc: n.summary,
-    href: `/news/${n.slug}`,
-  }));
-  if (cards.length === 0) {
-    cards.push(...t.home.fallbackNews.map((f) => ({ ...f, href: "/news" })));
-  }
+  if (news.length === 0) return null;
   return (
-    <section className="home-section">
-      <h2>{t.home.newsHeading}</h2>
-      <ul className="home-cards">
-        {cards.map((card) => (
-          <li key={card.href + card.title} className="home-card">
-            <h3>
-              <a href={card.href}>{card.title}</a>
-            </h3>
-            <p>{card.desc}</p>
-            <a className="home-card__action" href={card.href}>
-              {t.home.readMore}
+    <div className="home-news">
+      <section className="home-section past-events">
+        <CardRail
+          title={t.home.newsHeading}
+          previous={t.home.scrollPrevious}
+          next={t.home.scrollNext}
+          action={
+            <a className="card-rail__all" href="/news">
+              {t.home.newsAll}
             </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+          }
+        >
+          <NewsRailCards items={news.slice(0, 5)} t={t} />
+          <RailMoreCard className="past-event" href="/news" label={t.home.exploreMore} />
+        </CardRail>
+      </section>
+    </div>
   );
 }
 
 export default function HomePage() {
   return (
-    <main>
+    <main className="universe">
+      <Universe />
+      <HeroParallax />
       <Localized
         render={(t) => (
           <section className="home-hero">
+            <div className="universe-hud" aria-hidden="true">
+              <span className="universe-hud__ring" />
+              <span className="universe-hud__ring universe-hud__ring--outer" />
+              <span className="universe-hud__panel universe-hud__panel--a" />
+              <span className="universe-hud__panel universe-hud__panel--b" />
+              <span className="universe-hud__panel universe-hud__panel--c" />
+              <span className="universe-hud__cue" />
+            </div>
             <h1>{t.home.heroTitle}</h1>
             <p>{t.home.heroSubtitle}</p>
             <a href="/about">{t.home.heroCta}</a>
@@ -135,7 +136,7 @@ export default function HomePage() {
       <Localized
         render={(t) => (
           <section className="home-welcome">
-            <div className="home-welcome__inner">
+            <div className="home-welcome__inner holo">
               <div className="home-welcome__photo">
                 {/* eslint-disable-next-line @next/next/no-img-element -- anonymous placeholder until the real photo exists */}
                 <img
@@ -162,7 +163,7 @@ export default function HomePage() {
       />
       <Localized
         render={(t) => (
-          <div className="ui-shell">
+          <div className="ui-shell holo">
             <p>{t.home.tagline}</p>
             <section>
               <h2>{t.home.purposeHeading}</h2>
@@ -175,14 +176,11 @@ export default function HomePage() {
           </div>
         )}
       />
-      <Suspense fallback={<LinesSkeleton lines={3} />}>
-        <Highlights />
+      <Suspense fallback={<HomeEventsSkeleton />}>
+        <PastEvents />
       </Suspense>
       <Suspense fallback={<HomeCardsSkeleton />}>
         <LatestNews />
-      </Suspense>
-      <Suspense fallback={<HomeCardsSkeleton />}>
-        <LatestEvents />
       </Suspense>
       <section className="home-blank" aria-hidden="true" />
       <Suspense fallback={<LinesSkeleton lines={1} />}>
@@ -192,7 +190,7 @@ export default function HomePage() {
       <Localized
         render={(t) => (
           <div className="ui-shell">
-            <section className="site-notice">
+            <section className="site-notice holo">
               <h2>{t.home.googleHeading}</h2>
               <p>{t.home.google}</p>
               <a href="/privacy">{t.home.googleMore}</a>

@@ -2469,50 +2469,15 @@ body:has(.admin-dark-page) {
   background: var(--admin-page-dark);
 }
 
-html:has(.admin-dark-page) {
-  scrollbar-gutter: stable;
+/* Scrollbars are drawn in @website/ui; admin is dark everywhere except the cream row menu. */
+:root {
+  --scrollbar-thumb: var(--scrollbar-on-dark);
+  --scrollbar-thumb-hover: var(--scrollbar-on-dark-hover);
 }
 
-*::-webkit-scrollbar {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--color-panel-line);
-  background-clip: padding-box;
-  border: 3px solid transparent;
-  border-radius: var(--radius-full);
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--color-on-panel-muted);
-  background-clip: padding-box;
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-panel-line) transparent;
-  }
-
-  :is(.admin-row-menu__panel, .admin-row-menu__panel *) {
-    scrollbar-color: color-mix(in srgb, var(--color-brand-950) 30%, transparent) transparent;
-  }
-}
-
-:is(.admin-row-menu__panel, .admin-row-menu__panel *)::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--color-brand-950) 30%, transparent);
-  background-clip: padding-box;
-}
-
-:is(.admin-row-menu__panel, .admin-row-menu__panel *)::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--color-brand-950) 50%, transparent);
-  background-clip: padding-box;
+.admin-row-menu__panel {
+  --scrollbar-thumb: var(--scrollbar-on-light);
+  --scrollbar-thumb-hover: var(--scrollbar-on-light-hover);
 }
 
 .admin-dark-page,

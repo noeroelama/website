@@ -17,9 +17,10 @@ export function ChapterMap(props: {
   };
   panels: Readonly<Record<string, ReactNode>>;
   list: ReactNode;
+  initial: string | null;
 }) {
   const map = useRef<CountryMapHandle>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(props.initial);
 
   const show = (target: EventTarget) => {
     const code = (target as Element).closest("[data-code]")?.getAttribute("data-code");

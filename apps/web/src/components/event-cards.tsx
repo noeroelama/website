@@ -1,6 +1,6 @@
 import type { PublicEvent } from "@website/domain/events";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { cityOf, formatEventDate } from "@/lib/event-time";
+import { cityOf, formatEventCardDate, formatEventDate } from "@/lib/event-time";
 
 export function EventCards({ items, t }: { items: readonly PublicEvent[]; t: Dictionary }) {
   return (
@@ -31,4 +31,47 @@ export function EventCards({ items, t }: { items: readonly PublicEvent[]; t: Dic
       ))}
     </ul>
   );
+}
+
+interface WideCard {
+  readonly href: string;
+  readonly tag: string;
+  readonly title: string;
+  readonly meta: string;
+  readonly image: string | null;
+}
+
+/** Wide photo cards of the home events row: title and date bottom-left, read-more button bottom-right. */
+function WideCards({ cards, t }: { cards: readonly WideCard[]; t: Dictionary }) {
+  return cards.map((c) => (
+    <li key={c.href + c.title} className="event-wide">
+      {c.image && (
+        // eslint-disable-next-line @next/next/no-img-element -- Storage serves a sized WebP
+        <img className="event-wide__image" src={c.image} alt="" loading="lazy" />
+      )}
+      <div className="event-wide__text">
+        <span className="past-event__tag">{c.tag}</span>
+        <h3 className="event-wide__title">{c.title}</h3>
+        <p className="event-wide__meta">{c.meta}</p>
+      </div>
+      <a
+        className="event-wide__action"
+        href={c.href}
+        aria-label={`${t.home.eventsReadMore}: ${c.title}`}
+      >
+        {t.home.eventsReadMore}
+      </a>
+    </li>
+  ));
+}
+
+export function PastEventCards({ items, t }: { items: readonly PublicEvent[]; t: Dictionary }) {
+  const cards = items.map((e) => ({
+    href: `/events/${e.slug}`,
+    tag: t.events.types[e.type],
+    title: e.title,
+    meta: formatEventCardDate(e.startsAt, e.endsAt, e.timezone),
+    image: e.bannerImage?.url ?? null,
+  }));
+  return <WideCards cards={cards} t={t} />;
 }

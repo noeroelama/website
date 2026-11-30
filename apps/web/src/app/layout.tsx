@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
-import { RouteProgress } from "@website/ui";
+import { PageScrollbar, RouteProgress, SmoothScroll } from "@website/ui";
 import "@website/ui/styles.css";
 import "./globals.css";
 import { PageViewTracker } from "@/components/page-view-tracker";
@@ -10,7 +10,7 @@ import { Localized } from "@/i18n/localized";
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-poppins",
 });
 
@@ -27,6 +27,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <RouteProgress />
         </Suspense>
+        <PageScrollbar />
+        <SmoothScroll />
         <Localized render={(t) => <SiteHeader t={t} />} />
         {children}
         <Localized render={(t) => <SiteFooter t={t} />} />

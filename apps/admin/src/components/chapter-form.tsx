@@ -250,7 +250,6 @@ export function ChapterForm(props: {
             hint="One per line, at most 5"
           />
         </div>
-        {field("slug", "URL", "Built from the name when empty", "text", true)}
         {field("contactName", "Contact person", "Shown publicly")}
         {field("contactPublic", "Public contact", "E-mail or phone the contact allows to publish")}
         {field("role", "Role", "e.g. Ketua — shown with the contact person")}
@@ -271,7 +270,7 @@ export function ChapterForm(props: {
           <FieldError
             id="chapter-description-error"
             message={errors["description"]}
-            hint="Shown on the chapter page (/map/…)"
+            hint="Shown on the chapter card on the map page"
           />
         </div>
         {field("website", "Website", "https://…", "url")}

@@ -26,7 +26,7 @@ describe("top loading bar starts only for a real page change", () => {
 describe("top loading bar is mounted in every app layout", () => {
   it.each(["web", "admin", "store"])("%s", (app) => {
     const layout = read(`apps/${app}/src/app/layout.tsx`);
-    expect(layout).toContain('import { RouteProgress } from "@website/ui";');
+    expect(layout).toMatch(/import \{[^}]*RouteProgress[^}]*\} from "@website\/ui";/);
     expect(layout).toContain("<RouteProgress />");
   });
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
-import { RouteProgress } from "@website/ui";
+import { PageScrollbar, RouteProgress, SmoothScroll } from "@website/ui";
 import "@website/ui/styles.css";
 
 const poppins = Poppins({
@@ -21,6 +21,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <RouteProgress />
         </Suspense>
+        <PageScrollbar />
+        <SmoothScroll />
         {children}
       </body>
     </html>

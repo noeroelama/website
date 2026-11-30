@@ -3,12 +3,13 @@
 ## What it does
 
 Every public page has the same dark header and footer (Figma design). Header: logo (links home),
-About Us, Events, Gallery, News, Map; the current section is bold (`aria-current="page"`). Footer:
+About Us, Events, Gallery, News, Map; the current section is bold (`aria-current="page"`). The header is sticky: it hides on scroll down and returns on scroll up (`header-scroll.tsx`); on Home and About it floats over the universe and is transparent until the page scrolls. Footer:
 logo, address and social icons (new tab); Explore (Home … Map, Universities, Opportunities); Our
 Community (five PPIs, linking to `/map`); Services (E-Commerce = `STORE_URL`, Sponsors, Donate,
 Inventory); copyright year, Organisation documents, Terms of Use, Privacy Policy. All labels come from the dictionaries, so they follow the page
 language. The header has no language switch; on the right it streams a **Log in** chip for
-signed-out visitors, or the signed-in member's account menu (Profile, Account, Log out). The
+signed-out visitors, or the signed-in member's account menu (Dashboard — only for people who can open the admin app, linking to `ADMIN_URL` —
+Profile, Account, Log out). The
 sign-in, sign-up and password-reset pages are the exception: one centred column, no box (`AuthCard` in
 `src/components/auth-form.tsx`: PPIDK logo linking home, an optional title (only the password reset
 uses one), the pill buttons — passkey, Google, and "Continue with email", which reveals the email
@@ -20,10 +21,27 @@ footer — `globals.css` hides both when the page contains `.auth-page`. Visitor
 read the site in Indonesian unless the `lang` cookie says `en` (kept for a year). Home
 keeps the purpose statement, the newsletter sign-up and the Google data notice (Google's OAuth
 review fetches "/" as a guest) around the design sections; About, Terms and Privacy are
-static pages. Home also lists the 3 latest news and a **highlights panel** (L1,
-`src/server/highlights.ts`): up to 3 open recruitments, 3 public forms in their answer window and 3
-upcoming published events. Its only inputs are those three public lists, so meetings, Zoom bookings
-and unit agendas can never appear (`tests/integration/highlights.test.ts`).
+static pages. Home also lists the 6 latest news as a sideways row of tall photo cards on the dark universe (hidden while there is no news). Like Our Past Events its heading row has a "View News" button (to `/news`) beside the arrows, and its cards show the category tag, title, date and "Read more"; only the look differs (black band, tall cards). The "happening now" highlights panel is no longer shown on Home.
+
+**Our Past Events** (Home, `PastEvents` in `src/app/page.tsx`): a light band with a left-aligned heading, a
+"View Events" button (to `/events`) and arrows on the right, and a row of wide photo cards (event banner,
+type tag, title and date bottom-left, "Read more" bottom-right) that runs on to the screen edge to show there is
+more. The arrows (`src/components/card-rail.tsx`) move it one card at a time (the cards are 63rem wide at
+most, 85% of the row on small screens). The events are the published ones that have ended and were not
+cancelled, newest first, at most 9 (`pastEvents` in `src/lib/event-query.ts`); the date is a range for
+multi-day events ("Apr 20 - 27") and weekday + time for one-day ones (`formatEventCardDate` in
+`src/lib/event-time.ts`). The whole card links to `/events/[slug]`. Only real events are shown: until one has
+ended the row lists the coming ones (soonest first) under "Upcoming Events" (`homeEvents`), and with no
+event at all the section is left out. Tests: `tests/unit/web-events.test.ts`.
+
+**Buttons**: every button of the public site (`.ui-button`, settings, event page, hero, the Home row buttons and
+arrows) shares one look, the "One button look" block at the end of `globals.css`: white with a black outline;
+on hover or keyboard focus a black fill sweeps in from the top with a curved edge and the text turns white
+(the card read-more buttons also react to hovering the card; `prefers-reduced-motion` switches the motion off).
+Do not set `background`/`color` on a button class: pick a tone with `--btn-bg` (resting fill), `--btn-fg`
+(resting text and hover fill) and `--btn-line` (outline), as `site-settings-button[data-tone]` does, and add a
+new button class to the selector lists of that block. Filter pills, the account chip and menu items are not buttons
+in this sense and keep their own style.
 
 **PPI slider** (Home, `src/components/ppi-slider.tsx`): a full-screen section that PINS
 (`position: sticky`, one screen of page scroll per country) while the page scroll moves the 18
@@ -108,16 +126,16 @@ limit) and gives 15-minute signed download links to the admin app, where sheets 
 Needs SUBSCRIBER_HASH_SECRET, LINK_SIGNING_SECRET (both as in admin) and ADMIN_URL.
 Rules: `packages/domain/docs/documents.md` → Certificates (D5) → Pickup.
 
-**Settings** (`/settings/profile|account|signature`, `src/app/settings/settings-shell.tsx`): one page per tab,
+**Settings** (`/settings/profile|account|certificates|signature`, `src/app/settings/settings-shell.tsx`): one page per tab,
 tabs on the left. The old `/account`, `/account/profile` and `/account/signature` redirect there
-(`next.config.ts`), so links in e-mails already sent keep working. Dark page, light cards and
+(`next.config.ts`), so links in e-mails already sent keep working. Black page, light cards and
 fields (`globals.css` "Settings"). Profile shows the saved profile read-only with **Edit Profile**
 (`?edit=1`); a new or incomplete profile (or a `?next=` return) opens the form directly. Account:
 Google, primary and backup e-mail, passkeys (add/rename/delete) and Danger Zone — see
 `packages/auth/docs/authentication.md` "Own account settings". Certificates show "not switched on"
 when `SUBSCRIBER_HASH_SECRET`/`LINK_SIGNING_SECRET`/`ADMIN_URL` are missing instead of failing.
 
-**My submissions and my certificates** (`/settings/account`, N3.2): one function `submissionsOf(uid)`
+**My submissions and my certificates** (`/settings/certificates`, N3.2): one function `submissionsOf(uid)`
 (`apps/web/src/server/submissions.ts`) lists everything the signed-in account sent, newest first: event
 registrations (with the ticket link), recruitment applications (status and next action), answers to
 forms that need an account (committee applications and mentorship are such forms), opportunity
@@ -159,9 +177,9 @@ ASIA · MIDDLE ASIA · Others (order in `lib/country-names.ts`, headings in
 `map.regions`), one row per chapter with the country name (`Intl.DisplayNames`)
 and its alias (names not starting with "PPI"), sorted by country name. Choosing
 a country (map or list) swaps the list for an **information panel** in the same
-place — a list row does not open `/map/[slug]` (user) — and a list row also zooms
+place — and a list row also zooms
 the map so the country fills 70% of the map's width or height (`fitView`). The panel shows the country name and, for every active chapter with that
-`countryCode`, the same details as the chapter page (`app/map/chapter-details.tsx`);
+`countryCode`, the chapter card (`app/map/chapter-details.tsx`, below);
 a country without a chapter shows `map.noInfo` (user). "← Close" goes back to the
 list. All data is the admin chapters list (active chapters only,
 `src/server/chapters.ts`, cached for minutes under the tag "chapters"); the group
@@ -170,29 +188,10 @@ of a row is automatic from the chapter's country (`chapterRegion`,
 static images in `public/map/` (`asia-oseania-design.*`, `asia-oceania.svg`,
 `side-list.svg`) are no longer used.
 
-**Chapter detail page** (`/map/[slug]`): no longer linked from /map; the URL still works. The page uses the same black frame,
-and the page header is **the same title + tagline as /map** (user: "Tambahkan
-teks Map PPI Negara Kawasan Asia Oseania … Seperti halaman map" — `t.title` /
-`t.tagline`, so the h1 is the map title and the country name is an h2). Below
-the header, the country's design MAP **left** — New Zealand's, for EVERY
-chapter for now (user: "Sementara untuk map nya gunakan map new Zealand
-saja"; `CHAPTER_MAP` in `lib/country-names.ts`, the design's
-"New Zealand.png" copied to `public/map/countries/nz.png`) — and the cream
-panel right The columns and the air between them are
-**the same as the /map block** (user: "jarak dan ukurannya seperti pada halaman
-Map"): the image column is the map's **fixed 52rem** and the panel the map
-table's 18rem, with the map's **2rem gap** (`--space-8`) — the image no longer
-touches the panel (it grew to touch both edges before, per an earlier request;
-the user reverted that: gap + sizes like /map). The 940:860 asset keeps its
-aspect, so at 1440 viewport it renders 832×761 like the map image; the panel is
-only as tall as its rows (user: "tinggi panel ini tidak perlu sejajar" —
-`align-items: start`, where /map's table stretches), **not rounded** (user). The
-**"← Back to Map" link is the panel's first row, above the country name** (user:
-"Pindahkan ← Back to Map diposisi diatas teks New Zealand (Detil Chapter)" — it
-was a full-width link above the block before; also the page's original design
-spec), with extra air under it (user: "Jarak antara ← Back to Map dan New
-Zealand ditambah": `margin-bottom: space-2`) and the country name follows (16 px,
-Poppins, user: "Ukuran font diperkecil"). The rows are the **dashboard's flat
+**Chapter card** (`app/map/chapter-details.tsx`, the map page's information
+panel). The separate chapter page `/map/[slug]` was removed (user: "the ppi data should
+be accessed from the cards on the map page"); `/map?country=JP` opens a country's card
+directly (an unknown code shows the list), which is how `/universities` links to it. The rows are the **dashboard's flat
 rows** (user: no field headers): the **chapter photo sized to the description's
 width** (user: "Gambar di atas deskripsi diperkecil agar sesuai dengan Panjang
 bagian deskripsi": `max-width: 100%` + `align-self: flex-start` — it reached
@@ -260,9 +259,6 @@ copied to all 17 rows for a uniform look — still placeholders, still editable
 one by one in the admin form; social profile URLs likewise don't exist in the
 design (icons only), so the row links to the network home pages until the
 real profiles are entered.
-Below 64rem both columns behave like /map (image shrinks to a 40rem
-cap, the panel takes the rest; below 56rem the boxes stack). Unknown or
-deactivated slugs are a soft 404 (`noindex`), like the news article page.
 The PRODUCTION chapters (cPanel) still need their `description` / `role` /
 `phone` / website / socials backfilled (PROD BACKLOG).
 **About Us**: the GALLERY DETAIL template's frame, REDESIGNED to look elegant
@@ -369,7 +365,7 @@ completeness test fail until both exist.
   without a user agent are skipped; a failed write logs `page_view_failed` and never affects the page.
   Any path a visitor sends is counted (the per-IP rate limit caps it).
 - If the news read fails, Home logs `home_latest_news_failed` and leaves the section out; a failing
-  highlights read logs `home_highlights_failed` the same way.
+  events read logs `home_past_events_failed`, the same way.
 
 ## Organisation documents
 
@@ -397,8 +393,8 @@ Finance > Donations page. Code: `apps/web/src/server/donations.ts`, `donation-up
 ## Universities directory
 
 `/universities` (footer link) lists the approved campuses (`universities`, status `approved`) of
-every active chapter's country, grouped by country, each country linking to its chapter page
-(`/map/[slug]`). A country filter and a name/city search are plain GET parameters read on the
+every active chapter's country, grouped by country, each country linking to its card on the map
+(`/map?country=JP`). A country filter and a name/city search are plain GET parameters read on the
 server (the page stays small; no list of thousands of names is sent to the browser). Pending and
 rejected proposals are never listed and no member counts are shown (small groups). Cached for
 minutes (`cacheTag("universities")`). Code: `apps/web/src/server/universities-directory.ts`.
@@ -432,3 +428,29 @@ gets a sign-in link. A "Find a mentor" button links the account form chosen in t
 `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`, `RECAPTCHA_MIN_SCORE` (captcha);
 `MESSAGING_MODE`, `MESSAGING_TEST_RECIPIENTS`, `RESEND_API_KEY`, `EMAIL_FROM_TRANSACTIONAL`
 (confirmation e-mails, same meaning as in admin).
+
+## Scroll effects (GSAP ScrollTrigger)
+
+`src/components/scroll-motion.tsx`, loaded on demand and only while `prefers-reduced-motion` is
+`no-preference` (`gsap.matchMedia`, so it follows the setting live; with reduced motion the page is
+the plain static one). **Home hero**: the background (`.home-hero::before`) shifts down by
+`--hero-bg-y` (0 → 30%) while the hero scrolls out, so it moves slower than the text. **About
+mission**: the MISI section is pinned and its items replace each other one by one (class
+`is-stacked` on `.site-about__missions`), then it is released. Only `transform` and `opacity`
+change; `ignoreMobileResize` keeps the phone address bar from re-measuring the page.
+
+## Universe theme (Home and About)
+
+Both pages render `src/components/universe.tsx` as the first child of `<main class="universe">`.
+It draws a slowly turning spiral galaxy, a perspective grid floor and two orbit rings on a sticky
+`<canvas>` behind the content (maths in `src/lib/universe.ts`, tested in
+`tests/unit/universe.test.ts`). Colours come from the brand tokens at run time, never hardcoded.
+The camera follows the mouse and flies in as the page scrolls; the pointer pushes stars aside and
+a click sends a shock ring. Elements with class `holo` are glass panels: the same component sets
+`--holo-rx/--holo-ry/--holo-mx/--holo-my` on the one under the mouse (tilt and glare), and CSS
+scroll-driven animations (`animation-timeline: view()`) let them rise in where supported. The
+hero has a decorative, `aria-hidden` HUD (`.universe-hud`). Inside `.universe` the shared tokens
+are redefined for a dark background, as `.auth-page` does. With `prefers-reduced-motion: reduce`
+the canvas draws one still frame and nothing tilts, floats or animates. The canvas stops while it
+is off screen; glass blur is applied from 48rem up only. `.site-about__aspirasi` deliberately has
+no transform, filter or backdrop-filter, because GSAP pins the mission list inside it.

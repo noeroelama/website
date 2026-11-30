@@ -7,7 +7,7 @@ type Dictionary = (typeof DICTIONARIES)[keyof typeof DICTIONARIES];
 /** The settings frame: tabs on the left (one page per tab), the open tab on the right. */
 export function SettingsShell(props: {
   d: Dictionary;
-  tab: "profile" | "account" | "signature";
+  tab: "profile" | "account" | "certificates" | "signature";
   /** Replaces the tab name as the heading, e.g. "Edit Profile". */
   title?: string | undefined;
   /** A button beside the heading. */
@@ -17,6 +17,7 @@ export function SettingsShell(props: {
   const tabs = [
     { id: "profile", label: props.d.account.profile, icon: "user" },
     { id: "account", label: props.d.account.account, icon: "gear" },
+    { id: "certificates", label: props.d.submissions.certificates, icon: "shield" },
     { id: "signature", label: props.d.signature.title, icon: "pen" },
   ] as const;
   return (

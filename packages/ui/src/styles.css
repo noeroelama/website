@@ -50,6 +50,7 @@
   --font-medium: 500;
   --font-semibold: 600;
   --font-bold: 700;
+  --font-extrabold: 800;
   --tracking-wide: 0.08em;
 
   --text-xs: 0.75rem;
@@ -714,4 +715,80 @@ a.ui-button {
   .ui-upload-bar__cancel:hover {
     background: color-mix(in srgb, currentColor 12%, transparent);
   }
+}
+
+/* Scrollbars (every app): thin rounded thumb, no track. A surface picks the thumb for its
+   background: --scrollbar-on-light (default) or --scrollbar-on-dark. */
+:root {
+  --scrollbar-on-light: color-mix(in srgb, var(--color-brand-950) 30%, transparent);
+  --scrollbar-on-light-hover: color-mix(in srgb, var(--color-brand-950) 50%, transparent);
+  --scrollbar-on-dark: var(--color-panel-line);
+  --scrollbar-on-dark-hover: var(--color-on-panel-muted);
+  --scrollbar-thumb: var(--scrollbar-on-light);
+  --scrollbar-thumb-hover: var(--scrollbar-on-light-hover);
+}
+
+*::-webkit-scrollbar {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+/* The page's own scrollbar floats over the content (PageScrollbar): the browser's column is
+   hidden only while that script runs, so without JavaScript the normal scrollbar stays. */
+html[data-page-scrollbar] {
+  scrollbar-width: none;
+}
+
+html[data-page-scrollbar]::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-page-scrollbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 90;
+  width: 0.75rem;
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  /* a light rim keeps the handle visible where it floats over a dark header or footer */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-white) 45%, transparent);
+  opacity: 0.85;
+  touch-action: none;
+  cursor: default;
+}
+
+.ui-page-scrollbar[hidden] {
+  display: none;
+}
+
+.ui-page-scrollbar:hover,
+.ui-page-scrollbar[data-dragging="true"] {
+  background-color: var(--scrollbar-thumb-hover);
+  opacity: 1;
 }

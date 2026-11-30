@@ -157,6 +157,12 @@ transaction reads the document (version check, trash refused), lets the caller b
 fields, keeps the slug unique through the `*Slugs` index collection, and writes the document and
 its audit entry. Soft delete sets `deletedAt`; the slug stays reserved so a revert can restore it.
 
+Dummy cards for the public pages: `node --env-file=apps/web/.env.local infrastructure/scripts/seed-dummy-content.mjs`
+(dry run; `--copies N`, default 2; `--apply` to write) copies every live event and news item under a
+`-copy-N` slug. It writes the documents and slug pointers directly, with no audit entry, and skips
+copies and slugs that already exist. The database is shared by every environment, so the copies show
+on the live site; remove them in the admin (trash) when no longer needed.
+
 ## Users and roles
 
 Code: `src/users.ts` (ports + parsing), `src/sql/users.ts`. Tests: `tests/integration/users.test.ts`.

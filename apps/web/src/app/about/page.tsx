@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { MissionPin } from "@/components/scroll-motion";
+import { Universe } from "@/components/universe";
 import { DICTIONARIES, LANG_COOKIE, languageFrom } from "@/i18n/dictionaries";
 
 export const metadata: Metadata = { title: "Tentang kami · About us" };
@@ -11,6 +13,7 @@ async function AboutContent() {
   const t = DICTIONARIES[languageFrom((await cookies()).get(LANG_COOKIE)?.value)];
   return (
     <>
+      <MissionPin />
       <div className="site-about__hero">
         {/* eslint-disable-next-line @next/next/no-img-element -- banner asset, sized by CSS */}
         <img className="site-event__banner site-about__banner" src={ABOUT_BANNER} alt="" />
@@ -18,7 +21,7 @@ async function AboutContent() {
       </div>
 
       <div className="site-event__inner">
-        <section className="site-about__section">
+        <section className="site-about__section holo">
           <h2 className="site-about__heading">{t.about.profilHeading}</h2>
           {t.about.profilParagraphs.map((paragraph, i) => (
             <p
@@ -30,7 +33,7 @@ async function AboutContent() {
           ))}
         </section>
 
-        <section className="site-about__section">
+        <section className="site-about__section holo">
           <h2 className="site-about__heading">{t.about.kolaborasiHeading}</h2>
           {t.about.kolaborasiParagraphs.map((paragraph) => (
             <p className="site-about__text" key={paragraph.slice(0, 24)}>
@@ -64,7 +67,7 @@ async function AboutContent() {
 
         <section className="site-about__section">
           <h2 className="site-about__heading">{t.about.structureHeading}</h2>
-          <div className="site-about__structure-frame">
+          <div className="site-about__structure-frame holo">
             {/* eslint-disable-next-line @next/next/no-img-element -- organization chart asset, sized by CSS */}
             <img
               className="site-about__structure-img"
@@ -81,7 +84,8 @@ async function AboutContent() {
 
 export default function AboutPage() {
   return (
-    <main className="site-event site-album site-about">
+    <main className="site-event site-album site-about universe">
+      <Universe />
       <Suspense fallback={null}>
         <AboutContent />
       </Suspense>

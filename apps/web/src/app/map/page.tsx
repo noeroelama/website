@@ -12,7 +12,10 @@ import { ChapterMap } from "./chapter-map";
 
 export const metadata: Metadata = { title: "Map" };
 
-export default function MapPage() {
+const first = (value: string | string[] | undefined) =>
+  (Array.isArray(value) ? value[0] : value) ?? "";
+
+export default function MapPage({ searchParams }: PageProps<"/map">) {
   return (
     <main className="site-lists site-lists--news">
       <div className="site-lists__inner">
@@ -25,7 +28,7 @@ export default function MapPage() {
           )}
         />
         <Suspense fallback={<LinesSkeleton lines={8} />}>
-          <LocalizedMapPage />
+          <LocalizedMapPage searchParams={searchParams} />
         </Suspense>
       </div>
     </main>
@@ -44,7 +47,7 @@ function MapRow({ chapter, language }: { chapter: PublicChapter; language: Langu
   );
 }
 
-async function LocalizedMapPage() {
+async function LocalizedMapPage({ searchParams }: Pick<PageProps<"/map">, "searchParams">) {
   const language = languageFrom((await cookies()).get(LANG_COOKIE)?.value);
   const t = DICTIONARIES[language].map;
   const chapters = await activeChapters();
@@ -67,9 +70,12 @@ async function LocalizedMapPage() {
         .map((other) => <ChapterDetails key={other.slug} chapter={other} t={t} />),
     ]),
   );
+  // ?country=JP opens that chapter's card (linked from /universities).
+  const country = first((await searchParams)["country"]).toUpperCase();
   return (
     <ChapterMap
       language={language}
+      initial={country in panels ? country : null}
       labels={{
         map: t.label,
         close: t.close,
