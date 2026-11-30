@@ -627,42 +627,44 @@ export function ApplicationsPage(props: {
             </div>
           }
         >
-          <div className="admin-field">
-            <label className="admin-field__label" htmlFor="offer-unit">
-              Unit *
-            </label>
-            <Select
-              id="offer-unit"
-              className="admin-select"
-              value={unit}
-              onChange={(e) => {
-                setUnit(e.target.value);
-                setSeat(wishFor(current, e.target.value));
-              }}
-            >
-              {recruitment.units.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="admin-field">
-            <label className="admin-field__label" htmlFor="offer-seat">
-              Seat *
-            </label>
-            <Select
-              id="offer-seat"
-              className="admin-select"
-              value={seat}
-              onChange={(e) => setSeat(e.target.value as AppointmentSeat)}
-            >
-              {(recruitment.units.find((u) => u.id === unit)?.seats ?? []).map((s) => (
-                <option key={s} value={s}>
-                  {SEAT_WORDS[s]}
-                </option>
-              ))}
-            </Select>
+          <div className="admin-form-grid">
+            <div className="admin-field">
+              <label className="admin-field__label" htmlFor="offer-unit">
+                Unit *
+              </label>
+              <Select
+                id="offer-unit"
+                className="admin-select"
+                value={unit}
+                onChange={(e) => {
+                  setUnit(e.target.value);
+                  setSeat(wishFor(current, e.target.value));
+                }}
+              >
+                {recruitment.units.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="admin-field">
+              <label className="admin-field__label" htmlFor="offer-seat">
+                Seat *
+              </label>
+              <Select
+                id="offer-seat"
+                className="admin-select"
+                value={seat}
+                onChange={(e) => setSeat(e.target.value as AppointmentSeat)}
+              >
+                {(recruitment.units.find((u) => u.id === unit)?.seats ?? []).map((s) => (
+                  <option key={s} value={s}>
+                    {SEAT_WORDS[s]}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
         </Modal>
 

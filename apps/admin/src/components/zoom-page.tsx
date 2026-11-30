@@ -288,30 +288,32 @@ export function ZoomPage({
         }
       >
         <Field label="Topic" name="topic" required maxLength={200} />
-        <Field label="Start" name="startsAtLocal" type="datetime-local" required />
-        <Field
-          label="Time zone"
-          name="timeZone"
-          required
-          hint="IANA zone of the start time, e.g. Asia/Tokyo"
-          defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone}
-        />
-        <Field
-          label="Duration (minutes)"
-          name="durationMinutes"
-          type="number"
-          min={15}
-          required
-          defaultValue={60}
-        />
-        <Field
-          label="Passcode"
-          name="passcode"
-          autoComplete="off"
-          required
-          maxLength={10}
-          hint="Up to 10 characters"
-        />
+        <div className="admin-form-grid">
+          <Field label="Start" name="startsAtLocal" type="datetime-local" required />
+          <Field
+            label="Time zone"
+            name="timeZone"
+            required
+            hint="IANA zone of the start time, e.g. Asia/Tokyo"
+            defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone}
+          />
+          <Field
+            label="Duration (minutes)"
+            name="durationMinutes"
+            type="number"
+            min={15}
+            required
+            defaultValue={60}
+          />
+          <Field
+            label="Passcode"
+            name="passcode"
+            autoComplete="off"
+            required
+            maxLength={10}
+            hint="Up to 10 characters"
+          />
+        </div>
         <ChoiceField
           label="Participants may join before the host"
           name="joinBeforeHostMinutes"
@@ -387,20 +389,22 @@ export function ZoomPage({
               { value: "no", label: "No (approved when capacity allows)" },
             ]}
           />
-          <Field
-            label="Minimum notice (hours)"
-            name="minNoticeHours"
-            type="number"
-            min={0}
-            defaultValue={settings.minNoticeHours}
-          />
-          <Field
-            label="Longest booking (minutes)"
-            name="maxDurationMinutes"
-            type="number"
-            min={15}
-            defaultValue={settings.maxDurationMinutes}
-          />
+          <div className="admin-form-grid">
+            <Field
+              label="Minimum notice (hours)"
+              name="minNoticeHours"
+              type="number"
+              min={0}
+              defaultValue={settings.minNoticeHours}
+            />
+            <Field
+              label="Longest booking (minutes)"
+              name="maxDurationMinutes"
+              type="number"
+              min={15}
+              defaultValue={settings.maxDurationMinutes}
+            />
+          </div>
           <ChoiceField
             label="Move recordings to the Zoom trash once archived in Drive"
             name="autoDeleteRecordings"

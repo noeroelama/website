@@ -71,6 +71,22 @@ describe("design tokens (one global stylesheet shared by every app)", () => {
   });
 });
 
+describe("admin form popups (one field group: rows of two, fields stacked at the same gap)", () => {
+  const css = readFileSync(join(ROOT, "apps/admin/src/app/globals.css"), "utf8");
+  const gapOf = (selector: string) =>
+    css.match(
+      new RegExp(
+        `^${selector.replaceAll(".", String.raw`\.`)}\\s*\\{[^}]*?\\bgap:\\s*([^;]+);`,
+        "m",
+      ),
+    )?.[1];
+
+  it("spaces a single field from the next like a row of two", () => {
+    expect(gapOf(".admin-form-grid")).toMatch(/^var\(--space-/);
+    expect(gapOf(".admin-modal--side .admin-modal__body")).toBe(gapOf(".admin-form-grid"));
+  });
+});
+
 describe("admin accessibility and native forms", () => {
   const tsx = files("apps/admin/src", [".tsx"]).map((path) => ({
     path,

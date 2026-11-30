@@ -473,56 +473,63 @@ function OrganizationsList({
             </div>
           }
         >
-          {(
-            [
+          <div className="admin-form-grid">
+            {(
               [
-                "name",
-                "Period *",
-                "e.g 2026-2027",
-                {
-                  pattern: String.raw`\s*\d{4}\s*(?:-|/)\s*\d{4}\s*`,
-                  title: "The years of the period, e.g. 2026-2027",
-                },
-              ],
-              ["cabinet", "Cabinet *", "Cabinet Name", { minLength: 2 }],
-              ["coreLabel", "Core group *", "Bapelha Inti", { minLength: 2 }],
-              [
-                "coordinatorTitle",
-                "Top desk title",
-                "Empty: Sekretaris Jenderal",
-                { required: false },
-              ],
-              [
-                "signerTitle",
-                "Signer desk title",
-                "Empty: Sekretaris Eksekutif",
-                { required: false },
-              ],
-            ] as const
-          ).map(([key, text, placeholder, rules]) => (
-            <div className="admin-field" key={key}>
-              <label className="admin-field__label" htmlFor={`org-period-${key}`}>
-                {text}
-              </label>
-              <input
-                id={`org-period-${key}`}
-                className="admin-input"
-                required
-                {...rules}
-                placeholder={placeholder}
-                defaultValue={
-                  periodModal?.mode === "edit"
-                    ? periodModal.item[key]
-                    : key === "coreLabel"
-                      ? DEFAULT_CORE_LABEL
-                      : ""
+                [
+                  "name",
+                  "Period *",
+                  "e.g 2026-2027",
+                  {
+                    pattern: String.raw`\s*\d{4}\s*(?:-|/)\s*\d{4}\s*`,
+                    title: "The years of the period, e.g. 2026-2027",
+                  },
+                ],
+                ["cabinet", "Cabinet *", "Cabinet Name", { minLength: 2 }],
+                ["coreLabel", "Core group *", "Bapelha Inti", { minLength: 2 }],
+                [
+                  "coordinatorTitle",
+                  "Top desk title",
+                  "Empty: Sekretaris Jenderal",
+                  { required: false },
+                ],
+                [
+                  "signerTitle",
+                  "Signer desk title",
+                  "Empty: Sekretaris Eksekutif",
+                  { required: false },
+                ],
+              ] as const
+            ).map(([key, text, placeholder, rules]) => (
+              <div
+                className={
+                  key === "coreLabel" ? "admin-field admin-form-grid__full" : "admin-field"
                 }
-                aria-invalid={periodErrors[key] ? true : undefined}
-                aria-describedby={`org-period-${key}-error`}
-              />
-              <FieldError id={`org-period-${key}-error`} message={periodErrors[key]} />
-            </div>
-          ))}
+                key={key}
+              >
+                <label className="admin-field__label" htmlFor={`org-period-${key}`}>
+                  {text}
+                </label>
+                <input
+                  id={`org-period-${key}`}
+                  className="admin-input"
+                  required
+                  {...rules}
+                  placeholder={placeholder}
+                  defaultValue={
+                    periodModal?.mode === "edit"
+                      ? periodModal.item[key]
+                      : key === "coreLabel"
+                        ? DEFAULT_CORE_LABEL
+                        : ""
+                  }
+                  aria-invalid={periodErrors[key] ? true : undefined}
+                  aria-describedby={`org-period-${key}-error`}
+                />
+                <FieldError id={`org-period-${key}-error`} message={periodErrors[key]} />
+              </div>
+            ))}
+          </div>
         </Modal>
 
         <ConfirmDialog

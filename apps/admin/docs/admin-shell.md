@@ -89,7 +89,11 @@ router.push("/things"); router.refresh();
 - **Form popups** are built like Article Settings: pass `asForm` (no `className`, `width` or
   `hideClose`) and `Modal` makes the body and footer one `<form>` on the cream surface, 548px
   wide, without the X. Each field is `.admin-field` with a `<label htmlFor>` above the control
-  (not a `<label>` wrapped around it); pairs go in `.admin-form-grid`. The footer is
+  (not a `<label>` wrapped around it). The popup title and subtitle are the form's legend and
+  description. Fields are laid out like one shadcn `field-04` group: short related fields (name
+  and unit, start and end, number and order) share a row in `.admin-form-grid` (two columns, one
+  column on a phone), long text and files take the full row (`admin-form-grid__full`), and single
+  fields stack at the same gap as a row. The footer is
   `.admin-modal__footer-row`: **Back** (`outline`, `chevronLeft`) and one
   `type="submit" variant="primary"` button with an icon. Give the submit button the work in
   `onClick`, or, for a form read with `FormData`, pass `onSubmit` to `Modal` (no inner `<form>`).

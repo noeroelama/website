@@ -207,8 +207,10 @@ export function CalendarPage({
           addHolidayAction({ date: text(form, "date"), name: text(form, "name") })
         }
       >
-        <Field label="Date" name="date" type="date" required />
-        <Field label="Name" name="name" required maxLength={120} />
+        <div className="admin-form-grid">
+          <Field label="Date" name="date" type="date" required />
+          <Field label="Name" name="name" required maxLength={120} />
+        </div>
       </FormModal>
     </div>
   );
