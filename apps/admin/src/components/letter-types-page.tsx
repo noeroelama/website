@@ -10,7 +10,6 @@ import {
 } from "@website/domain/documents";
 import { saveLetterheadAction, saveLetterTypeAction } from "@/app/(panel)/letters/actions";
 import { useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { PhotoDrop } from "@/components/ui/photo-drop";
 import { actionMessage } from "@/components/action-message";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,7 @@ import { type Column } from "@/components/ui/data-table";
 import { FieldError } from "@/components/ui/field-error";
 import { ListCard, ListEmpty, useListTable } from "@/components/ui/list-controls";
 import { ToastBanner, useToastMessage } from "@/components/ui/toast";
+import { UploadBar } from "@website/ui";
 
 export interface LetterTypeItem {
   id: string;

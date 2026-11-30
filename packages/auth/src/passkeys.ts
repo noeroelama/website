@@ -101,6 +101,8 @@ export function createPasskeyRoutes(options: {
   providerCount: (uid: string) => Promise<number>;
   /** Session response for the passkey's owner (`createSessionRoutes(...).start`). */
   startSession: (uid: string) => Promise<Response>;
+  /** A passkey was added to or removed from the account (security event log). */
+  onChange: (uid: string, change: "added" | "removed") => void;
   now?: () => Date;
 }) {
   const { store, identity } = options;
@@ -185,6 +187,7 @@ export function createPasskeyRoutes(options: {
         device: deviceLabel(request.headers.get("user-agent")),
         name: named.data.name ?? "",
       });
+      options.onChange(user.uid, "added");
       return done(new Response(null, { status: 204, headers: noStore }));
     },
 
@@ -254,10 +257,9 @@ export function createPasskeyRoutes(options: {
       ]);
       if (!mine.some((c) => c.id === parsed.data.id)) return jsonError("invalid_input");
       if (mine.length === 1 && providers === 0) return jsonError("conflict");
-      const removed = await store.remove(parsed.data.id, user.uid);
-      return removed
-        ? new Response(null, { status: 204, headers: noStore })
-        : jsonError("invalid_input");
+      if (!(await store.remove(parsed.data.id, user.uid))) return jsonError("invalid_input");
+      options.onChange(user.uid, "removed");
+      return new Response(null, { status: 204, headers: noStore });
     },
   };
 }

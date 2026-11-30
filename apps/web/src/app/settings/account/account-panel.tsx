@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { SiteDialog } from "@/components/site-dialog";
 import { FieldIcon } from "@/components/site-field-icon";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { addPasskey, deletePasskey, renamePasskey, signOut } from "@/lib/auth-client";
@@ -62,30 +63,6 @@ function Ago(props: { date: Date | null; language: string; never: string }) {
         unit,
       )}
     </>
-  );
-}
-
-function Modal(props: {
-  title: string;
-  intro?: ReactNode;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      className="site-settings-dialog"
-      aria-labelledby="settings-dialog-title"
-      onClose={props.onClose}
-    >
-      <h2 id="settings-dialog-title">{props.title}</h2>
-      {props.intro && <p className="site-settings-dialog__intro">{props.intro}</p>}
-      {props.children}
-    </dialog>
   );
 }
 
@@ -374,7 +351,7 @@ export function AccountPanel(props: {
       </section>
 
       {(dialog?.kind === "add" || dialog?.kind === "rename") && (
-        <Modal
+        <SiteDialog
           title={dialog.kind === "add" ? t.addTitle : t.editTitle}
           intro={dialog.kind === "add" ? t.addIntro : t.editIntro}
           onClose={close}
@@ -408,11 +385,11 @@ export function AccountPanel(props: {
             {message}
             {actions(saveButton(text.trim().length === 0))}
           </form>
-        </Modal>
+        </SiteDialog>
       )}
 
       {dialog?.kind === "deletePasskey" && (
-        <Modal title={t.deletePasskeyTitle} intro={t.deletePasskeyIntro} onClose={close}>
+        <SiteDialog title={t.deletePasskeyTitle} intro={t.deletePasskeyIntro} onClose={close}>
           <p className="site-settings-device">
             <FieldIcon name="key" className="site-settings-icon" />
             <strong>{dialog.passkey.name || dialog.passkey.device || t.unnamed}</strong>
@@ -430,11 +407,11 @@ export function AccountPanel(props: {
               {t.delete}
             </button>,
           )}
-        </Modal>
+        </SiteDialog>
       )}
 
       {dialog?.kind === "email" && (
-        <Modal
+        <SiteDialog
           title={dialog.email === "primary" ? t.changePrimary : t.changeBackup}
           intro={t.emailFormIntro}
           onClose={close}
@@ -465,11 +442,11 @@ export function AccountPanel(props: {
               </button>,
             )}
           </form>
-        </Modal>
+        </SiteDialog>
       )}
 
       {dialog?.kind === "code" && (
-        <Modal
+        <SiteDialog
           title={t.emailTitle}
           intro={
             <>
@@ -549,11 +526,11 @@ export function AccountPanel(props: {
               </button>,
             )}
           </form>
-        </Modal>
+        </SiteDialog>
       )}
 
       {dialog?.kind === "disconnect" && (
-        <Modal title={t.disconnectTitle} intro={t.disconnectIntro} onClose={close}>
+        <SiteDialog title={t.disconnectTitle} intro={t.disconnectIntro} onClose={close}>
           {message}
           {actions(
             <button
@@ -566,11 +543,11 @@ export function AccountPanel(props: {
               {t.disconnect}
             </button>,
           )}
-        </Modal>
+        </SiteDialog>
       )}
 
       {dialog?.kind === "close" && (
-        <Modal title={t.deleteTitle} intro={t.deleteIntro} onClose={close}>
+        <SiteDialog title={t.deleteTitle} intro={t.deleteIntro} onClose={close}>
           <form
             className="site-settings-dialog__form"
             onSubmit={(event) => {
@@ -612,7 +589,7 @@ export function AccountPanel(props: {
               </button>,
             )}
           </form>
-        </Modal>
+        </SiteDialog>
       )}
     </>
   );

@@ -101,11 +101,11 @@ router.push("/things"); router.refresh();
   once met; it updates while typing. A server message (`message`) shows until the value is
   edited; `hint` is help text shown before that. The server still checks everything.
 - **Image uploads.** Use `useImageUpload(preset)` (`src/components/image-upload.ts`) and put
-  `<UploadBar upload={…} />` (`ui/upload-bar.tsx`) under the drop zone or button, before its
+  `<UploadBar upload={…} />` (from `@website/ui`) under the drop zone or button, before its
   `FieldError`: while the file is sent it shows "Uploading… n%", a bar and an X. X calls
   `cancel()`; `upload()` then returns `null` with no error. One hook (and one bar) per place
-  images are added; the request is `sendImage` (XMLHttpRequest, because `fetch` cannot report
-  upload progress). Test: `tests/unit/admin-image-upload.test.ts`.
+  images are added; the request is `sendWithProgress` from `@website/ui` (XMLHttpRequest, because
+  `fetch` cannot report upload progress), shared with web. Test: `tests/unit/browser/upload-progress.test.ts`.
 - **Dropdowns.** Use `Select` instead of `<select>` (same props and `<option>` children). With
   more than 5 options it opens a list with a search box (case and accents ignored); the native
   select stays hidden in the page, so `name`, `onChange`, `required` and GET forms still work.
@@ -148,7 +148,7 @@ router.push("/things"); router.refresh();
     navigation crossfades the old page into the new one; the side panel stays still. Anything
     that runs as a transition (e.g. `router.refresh()` after saving) fades the same way. No
     fade with reduced motion, or in browsers without the View Transitions API.
-  - Loading bar: `RouteProgress` (root layout, `NavigationProgress` from `@website/ui`) shows a thin
+  - Loading bar: `RouteProgress` from `@website/ui` (root layout, same in web and store) shows a thin
     gold bar at the top while a clicked link loads its page. It does not cover `router.push`.
   - Side panel: the page you are on (exact path) is plain text with `aria-current`, not a link.
     On a sub-page (e.g. `/x/123`) the item is highlighted but stays a link, to go back to the list.

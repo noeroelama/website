@@ -4,9 +4,9 @@
 
 Every public page has the same dark header and footer (Figma design). Header: logo (links home),
 About Us, Events, Gallery, News, Map; the current section is bold (`aria-current="page"`). Footer:
-logo and tagline; Explore (Home … Map) and Services (E-Commerce = `STORE_URL`, hidden when unset);
-Our Community (five PPIs, linking to `/map`); address and social icons (new tab); copyright year,
-Terms of Use, Privacy Policy. All labels come from the dictionaries, so they follow the page
+logo, address and social icons (new tab); Explore (Home … Map, Universities, Opportunities); Our
+Community (five PPIs, linking to `/map`); Services (E-Commerce = `STORE_URL`, Sponsors, Donate,
+Inventory); copyright year, Organisation documents, Terms of Use, Privacy Policy. All labels come from the dictionaries, so they follow the page
 language. The header has no language switch; on the right it streams a **Log in** chip for
 signed-out visitors, or the signed-in member's account menu (Profile, Account, Log out). The
 sign-in, sign-up and password-reset pages are the exception: one centred column, no box (`AuthCard` in
@@ -23,9 +23,7 @@ review fetches "/" as a guest) around the design sections; About, Terms and Priv
 static pages. Home also lists the 3 latest news and a **highlights panel** (L1,
 `src/server/highlights.ts`): up to 3 open recruitments, 3 public forms in their answer window and 3
 upcoming published events. Its only inputs are those three public lists, so meetings, Zoom bookings
-and unit agendas can never appear (`tests/integration/highlights.test.ts`). **Activities**
-(`/activities`, M4, linked from the panel and the footer) is the same read model
-(`src/components/highlights.tsx`) without the limit of 3.
+and unit agendas can never appear (`tests/integration/highlights.test.ts`).
 
 **PPI slider** (Home, `src/components/ppi-slider.tsx`): a full-screen section that PINS
 (`position: sticky`, one screen of page scroll per country) while the page scroll moves the 18
@@ -134,6 +132,12 @@ offered items (they stay on `/inventory`), and the "send the missing document" h
 **Signature**: `/settings/signature` (a tab of Settings) holds the signed-in person's own
 signature for letters: upload (`POST /api/account/signature`, PNG/JPEG ≤ 2 MB, stored encrypted),
 preview (`GET`, owner only), printed width and rotation, removal (`src/server/signature.ts`).
+Uploading or removing it needs a sign-in in the last 15 minutes (else "Sign in again"), removal
+asks first (`ConfirmDialog`), and both are logged as the security event `account.signature_changed`.
+File uploads on the site (signature, student proof, event and donation proofs, recruitment PDFs)
+show "Uploading… n%" (`useUpload` in `src/lib/use-upload.ts` + `UploadBar` from `@website/ui`);
+confirmations use `ConfirmDialog` (`src/components/site-dialog.tsx`), never `window.confirm`.
+See [docs/shared-features.md](../../../docs/shared-features.md).
 Rules: `packages/domain/docs/documents.md` → Personal signatures.
 
 **Map**: `/map` has the black news page frame, the title "Map PPI Negara Kawasan

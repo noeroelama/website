@@ -1,4 +1,4 @@
-import { readCookie, SESSION_COOKIE, signInUrl } from "@website/auth";
+import { protectedPageRedirect } from "@website/auth";
 import {
   baseEnv,
   documentsEnv,
@@ -59,10 +59,10 @@ export function guardRequest(request: Request): Promise<GuardResult> {
   return getGuard()(request);
 }
 
+const isSettings = (path: string) => path === "/settings" || path.startsWith("/settings/");
+
 export function signInRedirect(request: Request): string | null {
-  const { pathname, search } = new URL(request.url);
-  if (pathname !== "/settings" && !pathname.startsWith("/settings/")) return null;
-  return readCookie(request, SESSION_COOKIE) ? null : signInUrl("", pathname + search);
+  return protectedPageRedirect(request, isSettings, "");
 }
 
 const requestHost = (request: Request) =>

@@ -55,6 +55,7 @@ function setup(
     revokeSessions: () => Promise.resolve(),
   };
   let clock = NOW;
+  const changes: string[] = [];
   const routes = createPasskeyRoutes({
     store,
     identity,
@@ -62,12 +63,14 @@ function setup(
     origin: ORIGIN,
     providerCount: () => Promise.resolve(options.providers ?? 1),
     startSession: (uid) => Promise.resolve(startSession(uid)),
+    onChange: (uid, change) => changes.push(`${uid}:${change}`),
     ...(options.realClock ? {} : { now: () => clock }),
   });
   return {
     routes,
     store,
     startSession,
+    changes,
     advance: (ms: number) => (clock = new Date(clock.getTime() + ms)),
   };
 }
@@ -172,6 +175,7 @@ describe("passkey registration", () => {
       name: "",
       device: "Chrome · macOS",
     });
+    expect(ctx.changes).toEqual(["alice:added"]);
   });
 
   it("excludes credentials the user already has", async () => {
@@ -424,6 +428,7 @@ describe("removing a passkey", () => {
     expect((await remove(ctx, { nope: 1 }, "alice-session")).status).toBe(400);
     expect((await remove(ctx, { id: authenticator.id }, "alice-session")).status).toBe(204);
     expect(await ctx.store.findById(authenticator.id)).toBeNull();
+    expect(ctx.changes).toEqual(["alice:added", "alice:removed"]);
 
     const stale = setup({ authTime: nowSeconds - 60 * 60 });
     expect((await remove(stale, { id: authenticator.id }, "alice-session")).status).toBe(401);

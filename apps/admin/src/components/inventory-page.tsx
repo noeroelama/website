@@ -43,7 +43,7 @@ import { Modal } from "@/components/ui/modal";
 import { PhotoDrop } from "@/components/ui/photo-drop";
 import { Select } from "@/components/ui/select";
 import { ToastBanner, useToastMessage } from "@/components/ui/toast";
-import { UploadBar } from "@/components/ui/upload-bar";
+import { UploadBar } from "@website/ui";
 
 export interface ItemRow {
   id: string;

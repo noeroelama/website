@@ -12,7 +12,6 @@ const DATA_PAGES = [
   "app/news/page.tsx",
   "app/gallery/page.tsx",
   "app/map/page.tsx",
-  "app/activities/page.tsx",
 ];
 
 describe("web pages show a skeleton while their data loads", () => {

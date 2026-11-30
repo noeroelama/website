@@ -19,6 +19,7 @@ and link to it from the others.
 - [Environments](environment.md) — development, staging, production
 - [Deployment](deployment.md) — branches, CI/CD, rollback
 - [Security](security.md) — controls and threat model
+- [Shared features](shared-features.md) — what every app gets and where it lives
 - [Disaster recovery](disaster-recovery.md) — backups and restore
 
 ## Feature docs index

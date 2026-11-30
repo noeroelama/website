@@ -11,6 +11,7 @@ import {
   type MemberProfileRepository,
 } from "@website/domain/members";
 import { ConcurrencyConflictError, RuleViolationError } from "@website/domain/shared";
+import { fieldErrors } from "@website/security/validation";
 
 export interface ProfileDeps {
   readonly profiles: MemberProfileRepository & Pick<SqlMemberProfileStore, "setGraduation">;
@@ -48,12 +49,7 @@ export function createOwnProfile(deps: ProfileDeps) {
       const envelope = Envelope.safeParse(raw);
       const parsed = memberProfileInputSchema(now).safeParse(envelope.data?.profile);
       if (!envelope.success || !parsed.success) {
-        const fields: Record<string, string> = {};
-        for (const issue of parsed.error?.issues ?? []) {
-          const field = issue.path[0];
-          if (typeof field === "string") fields[field] ??= issue.message;
-        }
-        return { ok: false, error: "invalid", fields };
+        return { ok: false, error: "invalid", fields: fieldErrors(parsed.error?.issues ?? []) };
       }
       const { universityId } = parsed.data;
       const campus = universityId ? await deps.universities.get(universityId) : null;

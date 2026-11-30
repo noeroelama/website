@@ -10,12 +10,15 @@ import { fakeDb } from "../support/fake-db";
 type Db = Parameters<typeof createSqlSignatureStore>[0];
 const KEY = randomBytes(32).toString("base64");
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]);
-const ari = { uid: "ari" };
+const NOW_SECONDS = new Date("2026-11-04T01:00:00Z").getTime() / 1000;
+const ari = { uid: "ari", authTime: NOW_SECONDS - 60 };
+const rina = { uid: "rina", authTime: NOW_SECONDS - 60 };
 
 let fake: ReturnType<typeof fakeDb>;
 let files: Map<string, Uint8Array>;
 let key: string | null;
 let uuid = 0;
+let events: string[] = [];
 const store = () => createSqlSignatureStore(fake.db as unknown as Db);
 const own = () =>
   createOwnSignature({
@@ -34,8 +37,9 @@ const own = () =>
     key: () => key,
     now: () => new Date("2026-11-04T01:00:00Z"),
     uuid: () => `${String((uuid += 1)).padStart(8, "0")}-0000-4000-8000-000000000000`,
+    securityEvent: (event) => events.push(`${event.actorId}:${event.type}`),
   });
-const upload = (owner: { uid: string } | null, bytes: Uint8Array, query = "") =>
+const upload = (owner: { uid: string; authTime: number } | null, bytes: Uint8Array, query = "") =>
   own().upload(
     owner,
     new Request(`https://web.test/api/account/signature${query}`, { method: "POST", body: bytes }),
@@ -46,6 +50,7 @@ beforeEach(() => {
   files = new Map();
   key = KEY;
   uuid = 0;
+  events = [];
 });
 
 describe("personal signatures (D4)", () => {
@@ -74,8 +79,8 @@ describe("personal signatures (D4)", () => {
     expect(view.headers.get("content-type")).toBe("image/png");
     expect(view.headers.get("cache-control")).toBe("private, no-store");
     expect(new Uint8Array(await view.arrayBuffer())).toEqual(png);
-    expect((await own().view({ uid: "rina" })).status).toBe(404);
-    expect(await own().settings({ uid: "rina" })).toBeNull();
+    expect((await own().view(rina)).status).toBe(404);
+    expect(await own().settings(rina)).toBeNull();
 
     expect((await upload(ari, JPEG)).status).toBe(201);
     expect([...files.keys()]).toEqual(["members/signatures/ari_00000002.enc"]);
@@ -88,7 +93,7 @@ describe("personal signatures (D4)", () => {
       ok: false,
       error: "invalid",
     });
-    expect(await own().configure({ uid: "rina" }, { widthMm: 50 })).toEqual({
+    expect(await own().configure(rina, { widthMm: 50 })).toEqual({
       ok: false,
       error: "none",
     });
@@ -98,6 +103,24 @@ describe("personal signatures (D4)", () => {
     expect(await store().get("ari")).toBeNull();
     expect(await own().remove(ari)).toEqual({ ok: true });
     expect((await own().view(ari)).status).toBe(404);
+    expect(events).toEqual([
+      "ari:account.signature_changed",
+      "ari:account.signature_changed",
+      "ari:account.signature_changed",
+    ]);
+  });
+
+  it("asks for a recent sign-in before replacing or removing the signature", async () => {
+    const stale = { uid: "ari", authTime: NOW_SECONDS - 60 * 60 };
+    const response = await upload(stale, await qrPng("ari", 60));
+    expect([response.status, await response.json()]).toEqual([
+      401,
+      { ok: false, error: "reauthenticate" },
+    ]);
+    expect(await own().remove(stale)).toEqual({ ok: false, error: "reauthenticate" });
+    expect(await own().configure(stale, { widthMm: 50 })).toEqual({ ok: false, error: "none" });
+    expect(files.size).toBe(0);
+    expect(events).toEqual([]);
   });
 
   it("refuses signed-out people, bad files, bad settings and a missing key", async () => {

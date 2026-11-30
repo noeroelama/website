@@ -1202,68 +1202,6 @@ a.admin-stat-card:hover {
   margin-top: var(--space-2);
 }
 
-/* Image upload in progress (components/ui/upload-bar.tsx): label, bar, X to cancel. The track is
-   drawn from --admin-ink, so it shows on the dark page and on cream popups alike. */
-.admin-upload-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-}
-
-.admin-upload-bar__label {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-
-.admin-upload-bar__track {
-  flex: 1;
-  min-width: 0;
-  height: var(--space-1-5);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--admin-ink) 20%, transparent);
-  overflow: hidden;
-  appearance: none;
-}
-
-.admin-upload-bar__track::-webkit-progress-bar {
-  background: color-mix(in srgb, var(--admin-ink) 20%, transparent);
-}
-
-.admin-upload-bar__track::-webkit-progress-value {
-  background: var(--color-highlight);
-  border-radius: var(--radius-full);
-  transition: width var(--duration-base) var(--ease-out);
-}
-
-.admin-upload-bar__track::-moz-progress-bar {
-  background: var(--color-highlight);
-  border-radius: var(--radius-full);
-}
-
-.admin-upload-bar__cancel {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .admin-upload-bar__cancel:hover {
-    background: color-mix(in srgb, var(--admin-ink) 12%, transparent);
-  }
-}
-
 .admin-dropzone {
   display: flex;
   flex-direction: column;

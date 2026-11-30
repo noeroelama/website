@@ -11,6 +11,7 @@ import {
 import type { AccountCloser } from "@website/db";
 import type { EmailCodeKind, SqlAccountEmailStore } from "@website/db/sql";
 import type { Message } from "@website/domain/messaging";
+import type { SecurityEvent } from "@website/observability";
 
 export const EMAIL_CODE_TTL_MS = 15 * 60 * 1000;
 /** Typed by the person to switch the delete button on. */
@@ -30,6 +31,8 @@ export interface OwnAccountDeps {
   readonly hash: (uid: string, code: string) => string;
   readonly randomInt: (max: number) => number;
   readonly now: () => Date;
+  /** Every change to how the person signs in is logged (docs/security.md). */
+  readonly securityEvent: (event: SecurityEvent) => void;
 }
 
 export interface PasskeyRow {
@@ -160,6 +163,11 @@ export function createOwnAccount(deps: OwnAccountDeps) {
           throw error;
         }
       }
+      deps.securityEvent({
+        type: "account.email_changed",
+        actorId: me.uid,
+        details: { kind: checked.kind },
+      });
       return { ok: true, kind: checked.kind };
     },
 
@@ -179,6 +187,7 @@ export function createOwnAccount(deps: OwnAccountDeps) {
         details.providers.filter((p) => p.providerId !== GOOGLE).length + passkeys.length;
       if (others === 0) return { ok: false, error: "last_method" };
       await deps.admin.unlinkProvider(me.uid, GOOGLE);
+      deps.securityEvent({ type: "account.google_disconnected", actorId: me.uid });
       return { ok: true };
     },
 
@@ -207,6 +216,7 @@ export function createOwnAccount(deps: OwnAccountDeps) {
         deps.emails.remove(me.uid),
       ]);
       await deps.admin.deleteUser(me.uid);
+      deps.securityEvent({ type: "account.closed", actorId: me.uid });
       return { ok: true };
     },
   };

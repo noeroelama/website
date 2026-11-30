@@ -43,7 +43,7 @@ export function HomeCardsSkeleton() {
   );
 }
 
-/** Plain rows: highlights, activities and the chapter list. */
+/** Plain rows: highlights and the chapter list. */
 export function LinesSkeleton({ lines = 4 }: { lines?: number }) {
   return (
     <div aria-hidden="true">

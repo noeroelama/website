@@ -2,7 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { UploadBar } from "@website/ui";
+import { ConfirmDialog } from "@/components/site-dialog";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { useUpload } from "@/lib/use-upload";
 import { configureSignatureAction, removeSignatureAction } from "./actions";
 
 type Current = { widthMm: number; rotation: number; version: number } | null;
@@ -14,28 +17,36 @@ export function SignatureForm(props: { t: Dictionary["signature"]; current: Curr
   const [rotation, setRotation] = useState(current?.rotation ?? 0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [reauth, setReauth] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const sending = useUpload();
 
-  const finish = (text: string, ok: boolean) => {
-    setMessage(text);
+  const finish = (text: string, ok: boolean, error?: string) => {
+    setMessage(error === "reauthenticate" ? t.reauthenticate : text);
+    setReauth(error === "reauthenticate");
     if (ok) router.refresh();
   };
 
   const upload = async (file: File) => {
     setBusy(true);
-    setMessage(t.uploading);
+    setMessage(null);
     try {
-      const response = await fetch(
+      const response = await sending.send(
         `/api/account/signature?widthMm=${widthMm}&rotation=${rotation}`,
-        { method: "POST", body: file, headers: { "Content-Type": file.type || "image/png" } },
+        file,
       );
-      const body = (await response.json()) as { ok?: boolean; error?: string };
+      const body = response.data as { ok?: boolean; error?: string };
       const refusals: Record<string, string> = {
         off: t.off,
         too_large: t.tooLarge,
         not_image: t.notImage,
         settings: t.invalid,
       };
-      finish(body.ok ? t.saved : (refusals[body.error ?? ""] ?? t.failed), body.ok === true);
+      finish(
+        body.ok ? t.saved : (refusals[body.error ?? ""] ?? t.failed),
+        body.ok === true,
+        body.error,
+      );
     } catch {
       setMessage(t.failed);
     } finally {
@@ -51,10 +62,11 @@ export function SignatureForm(props: { t: Dictionary["signature"]; current: Curr
   };
 
   const remove = async () => {
+    setAsking(false);
     setBusy(true);
     const result = await removeSignatureAction();
     setBusy(false);
-    finish(result.ok ? t.removed : t.failed, result.ok);
+    finish(result.ok ? t.removed : t.failed, result.ok, result.ok ? undefined : result.error);
   };
 
   return (
@@ -113,15 +125,30 @@ export function SignatureForm(props: { t: Dictionary["signature"]; current: Curr
           }}
         />
       </label>
+      <UploadBar upload={sending} label={t.uploading} />
       <small>{t.hint}</small>
       {current && (
-        <button className="ui-button" type="button" disabled={busy} onClick={() => void remove()}>
+        <button className="ui-button" type="button" disabled={busy} onClick={() => setAsking(true)}>
           {t.remove}
         </button>
       )}
+      {asking && (
+        <ConfirmDialog
+          title={`${t.remove}?`}
+          intro={t.removeIntro}
+          back={t.back}
+          confirm={t.remove}
+          busy={busy}
+          onConfirm={() => void remove()}
+          onClose={() => setAsking(false)}
+        />
+      )}
       {message && (
         <p role="status" className="ui-message">
-          {message}
+          {message}{" "}
+          {reauth && (
+            <a href={`/login?next=${encodeURIComponent("/settings/signature")}`}>{t.signInAgain}</a>
+          )}
         </p>
       )}
     </div>

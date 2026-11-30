@@ -2,27 +2,30 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { UploadBar } from "@website/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { useUpload } from "@/lib/use-upload";
 
 export function PactUpload(props: { recruitmentId: string; labels: Dictionary["recruitment"] }) {
   const router = useRouter();
   const t = props.labels;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const sending = useUpload();
 
   const upload = async (file: File) => {
     setBusy(true);
-    setMessage(t.uploading);
+    setMessage(null);
     try {
-      const response = await fetch(`/api/recruitment/${props.recruitmentId}/portfolio?pact`, {
-        method: "POST",
-        body: file,
-        headers: {
-          "Content-Type": "application/pdf",
-          "X-File-Name": encodeURIComponent(file.name),
+      const response = await sending.send(
+        `/api/recruitment/${props.recruitmentId}/portfolio?pact`,
+        file,
+        {
+          contentType: "application/pdf",
+          headers: { "X-File-Name": encodeURIComponent(file.name) },
         },
-      });
-      const body = (await response.json()) as { ok?: boolean; error?: string };
+      );
+      const body = response.data as { ok?: boolean; error?: string };
       setMessage(
         body.ok
           ? t.pactUploaded
@@ -55,6 +58,7 @@ export function PactUpload(props: { recruitmentId: string; labels: Dictionary["r
           e.target.value = "";
         }}
       />
+      <UploadBar upload={sending} label={t.uploading} />
       {message && (
         <p role="status" className="ui-message">
           {message}

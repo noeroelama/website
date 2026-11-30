@@ -162,7 +162,10 @@ every request, every app: cookie → signature + expiry → authAccounts/{uid} (
   WEB_URL / ADMIN_URL / STORE_URL — no open redirect). Admin needs `WEB_URL` and `ADMIN_URL` set for
   the redirect; without them it shows "sign-in required" instead.
 - That redirect is sent by each app's `src/proxy.ts` (`signInRedirect` in
-  `src/server/request-guard.ts`) when the session cookie is missing, before the page renders. With
+  `src/server/request-guard.ts`, built on the shared `protectedPageRedirect`) when the session
+  cookie is missing, before the page renders. Protected pages: web `/settings/*`, admin every page
+  except machine routes, store `/account/*` and `/checkout/*` (needs `WEB_URL` + `STORE_URL`; the
+  cart stays open to guests). With
   Cache Components a page's own `redirect()` is streamed (200 + client-side redirect), so the
   proxy is what makes it a real 307. The page still verifies the session and permissions.
 - Endpoint (web): `POST /api/session` with one of `{ method: "google", credential }`,

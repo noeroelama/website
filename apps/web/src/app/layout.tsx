@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
+import { RouteProgress } from "@website/ui";
 import "@website/ui/styles.css";
 import "./globals.css";
 import { PageViewTracker } from "@/components/page-view-tracker";
-import { RouteProgress } from "@/components/route-progress";
 import { SiteFooter, SiteHeader } from "@/components/site-frame";
 import { Localized } from "@/i18n/localized";
 

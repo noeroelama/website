@@ -77,11 +77,12 @@ export function SiteFooter({ t }: { t: Dictionary }) {
   const explore = [
     ["/", t.nav.home],
     ["/about", t.nav.about],
-    ["/activities", t.pages.activities],
     ["/events", t.nav.events],
     ["/gallery", t.nav.gallery],
     ["/news", t.nav.news],
     ["/map", t.nav.map],
+    ["/universities", t.footer.universities],
+    ["/opportunities", t.footer.opportunities],
   ] as const;
   const storeUrl = getAppUrls().STORE_URL;
   return (
@@ -89,7 +90,8 @@ export function SiteFooter({ t }: { t: Dictionary }) {
       <div className="site-frame__inner site-footer__main">
         <div className="site-footer__brand">
           <Logo t={t} />
-          <p>{t.footer.tagline}</p>
+          <address className="site-footer__address">{ADDRESS}</address>
+          <SocialLinks className="site-footer__social" label={t.footer.social} />
         </div>
         <nav aria-label={t.footer.explore}>
           <h2 className="site-footer__heading">{t.footer.explore}</h2>
@@ -100,10 +102,21 @@ export function SiteFooter({ t }: { t: Dictionary }) {
               </li>
             ))}
           </ul>
+        </nav>
+        <nav aria-label={t.footer.services}>
           <h2 className="site-footer__heading">{t.footer.services}</h2>
           <ul className="site-footer__list">
             <li>
               <a href={storeUrl ?? "#"}>{t.footer.store}</a>
+            </li>
+            <li>
+              <a href="/sponsorship">{t.footer.sponsorship}</a>
+            </li>
+            <li>
+              <a href="/donate">{t.footer.donate}</a>
+            </li>
+            <li>
+              <a href="/inventory">{t.footer.inventory}</a>
             </li>
           </ul>
         </nav>
@@ -117,22 +130,12 @@ export function SiteFooter({ t }: { t: Dictionary }) {
             ))}
           </ul>
         </nav>
-        <div>
-          <h2 className="site-footer__heading">{t.footer.address}</h2>
-          <address className="site-footer__address">{ADDRESS}</address>
-          <SocialLinks className="site-footer__social" label={t.footer.social} />
-        </div>
       </div>
       <div className="site-frame__inner site-footer__bottom">
         <span>
           {t.footer.rights} © <CopyrightYear /> | {ORGANISATION_NAME.id}
         </span>
         <nav className="site-footer__legal">
-          <a href="/universities">{t.footer.universities}</a>
-          <a href="/sponsorship">{t.footer.sponsorship}</a>
-          <a href="/donate">{t.footer.donate}</a>
-          <a href="/inventory">{t.footer.inventory}</a>
-          <a href="/opportunities">{t.footer.opportunities}</a>
           <a href="/documents">{t.footer.documents}</a>
           <a href="/terms">{t.footer.terms}</a>
           <a href="/privacy">{t.footer.privacy}</a>

@@ -8,7 +8,6 @@ import { ORG_UNIT_TYPES, type OrgUnitType } from "@website/domain/organizations"
 import { saveOrgUnitAction } from "@/app/(panel)/organizations/actions";
 import { actionMessage } from "@/components/action-message";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import { Icon } from "@/components/ui/icon";
@@ -18,6 +17,7 @@ import { ORG_SUBTITLE } from "./organizations-page";
 import { UnitTabs } from "./org-officers-page";
 import type { OrgUnitItem } from "./org-units-model";
 import { Select } from "@/components/ui/select";
+import { UploadBar } from "@website/ui";
 
 interface MemberRow {
   key: number;

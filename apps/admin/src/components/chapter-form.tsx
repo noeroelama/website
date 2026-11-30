@@ -2,7 +2,7 @@
 
 import { useRef, useState, type InputHTMLAttributes } from "react";
 import type { FeaturedImage } from "@website/domain/content";
-import { CountryMap } from "@website/ui";
+import { CountryMap, UploadBar } from "@website/ui";
 import {
   CHAPTER_RISKS,
   chapterRegion,
@@ -12,7 +12,6 @@ import {
 import { saveChapterAction, setChapterActiveAction } from "@/app/(panel)/organizations/actions";
 import { actionMessage } from "@/components/action-message";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import { Modal } from "@/components/ui/modal";

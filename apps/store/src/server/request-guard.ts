@@ -1,13 +1,26 @@
-import { baseEnv, databaseEnv, lazyEnv, loadEnv, rateLimitEnv } from "@website/config/env";
+import { protectedPageRedirect } from "@website/auth";
+import {
+  baseEnv,
+  databaseEnv,
+  lazyEnv,
+  loadEnv,
+  publicUrlsEnv,
+  rateLimitEnv,
+} from "@website/config/env";
 import { createSqlRateLimitStore, getDatabaseForRole } from "@website/db/sql";
 import { createLogger } from "@website/observability";
 import { createRequestGuard, type GuardResult } from "@website/security";
 
 const getEnv = lazyEnv(() =>
-  loadEnv(baseEnv.extend(rateLimitEnv.shape), {
-    APP_ENV: process.env["NODE_ENV"] === "development" ? "development" : undefined,
-    ...process.env,
-  }),
+  loadEnv(
+    baseEnv
+      .extend(rateLimitEnv.shape)
+      .extend(publicUrlsEnv.pick({ WEB_URL: true, STORE_URL: true }).shape),
+    {
+      APP_ENV: process.env["NODE_ENV"] === "development" ? "development" : undefined,
+      ...process.env,
+    },
+  ),
 );
 
 const getGuard = lazyEnv(() => {
@@ -34,4 +47,15 @@ const getGuard = lazyEnv(() => {
 
 export function guardRequest(request: Request): Promise<GuardResult> {
   return getGuard()(request);
+}
+
+/** The cart stays open to guests (like most shops); the account and checkout need a session. */
+const isPrivatePage = (path: string) =>
+  ["/account", "/checkout"].some((page) => path === page || path.startsWith(`${page}/`));
+
+export function signInRedirect(request: Request): string | null {
+  const { WEB_URL, STORE_URL } = getEnv();
+  return WEB_URL && STORE_URL
+    ? protectedPageRedirect(request, isPrivatePage, WEB_URL, STORE_URL)
+    : null;
 }

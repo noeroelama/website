@@ -76,6 +76,7 @@ let passkeys: ReturnType<typeof createMemoryPasskeyStore>;
 let send: ReturnType<typeof vi.fn<(message: unknown, key: string) => Promise<unknown>>>;
 let removed: string[];
 let codes: number[];
+let events: string[];
 
 const db = () => fake.db as unknown as Db;
 const emails = () => createSqlAccountEmailStore(db());
@@ -93,6 +94,7 @@ const account = () =>
     hash: (uid, code) => `${uid}-${code}`,
     randomInt: () => codes.shift() ?? 0,
     now: () => now,
+    securityEvent: (event) => events.push(`${event.actorId}:${event.type}`),
   });
 const sentCode = () =>
   /code: (\d{4})/.exec((send.mock.lastCall?.[0] as { text: string }).text)?.[1];
@@ -110,6 +112,7 @@ beforeEach(() => {
   send = vi.fn(() => Promise.resolve("logged"));
   removed = [];
   codes = [42];
+  events = [];
 });
 
 describe("account overview", () => {
@@ -165,6 +168,7 @@ describe("e-mail codes", () => {
       error: "none",
     });
     expect(admin.changeEmail).not.toHaveBeenCalled();
+    expect(events).toEqual(["siti:account.email_changed"]);
   });
 
   it("changes the sign-in e-mail only after the new address is proven", async () => {
@@ -176,6 +180,7 @@ describe("e-mail codes", () => {
     });
     expect(admin.changeEmail).toHaveBeenCalledWith("siti", "new@example.org");
     expect((await emails().get("siti"))?.backupEmail).toBeNull();
+    expect(events).toEqual(["siti:account.email_changed"]);
   });
 
   it("lets an unverified sign-in address prove itself, but refuses re-proving a verified one", async () => {
@@ -274,6 +279,10 @@ describe("disconnecting Google", () => {
     providers = [google, password];
     await passkeys.remove("key", "siti");
     expect(await account().disconnectGoogle(siti)).toEqual({ ok: true });
+    expect(events).toEqual([
+      "siti:account.google_disconnected",
+      "siti:account.google_disconnected",
+    ]);
   });
 
   it("refuses the last way in, an account without Google and a stale sign-in", async () => {
@@ -332,6 +341,7 @@ describe("deleting the account", () => {
   it("removes personal data and the sign-in, keeping an anonymous users row", async () => {
     await seed();
     expect(await account().close(siti, { confirm: CLOSE_CONFIRMATION })).toEqual({ ok: true });
+    expect(events).toEqual(["siti:account.closed"]);
     expect(fake.docs.get("memberProfiles/siti")).toBeUndefined();
     expect([...fake.docs.keys()].some((k) => k.startsWith("whatsappLinkCodes/"))).toBe(false);
     expect(fake.docs.get("userSignatures/siti")).toBeUndefined();

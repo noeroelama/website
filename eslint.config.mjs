@@ -277,6 +277,32 @@ export default tseslint.config(
   },
 
   {
+    // Shared building blocks (docs/shared-features.md): every app uses the same one.
+    files: ["apps/{web,admin,store}/src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...["confirm", "alert", "prompt"].map((property) => ({
+          object: "window",
+          property,
+          message: "Use the app's ConfirmDialog or an inline message, never the browser's popup.",
+        })),
+      ],
+      "no-restricted-globals": [
+        "error",
+        ...["confirm", "alert", "prompt"].map((name) => ({
+          name,
+          message: "Use the app's ConfirmDialog or an inline message, never the browser's popup.",
+        })),
+        {
+          name: "XMLHttpRequest",
+          message: "Upload with sendWithProgress / UploadBar from @website/ui.",
+        },
+      ],
+    },
+  },
+
+  {
     files: ["tests/**/*.ts"],
     rules: { "no-restricted-imports": "off", "@typescript-eslint/no-non-null-assertion": "off" },
   },

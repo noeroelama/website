@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { safeId, safeText, sanitizeText } from "@website/security/validation";
+import { fieldErrors, safeId, safeText, sanitizeText } from "@website/security/validation";
 
 describe("input sanitization", () => {
   it("normalizes Unicode, strips control and bidi-override characters, collapses whitespace", () => {
@@ -53,5 +53,22 @@ describe("input sanitization", () => {
       false,
     );
     expect(schema.safeParse(JSON.parse('{"name":"a","constructor":{}}')).success).toBe(false);
+  });
+});
+
+describe("field errors for a form", () => {
+  it("keeps the first message per top-level field and skips form-level issues", () => {
+    const schema = z
+      .object({ name: z.string().min(2, "Too short").startsWith("x", "No x"), age: z.number() })
+      .strict();
+    const result = schema.safeParse({ name: "a", age: "x" });
+    const fields = fieldErrors(result.error?.issues ?? []);
+    expect(Object.keys(fields)).toEqual(["name", "age"]);
+    expect(fields["name"]).toBe("Too short");
+    const whole = z
+      .string()
+      .refine(() => false, "Whole form")
+      .safeParse("x");
+    expect(fieldErrors(whole.error?.issues ?? [])).toEqual({});
   });
 });

@@ -17,8 +17,8 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import { PhotoDrop } from "@/components/ui/photo-drop";
 import { Select } from "@/components/ui/select";
-import { UploadBar } from "@/components/ui/upload-bar";
 import type { EventItem } from "./events-model";
+import { UploadBar } from "@website/ui";
 
 interface CategoryRow {
   id: string;

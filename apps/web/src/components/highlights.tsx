@@ -7,21 +7,21 @@ import { publicHighlights } from "@/server/highlights";
 import { publishedRecruitments } from "@/server/recruitment-wiring";
 import { logger } from "@/server/session";
 
-export async function Highlights({ all = false }: { all?: boolean }) {
+export async function Highlights() {
   const language = languageFrom((await cookies()).get(LANG_COOKIE)?.value);
   const t = DICTIONARIES[language].home;
   const items = await Promise.all([publishedRecruitments(), publishedPublicForms(), publicEvents()])
     .then(([recruitments, forms, events]) =>
-      publicHighlights({ recruitments, forms, events }, new Date(), all ? Infinity : undefined),
+      publicHighlights({ recruitments, forms, events }, new Date()),
     )
     .catch((error: unknown) => {
       logger().error("home_highlights_failed", { error: String(error) });
       return [];
     });
-  if (items.length === 0) return all ? <p>{t.noActivities}</p> : null;
+  if (items.length === 0) return null;
   return (
     <section>
-      {all ? null : <h2>{t.highlights}</h2>}
+      <h2>{t.highlights}</h2>
       <ul>
         {items.map((item) => (
           <li key={item.href}>
@@ -32,7 +32,6 @@ export async function Highlights({ all = false }: { all?: boolean }) {
           </li>
         ))}
       </ul>
-      {all ? null : <a href="/activities">{t.allActivities}</a>}
     </section>
   );
 }

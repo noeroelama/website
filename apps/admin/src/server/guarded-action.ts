@@ -8,6 +8,7 @@ import {
 } from "@website/audit";
 import { isRecentSignIn } from "@website/auth";
 import { toPublicError } from "@website/security";
+import { fieldErrors } from "@website/security/validation";
 import {
   can,
   canAccessAdmin,
@@ -79,16 +80,11 @@ export function createGuardedAction<S extends z.ZodType, T>(definition: {
 
       const parsed = definition.input.safeParse(rawInput);
       if (!parsed.success) {
-        const fields: Record<string, string> = {};
-        for (const issue of parsed.error.issues) {
-          const field = issue.path[0];
-          if (typeof field === "string") fields[field] ??= issue.message;
-        }
         return {
           ok: false,
           error: "invalid_input",
           issues: parsed.error.issues.map((i) => i.message),
-          fields,
+          fields: fieldErrors(parsed.error.issues),
         };
       }
       if (definition.inSomeScope) {

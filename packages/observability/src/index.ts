@@ -69,7 +69,15 @@ export interface SecurityEvent {
     | "audit.revert"
     | "apikey.created"
     | "apikey.revoked"
-    | "data.export";
+    | "apikey.rejected"
+    | "data.export"
+    // a person changing how they sign in or what is signed in their name (web settings)
+    | "account.passkey_added"
+    | "account.passkey_removed"
+    | "account.email_changed"
+    | "account.google_disconnected"
+    | "account.closed"
+    | "account.signature_changed";
   readonly actorId: string | null;
   readonly details?: Record<string, unknown>;
 }

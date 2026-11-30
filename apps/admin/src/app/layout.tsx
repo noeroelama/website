@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
+import { RouteProgress } from "@website/ui";
 import "@website/ui/styles.css";
 import "./globals.css";
-import { RouteProgress } from "@/components/route-progress";
 
 const poppins = Poppins({
   subsets: ["latin"],

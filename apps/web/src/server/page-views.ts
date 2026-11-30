@@ -11,14 +11,7 @@ const HOST = /^[a-z0-9.-]{1,100}$/;
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse/i;
 
 /** Sections of the site whose pages are counted; content sections keep their item slug. */
-const WITH_ITEMS = new Set([
-  "news",
-  "events",
-  "gallery",
-  "recruitment",
-  "newsletter",
-  "activities",
-]);
+const WITH_ITEMS = new Set(["news", "events", "gallery", "recruitment", "newsletter"]);
 const SECTIONS = new Set([
   ...WITH_ITEMS,
   "about",

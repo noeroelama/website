@@ -25,4 +25,5 @@ Read `docs/architecture.md` before changing structure. Non-negotiable:
 - Security (`packages/security/docs/request-security.md`): every request passes the request guard; free text uses `safeText`, document ids use `safeId`, schemas are `.strict()`; errors returned to clients are generic (`jsonError`/problem details); lists load documents with `getDocumentsByIds`, never in a loop; database clients come from `getDatabaseForRole` (pooled); read-modify-write uses transactions. New security code must keep `pnpm test` at 100% coverage.
 - Never commit `.env*` (except `.env.example` with empty placeholders), keys or service-account JSON.
 - Documentation: each workspace has a `README.md` (what it owns) and a `docs/` folder for its feature docs; project-wide guides are in `/docs`. Update them in the same commit as the code.
+- Shared features (`docs/shared-features.md`): before building something in one app, check the list. What a second app needs moves into a package (or the app's shared component) and gets a row there; apps never keep their own copy.
 - Strict TypeScript; no `any`. Run `pnpm verify` before proposing a change.

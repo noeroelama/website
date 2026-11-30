@@ -6,11 +6,12 @@ import {
   createSqlMemberProfileStore,
   createSqlSignatureStore,
 } from "@website/db/sql";
+import { logSecurityEvent } from "@website/observability";
 import { webDb, webStorage } from "./db";
 import { messenger } from "./messaging";
 import { createOwnAccount } from "./own-account";
 import { accountAdmin, passkeyStore } from "./passkeys";
-import { users } from "./session";
+import { logger, users } from "./session";
 
 export const ownAccount = lazyEnv(() =>
   createOwnAccount({
@@ -26,5 +27,6 @@ export const ownAccount = lazyEnv(() =>
     hash: (uid, code) => createHash("sha256").update(`email-code:${uid}:${code}`).digest("hex"),
     randomInt,
     now: () => new Date(),
+    securityEvent: (event) => logSecurityEvent(logger(), event),
   }),
 );

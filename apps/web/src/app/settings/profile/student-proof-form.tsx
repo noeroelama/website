@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { UploadBar } from "@website/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { useUpload } from "@/lib/use-upload";
 
 type Current = {
   main: boolean;
@@ -18,16 +20,17 @@ export function StudentProofForm(props: { t: Dictionary["profile"]["proof"]; cur
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const sending = useUpload();
 
   const upload = async (file: File, kind: "main" | "supporting") => {
     setBusy(true);
-    setMessage(t.uploading);
+    setMessage(null);
     try {
-      const response = await fetch(
+      const response = await sending.send(
         `/api/account/student-proof?file=${kind}${kind === "main" ? "&confirmed=1" : ""}`,
-        { method: "POST", body: file },
+        file,
       );
-      const body = (await response.json()) as { ok?: boolean; error?: string };
+      const body = response.data as { ok?: boolean; error?: string };
       const refusals: Record<string, string> = {
         confirm: t.confirmFirst,
         main_first: t.mainFirst,
@@ -116,6 +119,7 @@ export function StudentProofForm(props: { t: Dictionary["profile"]["proof"]; cur
           </label>
         </>
       )}
+      <UploadBar upload={sending} label={t.uploading} />
       {message && (
         <p role="status" className="ui-message">
           {message}

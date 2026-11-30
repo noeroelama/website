@@ -227,24 +227,15 @@ body > main {
 
 @media (min-width: 64rem) {
   .site-footer__main {
-    grid-template-columns: 2fr 1fr 1fr 1.6fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
   }
 }
 
-.site-footer__brand p,
 .site-footer__address {
   margin: var(--space-6) 0 0;
+  max-width: 19rem;
   font-style: normal;
   font-weight: var(--font-semibold);
-}
-
-.site-footer__brand p {
-  max-width: 16rem;
-}
-
-.site-footer__address {
-  margin-top: 0;
-  max-width: 19rem;
 }
 
 .site-footer__heading {
@@ -262,10 +253,6 @@ body > main {
   list-style: none;
   font-weight: var(--font-semibold);
   text-transform: uppercase;
-}
-
-.site-footer__list + .site-footer__heading {
-  margin-top: var(--space-2);
 }
 
 .site-footer__social {

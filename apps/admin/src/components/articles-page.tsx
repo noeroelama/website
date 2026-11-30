@@ -18,7 +18,6 @@ import {
 import { actionMessage } from "@/components/action-message";
 import { formatInZone, formatUtc, timeAgo } from "@/components/format";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, DELETE_HINT } from "@/components/ui/confirm-dialog";
 import type { Column } from "@/components/ui/data-table";
@@ -54,6 +53,7 @@ import {
   type ArticleItem,
   type ArticleTab,
 } from "./articles-model";
+import { UploadBar } from "@website/ui";
 
 const ARTICLE_PATH = "/news/";
 

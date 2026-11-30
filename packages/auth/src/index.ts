@@ -17,7 +17,7 @@ export {
   type LinkKind,
   type SignIn,
 } from "./sign-in";
-export { safeReturnUrl, signInUrl } from "./return-url";
+export { protectedPageRedirect, safeReturnUrl, signInUrl } from "./return-url";
 export {
   createPasskeyRoutes,
   deviceLabel,

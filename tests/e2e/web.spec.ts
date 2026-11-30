@@ -16,7 +16,6 @@ test("public pages are available without signing in", async ({ request }) => {
     ["/news", "Blog &amp; Artikel"],
     ["/map", "Peta PPI Negara"],
     ["/events", "Acara"],
-    ["/activities", "Kegiatan"],
     ["/gallery", "Galeri Kami"],
     ["/about", "Tentang kami"],
     ["/terms", "Syarat dan Ketentuan"],

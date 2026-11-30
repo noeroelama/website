@@ -36,11 +36,9 @@ describe("public site language (ID / EN)", () => {
 
   it("the design's headings, footer and buttons are translated, not English in both", () => {
     const translated = [
-      "footer.tagline",
       "footer.explore",
       "footer.services",
       "footer.community",
-      "footer.address",
       "footer.rights",
       "footer.terms",
       "footer.privacy",

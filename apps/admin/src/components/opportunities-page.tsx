@@ -42,7 +42,7 @@ import {
 } from "@/components/ui/rich-text-box";
 import { Select } from "@/components/ui/select";
 import { ToastBanner, useToastMessage } from "@/components/ui/toast";
-import { UploadBar } from "@/components/ui/upload-bar";
+import { UploadBar } from "@website/ui";
 
 export const TYPE_LABELS: Record<OpportunityType, string> = {
   internship: "Internship",

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sendImage } from "../../../apps/admin/src/components/image-upload";
+import { sendWithProgress } from "../../../packages/ui/src/upload";
 
 /** A stand-in for the browser's XMLHttpRequest that the test drives by hand. */
 class FakeXhr {
@@ -38,27 +38,40 @@ class FakeXhr {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("image upload with progress and cancel (admin)", () => {
+describe("upload with progress and cancel (shared by admin and web)", () => {
   it("reports how much is sent and returns the server's answer", async () => {
     vi.stubGlobal("XMLHttpRequest", FakeXhr);
     const seen: number[] = [];
-    const done = sendImage("/api/uploads/banner", "BODY", "image/webp", (p) => seen.push(p));
+    const done = sendWithProgress("/api/uploads/banner", "BODY", {
+      contentType: "image/webp",
+      headers: { "x-file-name": "a%20b.webp" },
+      onProgress: (p) => seen.push(p),
+    });
     const xhr = FakeXhr.last;
     expect(xhr.headers).toMatchObject({ ":method": "POST", ":url": "/api/uploads/banner" });
     expect(xhr.headers["content-type"]).toBe("image/webp");
+    expect(xhr.headers["x-file-name"]).toBe("a%20b.webp");
     xhr.upload.onprogress?.({ loaded: 25, total: 100, lengthComputable: true });
     xhr.upload.onprogress?.({ loaded: 100, total: 100, lengthComputable: true });
     xhr.status = 201;
     xhr.responseText = JSON.stringify({ url: "https://cdn/x.webp" });
     xhr.onload?.();
-    await expect(done).resolves.toEqual({ ok: true, data: { url: "https://cdn/x.webp" } });
+    await expect(done).resolves.toEqual({
+      ok: true,
+      status: 201,
+      data: { url: "https://cdn/x.webp" },
+    });
     expect(seen).toEqual([0.25, 1]);
   });
 
   it("stops the upload when cancelled (X)", async () => {
     vi.stubGlobal("XMLHttpRequest", FakeXhr);
     const controller = new AbortController();
-    const done = sendImage("/api/uploads/logo", "BODY", "image/png", () => {}, controller.signal);
+    const done = sendWithProgress("/api/uploads/logo", "BODY", {
+      contentType: "image/png",
+      onProgress: () => {},
+      signal: controller.signal,
+    });
     controller.abort();
     await expect(done).resolves.toBe("cancelled");
     expect(FakeXhr.last.aborted).toBe(true);
@@ -69,9 +82,16 @@ describe("image upload with progress and cancel (admin)", () => {
     const controller = new AbortController();
     controller.abort();
     await expect(
-      sendImage("/api/uploads/logo", "BODY", "image/png", () => {}, controller.signal),
+      sendWithProgress("/api/uploads/logo", "BODY", {
+        contentType: "image/png",
+        onProgress: () => {},
+        signal: controller.signal,
+      }),
     ).resolves.toBe("cancelled");
-    const failing = sendImage("/api/uploads/logo", "BODY", "image/png", () => {});
+    const failing = sendWithProgress("/api/uploads/logo", "BODY", {
+      contentType: "image/png",
+      onProgress: () => {},
+    });
     FakeXhr.last.onerror?.();
     await expect(failing).rejects.toThrow();
   });

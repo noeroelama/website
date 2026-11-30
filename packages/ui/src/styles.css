@@ -653,3 +653,65 @@ a.ui-button {
   font-weight: var(--font-bold);
   cursor: pointer;
 }
+
+/* Upload in progress (upload.tsx): label, bar, X to cancel. The track is drawn from the text
+   colour, so it shows on dark and light surfaces alike. */
+.ui-upload-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.ui-upload-bar__label {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-upload-bar__track {
+  flex: 1;
+  min-width: 0;
+  height: var(--space-1-5);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  overflow: hidden;
+  appearance: none;
+}
+
+.ui-upload-bar__track::-webkit-progress-bar {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.ui-upload-bar__track::-webkit-progress-value {
+  background: var(--color-highlight);
+  border-radius: var(--radius-full);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.ui-upload-bar__track::-moz-progress-bar {
+  background: var(--color-highlight);
+  border-radius: var(--radius-full);
+}
+
+.ui-upload-bar__cancel {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ui-upload-bar__cancel:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+}

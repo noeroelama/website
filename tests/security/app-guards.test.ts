@@ -133,6 +133,25 @@ describe("sign-in redirect before the page renders (proxy)", () => {
     expect(signInRedirect(new Request("https://admin.example/calendar/x"))).not.toBeNull();
   });
 
+  it("store sends signed-out visitors of the account and checkout to the web sign-in", async () => {
+    vi.stubEnv("APP_ENV", "test");
+    vi.stubEnv("WEB_URL", "https://web.example");
+    vi.stubEnv("STORE_URL", "https://store.example");
+    const { signInRedirect } = await load("store");
+    expect(signInRedirect(new Request("https://store.example/checkout?step=2"))).toBe(
+      `https://web.example/login?next=${encodeURIComponent("https://store.example/checkout?step=2")}`,
+    );
+    expect(signInRedirect(new Request("https://store.example/account/orders"))).not.toBeNull();
+    expect(signInRedirect(new Request("https://store.example/account", signedIn))).toBeNull();
+    for (const path of ["/", "/cart", "/accounting", "/api/session"]) {
+      expect(signInRedirect(new Request(`https://store.example${path}`)), path).toBeNull();
+    }
+    vi.stubEnv("WEB_URL", "");
+    expect(
+      (await load("store")).signInRedirect(new Request("https://store.example/account")),
+    ).toBeNull();
+  });
+
   it("admin leaves signed-out visitors to the page when WEB_URL/ADMIN_URL are not set", async () => {
     vi.stubEnv("APP_ENV", "test");
     vi.stubEnv("WEB_URL", "");

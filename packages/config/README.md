@@ -9,11 +9,12 @@ Environment validation and shared TypeScript configuration.
 
 ## Structure
 
-| Import                            | Contains                          |
-| --------------------------------- | --------------------------------- |
-| `@website/config`                 | `APP_ENVIRONMENTS`                |
-| `@website/config/env`             | Env schemas, `loadEnv`, `lazyEnv` |
-| `@website/config/tsconfig/*.json` | TypeScript bases                  |
+| Import                            | Contains                                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `@website/config`                 | `APP_ENVIRONMENTS`                                                                                                               |
+| `@website/config/env`             | Env schemas, `loadEnv`, `lazyEnv`                                                                                                |
+| `@website/config/next`            | `securityHeaders()`, `TRANSPILE_PACKAGES` for each `next.config.ts` (import-free: Node loads it with its own TypeScript support) |
+| `@website/config/tsconfig/*.json` | TypeScript bases                                                                                                                 |
 
 ## Rules
 

@@ -98,7 +98,12 @@ export default async function EventTicketPage({ params }: { params: Promise<{ sl
             ) : (
               <ProofForm
                 slug={slug}
-                labels={{ upload: t.uploadProof, hint: t.proofHint, failed: t.proofFailed }}
+                labels={{
+                  upload: t.uploadProof,
+                  hint: t.proofHint,
+                  failed: t.proofFailed,
+                  uploading: t.uploading,
+                }}
               />
             )}
           </section>

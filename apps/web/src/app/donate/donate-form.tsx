@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { UploadBar } from "@website/ui";
+import { useUpload } from "@/lib/use-upload";
 
 interface Labels {
   channel: string;
@@ -11,6 +13,7 @@ interface Labels {
   send: string;
   sent: string;
   failed: string;
+  uploading: string;
 }
 
 /** Sends the amount, an optional message and the proof file; the donation then waits for a treasurer. */
@@ -20,6 +23,7 @@ export function DonateForm(props: {
 }) {
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<"idle" | "sent" | "failed">("idle");
+  const sending = useUpload();
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -36,11 +40,12 @@ export function DonateForm(props: {
       message: text("message"),
       ...(form.get("name") ? { name: "1" } : {}),
     });
+    const formElement = event.currentTarget;
     setBusy(true);
     try {
-      const response = await fetch(`/api/donations?${query}`, { method: "POST", body: file });
+      const response = await sending.send(`/api/donations?${query}`, file);
       setState(response.ok ? "sent" : "failed");
-      if (response.ok) event.currentTarget.reset();
+      if (response.ok) formElement.reset();
     } catch {
       setState("failed");
     } finally {
@@ -82,6 +87,7 @@ export function DonateForm(props: {
           required
         />
       </div>
+      <UploadBar upload={sending} label={labels.uploading} />
       <button type="submit" className="ui-button" disabled={busy}>
         {labels.send}
       </button>

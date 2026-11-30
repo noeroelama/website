@@ -18,7 +18,6 @@ import {
 import { actionMessage } from "@/components/action-message";
 import { formatInZone, timeAgo } from "@/components/format";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import type { Column } from "@/components/ui/data-table";
 import { EditableList } from "@/components/ui/editable-list";
@@ -58,6 +57,7 @@ import {
   type RegistrationFormChoice,
 } from "./event-registration-panel";
 import { downloadCsv } from "@/components/csv";
+import { UploadBar } from "@website/ui";
 
 const EVENT_PATH = "/events/";
 

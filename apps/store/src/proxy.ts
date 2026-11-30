@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { guardRequest } from "@/server/request-guard";
+import { guardRequest, signInRedirect } from "@/server/request-guard";
 
 export async function proxy(request: NextRequest) {
   const { blocked, headers } = await guardRequest(request);
   if (blocked) return blocked;
-  const response = NextResponse.next();
+  const signIn = signInRedirect(request);
+  const response = signIn
+    ? NextResponse.redirect(new URL(signIn, request.url))
+    : NextResponse.next();
   for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
   return response;
 }

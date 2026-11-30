@@ -23,9 +23,11 @@ describe("top loading bar starts only for a real page change", () => {
   });
 });
 
-describe("top loading bar is mounted in the web and admin layouts", () => {
-  it.each(["apps/web/src/app/layout.tsx", "apps/admin/src/app/layout.tsx"])("%s", (layout) => {
-    expect(read(layout)).toContain("<RouteProgress />");
+describe("top loading bar is mounted in every app layout", () => {
+  it.each(["web", "admin", "store"])("%s", (app) => {
+    const layout = read(`apps/${app}/src/app/layout.tsx`);
+    expect(layout).toContain('import { RouteProgress } from "@website/ui";');
+    expect(layout).toContain("<RouteProgress />");
   });
 
   it("is styled once in the shared stylesheet", () => {
