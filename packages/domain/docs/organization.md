@@ -3,8 +3,8 @@
 ## What it does
 
 Staff keep the list of member councils (PPI Negara) on the admin **Organizations → PPI** tab:
-name, country, time zone, logo, public contact person, website, e-mail, Instagram and other
-links, and the marker position on the map. The national board also notes, for the admin list
+name, country, time zone, logo, scenery image, public contact person, website, e-mail, Instagram,
+Facebook, X, YouTube, LinkedIn and up to 2 other links, and the marker position on the map. The national board also notes, for the admin list
 only, the chapter's member count, up to 5 conditions (e.g. "Belum ada pengurus inti yang
 tercatat") and a risk rating ("At risk of a vacuum" chip). Chapters are deleted softly, one at a
 time or in bulk ("Select all N ppis"). The website
@@ -52,12 +52,12 @@ These members are display data for the cabinet page only — not accounts and no
 
 ## Rules and assumptions
 
-- Every stored field is public except `memberCount`, `conditions` and `risk` (admin only;
+- Every stored field is public (the home globe cards use the scenery image and the Facebook, X, YouTube and LinkedIn links) except `memberCount`, `conditions` and `risk` (admin only;
   `toPublicChapter` does not copy them). The contact person is entered with the contact details
   the chapter agreed to publish only; nothing private is kept on a chapter. Chapters saved before
   these fields existed read as 0 / none / "none".
-- Country: 2-letter ISO code (upper-cased); time zone: IANA name; links http(s); at most 5 other
-  links.
+- Country: 2-letter ISO code (upper-cased); time zone: IANA name; links http(s) (Facebook, X, YouTube, LinkedIn, other
+  links); at most 2 other links. Chapters saved before the Facebook/X/YouTube/LinkedIn and scenery fields read as none.
 - Public chapter profile (the chapter card on `/map`, user): `description` (long text),
   `role` (the contact person's role, e.g. "Ketua", shown with the name) and `phone` are chapter
   fields like the rest — the page reads only the chapter document, nothing is hardcoded.
@@ -73,8 +73,8 @@ These members are display data for the cabinet page only — not accounts and no
   group in `REGION_COUNTRIES` (code), not in the data.
 - Permission `organizations.edit` (global) to add, edit and delete;
   `organizations.read` to see the page. A chapter admin (`organizations.edit` for one chapter)
-  edits only that chapter's contact person, public contact, website, e-mail, Instagram and links;
-  name, country (the map pin), time zone, logo, URL, member count, conditions and risk stay with
+  edits only that chapter's contact person, public contact, website, e-mail, Instagram, Facebook, X,
+  YouTube, LinkedIn and links; name, country (the map pin), time zone, logo, scenery image, URL, member count, conditions and risk stay with
   the national board (refused on the server, disabled in the form). Audit module `organizations`,
   resource `chapter`; revertible for 14 days except edits that changed the URL.
 - Delete (chapters, periods, units) is soft: `deletedAt` is set, the item leaves the admin lists

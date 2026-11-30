@@ -93,9 +93,9 @@ const id = {
     highlightKinds: { recruitment: "Oprec", form: "Formulir", event: "Acara" },
     closes: "tutup",
     starts: "mulai",
-    heroTitle: "Menyatukan Pelajar Indonesia di Asia & Oseania",
-    heroSubtitle: "Menghubungkan pelajar Indonesia di seluruh Asia & Oseania",
-    heroCta: "Pelajari Lebih Lanjut",
+    heroTitleTop: "PPI Dunia Kawasan",
+    heroTitleBottom: "Asia Oseania",
+    skip: "Lewati",
     eventsHeading: "Acara Sebelumnya",
     eventsReadMore: "Baca selengkapnya",
     eventsUpcomingHeading: "Acara Mendatang",
@@ -111,6 +111,7 @@ const id = {
     welcomeName: "Lorem Ipsum",
     welcomeRole: "Sekretaris Jenderal PPIDK Asia-Oseania",
     sponsorLabel: "Sponsor",
+    partnersHeading: "Mitra Kami",
     slider: {
       previous: "PPI sebelumnya",
       next: "PPI berikutnya",
@@ -1092,36 +1093,140 @@ const id = {
     title: "Syarat dan Ketentuan",
     updated: "Terakhir diperbarui",
     intro:
-      "Ketentuan ini mengatur penggunaan situs PPIDK Asia-Oseania. Dengan membuat akun atau memakai situs ini, kamu menyetujui ketentuan di bawah.",
+      "Syarat dan Ketentuan ini mengatur akses dan penggunaan situs web serta layanan digital PPIDK Asia-Oseania, termasuk akun anggota, pendaftaran acara, pendaftaran pengurus, formulir, buletin, donasi, peminjaman inventaris, arsip surat, serta verifikasi dokumen dan sertifikat (“Layanan”). Dengan membuat akun atau menggunakan Layanan, Anda menyatakan telah membaca, memahami, dan menyetujui ketentuan ini beserta Kebijakan Privasi kami. Bila Anda tidak setuju, mohon tidak menggunakan Layanan.",
     sections: [
       {
-        heading: "1. Siapa yang boleh memakai",
+        heading: "1. Definisi dan ruang lingkup",
         paragraphs: [
-          "Siapa pun boleh membaca halaman publik. Akun ditujukan bagi pelajar dan mahasiswa Indonesia di kawasan Asia-Oseania, pengurus PPIDK Asia-Oseania dan PPI Negara, serta pihak yang diundang untuk keperluan tertentu. Kamu harus berusia sekurang-kurangnya 15 tahun untuk membuat akun.",
+          "“Kami” adalah PPIDK Asia-Oseania (Perhimpunan Pelajar Indonesia Dunia Kawasan Asia-Oseania), organisasi nirlaba yang menaungi perhimpunan pelajar Indonesia (PPI Negara) di kawasan Asia-Oseania. “Anda” adalah setiap orang yang mengakses atau menggunakan Layanan. “Pengurus” adalah anggota kepengurusan PPIDK Asia-Oseania atau PPI Negara yang sedang menjabat. “Anggota” adalah pemilik akun yang telah melengkapi profil.",
+          "Ketentuan ini berlaku untuk seluruh halaman dan fitur di situs ini. Toko daring yang tertaut di bagian bawah situs memakai akun yang sama, tetapi dapat memiliki ketentuan tambahan yang ditampilkan pada layanan tersebut.",
         ],
       },
       {
-        heading: "2. Akun",
+        heading: "2. Kelayakan dan usia",
         paragraphs: [
-          "Satu orang, satu akun. Isi data dengan benar dan jangan mengaku sebagai orang lain. Kamu bertanggung jawab menjaga akses masukmu (akun Google, kata sandi, atau passkey) dan segera memberi tahu kami bila menduga akunmu dipakai orang lain.",
+          "Siapa pun boleh membaca halaman publik tanpa akun. Akun ditujukan bagi pelajar dan mahasiswa Indonesia di kawasan Asia-Oseania, pengurus PPIDK Asia-Oseania dan PPI Negara, serta pihak yang kami undang untuk keperluan tertentu. Anda harus berusia sekurang-kurangnya 15 tahun untuk membuat akun. Kami berhak menolak, menangguhkan, atau menutup akun yang tidak memenuhi persyaratan tersebut.",
         ],
       },
       {
-        heading: "3. Yang tidak boleh dilakukan",
+        heading: "3. Akun dan keamanan",
         paragraphs: [
-          "Mengunggah materi yang melanggar hukum, memfitnah, atau melanggar hak pihak lain; mengunggah berkas berbahaya; mencoba menembus, memindai, atau membebani sistem di luar penggunaan wajar; mengakses data anggota lain di luar kewenangan yang diberikan.",
+          "Satu orang hanya boleh memiliki satu akun. Anda wajib memberikan informasi yang benar, lengkap, dan terbaru, dan tidak boleh mengaku sebagai orang lain. Anda dapat masuk dengan akun Google, dengan email dan kata sandi (alamat email harus diverifikasi), atau dengan passkey.",
+          "Anda bertanggung jawab atas seluruh aktivitas yang dilakukan melalui akun Anda dan atas keamanan metode masuk Anda. Jangan membagikan kata sandi atau perangkat passkey Anda. Segera hubungi kami bila Anda menduga akun Anda dipakai tanpa izin. Keluar dari akun mengakhiri sesi Anda di semua perangkat.",
         ],
       },
       {
-        heading: "4. Kewenangan pengurus",
+        heading: "4. Profil anggota dan keakuratan data",
         paragraphs: [
-          "Kewenangan pengurus melekat pada jabatan, bukan pada pribadi, dan berakhir bersama masa jabatan. Setiap perubahan oleh pengurus tercatat beserta pelakunya.",
+          "Fitur khusus anggota, seperti pendaftaran acara dan pendaftaran pengurus, mensyaratkan profil anggota yang lengkap dan persetujuan atas Kebijakan Privasi versi terbaru. Anda menjamin bahwa data yang Anda isi benar dan akan memperbaruinya bila berubah, termasuk status studi dan tanggal kelulusan.",
+          "Perubahan pada data inti (nama lengkap, jenis kelamin, tanggal lahir, negara PPI, dan kampus) tercatat dalam catatan audit kami. Data atau dokumen yang terbukti palsu atau menyesatkan dapat berakibat pada penolakan layanan, pembatalan pendaftaran, atau penutupan akun.",
         ],
       },
       {
-        heading: "5. Perubahan ketentuan",
+        heading: "5. Acara dan presensi",
         paragraphs: [
-          "Ketentuan ini dapat diperbarui. Tanggal pembaruan terakhir tercantum di atas; perubahan penting diumumkan di situs ini.",
+          "Pendaftaran acara terbuka sampai batas waktu yang tercantum pada acara tersebut dan tunduk pada kapasitas; pendaftar di luar kapasitas dapat masuk daftar tunggu. Satu anggota hanya dapat mendaftar satu kali untuk setiap acara. Presensi dicatat melalui kode atau kode QR yang ditampilkan pada acara atau rapat dan hanya sah bila Anda masuk dengan akun Anda sendiri; dilarang mengisi presensi untuk orang lain.",
+          "Penyelenggara dapat mengubah jadwal, memindahkan, atau membatalkan acara. Sertifikat hanya diterbitkan kepada peserta yang memenuhi syarat yang ditetapkan penyelenggara.",
+        ],
+      },
+      {
+        heading: "6. Pendaftaran pengurus (Oprec)",
+        paragraphs: [
+          "Mendaftar tidak menjamin Anda diterima. Seleksi dilakukan panitia secara bertahap, yaitu penelaahan administrasi, wawancara, penawaran posisi, persetujuan penempatan, dan penandatanganan pakta integritas; setiap tahap dapat meminta Anda memperbaiki berkas. Penawaran posisi memiliki batas waktu dan kuota untuk setiap unit, dan penawaran yang tidak diterima sebelum batas waktu dianggap kedaluwarsa. Anda dapat menarik pendaftaran selama seleksi belum selesai.",
+          "Dokumen yang Anda unggah, termasuk bukti status mahasiswa dan portofolio, harus asli dan milik Anda. Tes kepribadian dan analisis berbantuan AI hanya menjadi bahan pertimbangan panitia; keputusan akhir selalu diambil oleh manusia.",
+        ],
+      },
+      {
+        heading: "7. Formulir, buletin, dan pemberitahuan",
+        paragraphs: [
+          "Formulir publik dapat diisi sebagai tamu, secara anonim, atau dengan akun, sesuai pengaturan masing-masing formulir. Berlangganan buletin memakai konfirmasi dua langkah (double opt-in), dan Anda dapat berhenti berlangganan kapan saja melalui tautan di setiap email.",
+          "Kami dapat mengirim pemberitahuan layanan, misalnya status pendaftaran, pengingat rapat, dan permintaan perbaikan berkas, melalui email atau WhatsApp ke kontak yang Anda berikan. Pemberitahuan ini bukan materi promosi.",
+        ],
+      },
+      {
+        heading: "8. Donasi",
+        paragraphs: [
+          "Donasi bersifat sukarela. Situs ini tidak memproses pembayaran: dana dikirim di luar situs melalui kanal yang kami tampilkan, lalu Anda mengunggah bukti pengiriman untuk diverifikasi secara manual oleh pengurus berwenang. Donasi yang telah diverifikasi dicatat dalam buku kas organisasi.",
+          "Nama Anda hanya tampil di dinding pendukung bila Anda memilihnya, dan jumlah donasi tidak pernah ditampilkan. Pengembalian donasi hanya dipertimbangkan bila terjadi kesalahan transfer yang dapat dibuktikan.",
+        ],
+      },
+      {
+        heading: "9. Peminjaman inventaris",
+        paragraphs: [
+          "Permintaan peminjaman barang inventaris organisasi baru berlaku setelah disetujui pengurus. Peminjam wajib memakai barang sesuai tujuan yang dinyatakan, menjaganya, dan mengembalikannya pada tanggal yang disepakati dalam kondisi semula. Peminjam dari luar organisasi wajib menyerahkan surat pernyataan, dan setiap peminjam bertanggung jawab atas kehilangan atau kerusakan barang yang dipinjam.",
+        ],
+      },
+      {
+        heading: "10. Arsip surat, sertifikat, dan verifikasi dokumen",
+        paragraphs: [
+          "Arsip surat publik dapat dibuka setelah Anda mengisi buku tamu (nama, email, dan institusi) dan hanya untuk keperluan yang sah. Verifikasi dokumen dan sertifikat melalui kode atau kode QR hanya menunjukkan bahwa dokumen tersebut tercatat di sistem kami beserta status dan penandatangannya; hasilnya bukan jaminan atas hal lain di luar yang dapat diperiksa sistem.",
+          "Dilarang menebak, mengumpulkan secara massal, atau menyalahgunakan kode verifikasi, serta memalsukan atau mengubah surat dan sertifikat kami. Pengambilan sertifikat hanya untuk peserta yang bersangkutan.",
+        ],
+      },
+      {
+        heading: "11. Konten dan berkas yang Anda kirim",
+        paragraphs: [
+          "Anda tetap memiliki hak atas konten dan berkas yang Anda kirim. Dengan mengirimkannya, Anda memberi kami lisensi non-eksklusif dan terbatas untuk menyimpan, memproses, dan menampilkannya kepada pihak yang berwenang sebatas yang diperlukan untuk menjalankan Layanan. Anda menjamin bahwa Anda berhak mengirimkan konten tersebut dan bahwa konten itu tidak melanggar hukum atau hak pihak lain.",
+        ],
+      },
+      {
+        heading: "12. Penggunaan yang dilarang",
+        paragraphs: [
+          "Anda dilarang: mengunggah materi yang melanggar hukum, memfitnah, atau melanggar hak pihak lain; mengunggah berkas berbahaya atau berisi kode jahat; mencoba menembus, memindai, atau membebani sistem di luar penggunaan wajar; menghindari pembatasan akses, pembatasan laju permintaan, atau perlindungan reCAPTCHA; mengambil data secara otomatis dalam jumlah besar; mengakses data anggota lain di luar kewenangan yang diberikan; mengirim spam melalui formulir; serta memakai Layanan untuk tujuan komersial yang tidak kami izinkan atau yang melanggar hukum.",
+        ],
+      },
+      {
+        heading: "13. Kewenangan dan kewajiban pengurus",
+        paragraphs: [
+          "Kewenangan pengurus melekat pada jabatan, bukan pada pribadi, dan berakhir bersama masa jabatan. Pengurus wajib memakai akses dan data anggota semata-mata untuk menjalankan tugas organisasi, menjaga kerahasiaannya, dan memakai metode masuk berlapis yang disyaratkan. Setiap perubahan oleh pengurus tercatat beserta pelakunya, dan penyalahgunaan kewenangan dapat berujung pada pencabutan akses serta tindakan organisasi lainnya.",
+        ],
+      },
+      {
+        heading: "14. Hak kekayaan intelektual",
+        paragraphs: [
+          "Berita, foto, logo, desain, perangkat lunak, dan materi lain di situs ini dimiliki PPIDK Asia-Oseania atau pemberi lisensinya dan dilindungi hukum. Anda boleh membaca, membagikan tautan, dan mengutip secukupnya dengan menyebut sumber untuk keperluan nonkomersial. Penggunaan lain, termasuk pemakaian nama, logo, atau foto kegiatan, memerlukan izin tertulis dari kami. Logo mitra dan sponsor adalah milik masing-masing pemiliknya.",
+        ],
+      },
+      {
+        heading: "15. Layanan dan tautan pihak ketiga",
+        paragraphs: [
+          "Layanan memanfaatkan pihak ketiga seperti Google (Masuk dengan Google dan reCAPTCHA), WhatsApp, Zoom, dan layanan email, yang juga tunduk pada ketentuan masing-masing penyedia. Tautan ke situs atau formulir pendaftaran eksternal disediakan untuk kemudahan; kami tidak mengendalikan dan tidak bertanggung jawab atas isi maupun praktik situs tersebut.",
+        ],
+      },
+      {
+        heading: "16. Ketersediaan layanan dan penafian",
+        paragraphs: [
+          "Kami mengelola Layanan sebagai organisasi nirlaba berbasis relawan dan menyediakannya sebagaimana adanya. Kami berupaya menjaga Layanan tetap tersedia dan akurat, tetapi tidak menjamin Layanan bebas gangguan atau kesalahan; pemeliharaan, gangguan teknis, atau keadaan di luar kendali kami dapat menghentikan Layanan sementara. Informasi di situs ini bersifat umum dan bukan nasihat hukum, keimigrasian, atau akademik.",
+        ],
+      },
+      {
+        heading: "17. Batasan tanggung jawab",
+        paragraphs: [
+          "Sejauh diizinkan hukum yang berlaku, kami dan pengurus tidak bertanggung jawab atas kerugian tidak langsung, insidental, atau konsekuensial yang timbul dari penggunaan atau ketidakmampuan menggunakan Layanan, atau dari tindakan pihak ketiga. Ketentuan ini tidak membatasi tanggung jawab yang menurut hukum tidak dapat dibatasi, termasuk kewajiban kami berdasarkan peraturan pelindungan data pribadi.",
+        ],
+      },
+      {
+        heading: "18. Penangguhan dan penutupan akun",
+        paragraphs: [
+          "Kami dapat menangguhkan atau menutup akun, atau menolak layanan tertentu, bila Anda melanggar ketentuan ini atau hukum, atau bila diperlukan untuk melindungi keamanan Layanan dan anggota lain. Anda dapat menutup akun sendiri melalui pengaturan akun. Penutupan akun tidak menghapus catatan yang wajib atau perlu kami simpan, sebagaimana dijelaskan dalam Kebijakan Privasi.",
+        ],
+      },
+      {
+        heading: "19. Perubahan ketentuan",
+        paragraphs: [
+          "Kami dapat memperbarui ketentuan ini dari waktu ke waktu. Tanggal pembaruan terakhir tercantum di bagian atas halaman, dan perubahan penting diumumkan di situs ini. Untuk perubahan yang memengaruhi persetujuan atas pemrosesan data pribadi, kami dapat meminta Anda menyetujui ulang saat berikutnya Anda masuk. Bila Anda tetap memakai Layanan setelah perubahan berlaku, Anda dianggap menerima ketentuan yang diperbarui.",
+        ],
+      },
+      {
+        heading: "20. Hukum yang berlaku dan penyelesaian sengketa",
+        paragraphs: [
+          "Ketentuan ini tunduk pada hukum Republik Indonesia. Setiap perselisihan diupayakan penyelesaiannya terlebih dahulu secara musyawarah. Bila tidak tercapai kesepakatan, perselisihan diselesaikan melalui pengadilan yang berwenang di Indonesia.",
+        ],
+      },
+      {
+        heading: "21. Kontak",
+        paragraphs: [
+          "Pertanyaan, keluhan, atau laporan penyalahgunaan dapat disampaikan melalui kanal resmi PPIDK Asia-Oseania yang tercantum di bagian bawah situs ini.",
         ],
       },
     ] satisfies Section[],
@@ -1130,44 +1235,115 @@ const id = {
     title: "Kebijakan Privasi",
     updated: "Terakhir diperbarui",
     intro:
-      "Kebijakan ini menjelaskan data pribadi apa yang dikumpulkan situs PPIDK Asia-Oseania, untuk apa dipakai, siapa yang bisa melihatnya, berapa lama disimpan, dan bagaimana kamu dapat memintanya dihapus. Situs ini nirlaba: tidak ada iklan dan datamu tidak pernah diperjualbelikan.",
+      "Kebijakan Privasi ini menjelaskan bagaimana PPIDK Asia-Oseania (“kami”) mengumpulkan, menggunakan, membagikan, menyimpan, dan melindungi data pribadi Anda saat memakai situs web dan layanan digital kami, serta hak Anda atas data tersebut. Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi dan peraturan terkait. Situs ini dikelola secara nirlaba: tidak ada iklan, dan data Anda tidak pernah diperjualbelikan.",
     sections: [
       {
-        heading: "1. Data yang kami kumpulkan",
+        heading: "1. Pengendali data dan ruang lingkup",
         paragraphs: [
-          "Akun: alamat email dan nama. Bila masuk dengan Google, kami menerima ID akun, email, nama, dan foto profil (izin openid, email, profile) dan tidak meminta akses ke layanan Google lain. Bila memakai email dan kata sandi, kami hanya menyimpan hash kata sandimu (scrypt), tidak pernah kata sandinya sendiri.",
-          "Data yang kamu isi sendiri: profil anggota, pendaftaran acara, langganan buletin, dan buku tamu arsip surat (nama, email, institusi; dihapus setelah 12 bulan, hanya terbaca oleh sekretariat).",
-          "Data teknis: waktu masuk terakhir, catatan perubahan data oleh pengurus, dan alamat IP dalam bentuk tersamar (hash) untuk membatasi penyalahgunaan.",
+          "Pengendali data pribadi adalah PPIDK Asia-Oseania. Kebijakan ini berlaku untuk situs web ini dan seluruh layanan yang memakai akun yang sama: profil anggota, pendaftaran acara dan presensi, pendaftaran pengurus, formulir publik, buletin, donasi, peminjaman inventaris, arsip surat, pengambilan dan verifikasi sertifikat, serta layanan WhatsApp kami.",
+          "Toko daring yang tertaut di situs ini memakai akun yang sama, sedangkan data pesanan dan pembayarannya diproses sesuai informasi yang ditampilkan saat pemesanan. Situs dan layanan pihak ketiga yang tertaut dari situs ini memiliki kebijakan privasinya sendiri.",
         ],
       },
       {
-        heading: "2. Cookie",
+        heading: "2. Data pribadi yang kami kumpulkan",
         paragraphs: [
-          "Kami hanya memasang cookie sesi yang diperlukan agar kamu tetap masuk, dan cookie pilihan bahasa. Tidak ada cookie pelacak, analitik pihak ketiga, maupun piksel iklan.",
+          "Akun dan metode masuk: alamat email dan nama. Bila Anda masuk dengan Google, kami menerima ID akun Google, email, nama, dan foto profil (izin openid, email, dan profile) dan tidak meminta akses ke layanan Google lain. Untuk email dan kata sandi, kami hanya menyimpan hash kata sandi (scrypt), tidak pernah kata sandinya. Untuk passkey, kami hanya menyimpan kunci publik; data biometrik tidak pernah meninggalkan perangkat Anda. Anda juga dapat menambahkan email cadangan.",
+          "Profil anggota: nama lengkap, jenis kelamin, tanggal lahir, negara PPI, kampus, jenjang pendidikan, jurusan, tahun masuk dan perkiraan tahun lulus, alamat di luar negeri dan di Indonesia, nomor WhatsApp, kontak darurat, zona waktu, tanggal kelulusan, serta persetujuan Anda atas kebijakan ini. Jenis kelamin, tanggal lahir, alamat, nomor telepon, dan kontak darurat kami perlakukan sebagai data terbatas dengan akses yang lebih ketat.",
+          "Berkas dan bukti: bukti status mahasiswa (dan kartu mahasiswa bila Anda mengunggahnya), portofolio, pakta integritas, serta bukti pengiriman donasi. Berkas ini disimpan privat tanpa alamat publik dan hanya dibuka pihak berwenang melalui tautan bertenggat waktu.",
+          "Pendaftaran pengurus: pilihan posisi, jawaban, portofolio, jadwal dan kehadiran wawancara, hasil tes kepribadian, penilaian panitia, dan status seleksi Anda.",
+          "Acara dan sertifikat: pendaftaran acara, presensi, dan nama peserta pada sertifikat. Saat mengambil sertifikat, alamat email yang Anda ketik hanya dicocokkan persis dengan data pendaftaran.",
+          "Formulir, buletin, donasi, dan peminjaman: jawaban formulir (yang dapat memuat nama dan email), alamat email langganan buletin beserta data pembukaan dan klik email, nama donor beserta jumlah dan bukti donasi, serta data peminjam inventaris (anggota, atau pihak luar dengan nama, email, telepon, dan surat pernyataan). Buku tamu arsip surat menyimpan nama, email, institusi, dan hash alamat IP.",
+          "Rapat dan pesan: untuk pengurus, kehadiran rapat, pemesanan ruang Zoom, serta rekaman dan transkrip rapat. Bila Anda memakai bot WhatsApp kami (pendaftaran, pendaftaran pengurus, atau penautan nomor), kami memproses nomor dan isi percakapan yang diperlukan; nomor dipakai dalam bentuk hash sebagai pengenal percakapan, dan percakapan kedaluwarsa otomatis.",
+          "Data teknis: hash alamat IP untuk pembatasan laju dan pencegahan penyalahgunaan, waktu masuk terakhir, catatan keamanan, serta catatan audit perubahan data oleh pengurus (nilai terbatas disamarkan). Kami tidak menyimpan alamat IP mentah untuk statistik kunjungan.",
         ],
       },
       {
-        heading: "3. Untuk apa data dipakai",
+        heading: "3. Dasar hukum dan tujuan pemrosesan",
         paragraphs: [
-          "Membuat dan mengamankan akunmu, memproses pendaftaran acara dan langganan buletin, menjalankan administrasi organisasi, dan mengirim pemberitahuan yang berkaitan dengan hal-hal itu.",
+          "Kami memproses data pribadi Anda berdasarkan persetujuan yang Anda berikan saat melengkapi profil, kebutuhan untuk menyediakan layanan yang Anda minta (misalnya pendaftaran acara atau pendaftaran pengurus), kewajiban hukum, dan kepentingan yang sah untuk mengamankan Layanan serta menjalankan administrasi organisasi.",
+          "Tujuan kami: membuat dan mengamankan akun Anda; memverifikasi status mahasiswa dan keanggotaan; memproses pendaftaran acara, seleksi pengurus, donasi, dan peminjaman; menerbitkan dan memverifikasi surat dan sertifikat; mengirim pemberitahuan layanan dan buletin yang Anda pilih; menyusun statistik agregat dan laporan organisasi; serta mencegah penyalahgunaan dan menjaga keamanan. Kami tidak memakai data Anda untuk iklan dan tidak menjualnya.",
+          "Anda dapat menarik persetujuan kapan saja. Penarikan tidak memengaruhi pemrosesan yang sah sebelumnya, tetapi dapat membuat fitur yang bergantung pada data tersebut tidak dapat Anda gunakan.",
         ],
       },
       {
-        heading: "4. Siapa yang bisa melihat datamu",
+        heading: "4. Bantuan AI dan pemrosesan otomatis",
         paragraphs: [
-          "Kamu sendiri melihat seluruh datamu. Pengurus hanya melihat data yang dibutuhkan jabatannya, dan kewenangan itu berakhir bersama masa jabatan.",
+          "Pengurus berwenang memakai layanan AI (Anthropic) untuk membantu menyusun draf notulen dari transkrip rapat, menganalisis pendaftaran pengurus, dan memeriksa dokumen bukti status mahasiswa; untuk itu, data studi, jawaban, dan berkas pendaftaran yang diperlukan dikirim ke penyedia tersebut. Pada bot WhatsApp, nama kampus yang Anda ketik dapat dikirim ke Google Gemini untuk dicocokkan dengan daftar kampus bila pencocokan biasa tidak berhasil.",
+          "Hasil AI hanya bersifat saran: keputusan seleksi, verifikasi, dan persetujuan selalu diambil dan ditinjau oleh manusia. Kami tidak melatih model AI dengan data Anda, dan tes kepribadian dinilai dengan perhitungan tetap di server kami.",
         ],
       },
       {
-        heading: "5. Pihak ketiga",
+        heading: "5. Cookie dan penyimpanan lokal",
         paragraphs: [
-          "Google (Login dengan Google; reCAPTCHA pada formulir publik), Resend (pengiriman email), dan DomaiNesia (hosting situs, basis data, dan penyimpanan berkas). Di luar itu datamu tidak dibagikan kepada siapa pun, kecuali bila diwajibkan oleh hukum.",
+          "Kami hanya memakai cookie yang diperlukan: cookie sesi bertanda tangan yang bersifat HttpOnly agar Anda tetap masuk di seluruh layanan kami (situs web, panel pengurus, dan toko); cookie bahasa (lang) selama satu tahun; cookie sementara untuk masuk dengan passkey (berlaku sekitar lima menit); dan cookie bertanda tangan setelah Anda mengisi buku tamu arsip surat. Peramban Anda juga menyimpan pilihan metode masuk terakhir secara lokal di perangkat untuk mempermudah masuk berikutnya; data ini tidak dikirim ke kami.",
+          "Kami tidak memasang cookie pelacak, analitik pihak ketiga, atau piksel iklan. Pengecualiannya adalah layanan Google yang kami pakai: Google reCAPTCHA v3 (pada formulir dan pendaftaran untuk mencegah spam) dan Masuk dengan Google dapat memasang cookie atau membaca informasi perangkat sesuai kebijakan privasi Google. Anda dapat memblokir cookie di pengaturan peramban, tetapi fitur masuk dapat tidak berfungsi.",
         ],
       },
       {
-        heading: "6. Hakmu",
+        heading: "6. Statistik kunjungan dan pelacakan email",
         paragraphs: [
-          "Kamu dapat melihat, memperbaiki, dan meminta salinan atau penghapusan datamu. Kamu juga dapat mencabut akses Google kapan saja di pengaturan akun Google-mu. Hubungi pengurus melalui kanal resmi PPIDK Asia-Oseania untuk permintaan tersebut.",
+          "Kami menghitung kunjungan halaman tanpa cookie. Pengunjung dikenali hanya lewat hash harian dari alamat IP dan agen pengguna; alamat IP tidak disimpan, hash tersebut dihapus dalam dua hari, dan yang tersisa hanyalah jumlah kunjungan per halaman serta nama situs perujuk. Kunjungan bot tidak dihitung.",
+          "Email buletin memuat piksel pembuka dan tautan yang mencatat klik agar kami mengetahui jangkauan kampanye. Anda dapat mencegahnya dengan memblokir gambar di email atau berhenti berlangganan kapan saja.",
+        ],
+      },
+      {
+        heading: "7. Penerima dan pihak ketiga",
+        paragraphs: [
+          "Kami tidak menjual atau menyewakan data Anda. Kami memakai penyedia berikut sebagai pemroses data sebatas yang diperlukan: DomaiNesia (hosting situs, basis data, dan penyimpanan berkas); Google (Masuk dengan Google, reCAPTCHA, arsip rekaman rapat di Google Drive, dan Gemini); Resend (pengiriman email); Meta WhatsApp Cloud API dan gerbang WhatsApp (WAHA) untuk pesan WhatsApp; Zoom (rapat daring); dan Anthropic (bantuan AI sebagaimana dijelaskan di atas).",
+          "Di luar itu data Anda tidak dibagikan kepada pihak lain, kecuali bila diwajibkan hukum atau perintah pihak berwenang. Bila kami melibatkan penyedia baru, kebijakan ini diperbarui.",
+        ],
+      },
+      {
+        heading: "8. Siapa yang dapat melihat data Anda",
+        paragraphs: [
+          "Anda dapat melihat seluruh data Anda sendiri di pengaturan profil dan akun. Pengurus hanya dapat melihat data yang dibutuhkan jabatannya, pengurus PPI Negara hanya untuk negaranya, dan kewenangan itu berakhir bersama masa jabatan. Data terbatas membutuhkan izin khusus, ekspor yang memuat data pribadi memerlukan izin tersendiri dan dicatat, serta seluruh tindakan pengurus tercatat dalam catatan audit.",
+          "Informasi yang dapat tampil publik: nama Anda di dinding pendukung donasi hanya bila Anda memilihnya; halaman verifikasi dokumen menampilkan nomor, jenis, status, dan penandatangan dengan nama penerima surat disamarkan, sedangkan sertifikat menampilkan nama lengkap pemegang dan kegiatannya. Jawaban formulir dan data pendaftaran acara Anda tidak ditampilkan publik.",
+          "Berkas pribadi (bukti status mahasiswa, portofolio, bukti donasi) tidak memiliki alamat publik dan hanya dapat dibuka pihak berwenang melalui tautan bertenggat pendek. Gambar tanda tangan pengurus hanya dapat dilihat dan diubah pemiliknya, disimpan terenkripsi, dan dicetak pada dokumen hanya setelah pemiliknya menyetujui dokumen tersebut.",
+        ],
+      },
+      {
+        heading: "9. Transfer data ke luar Indonesia",
+        paragraphs: [
+          "Sebagian penyedia kami (misalnya Google, Resend, Meta, Zoom, dan Anthropic) dapat memproses data di luar wilayah Indonesia. Kami hanya mengirim data yang diperlukan dan memilih penyedia yang menerapkan perlindungan memadai sesuai Undang-Undang Pelindungan Data Pribadi.",
+        ],
+      },
+      {
+        heading: "10. Retensi data",
+        paragraphs: [
+          "Kami menyimpan data pribadi selama akun Anda aktif dan selama diperlukan untuk tujuan di atas. Sebagian data dihapus otomatis: buku tamu arsip surat setelah 12 bulan, hash statistik kunjungan setelah dua hari, kode penautan WhatsApp setelah 30 menit, serta kode presensi, tantangan passkey, hitungan pembatasan laju, dan percakapan bot setelah kedaluwarsa.",
+          "Catatan yang menyimpan riwayat organisasi, seperti surat dan sertifikat yang telah terbit, presensi, catatan keuangan, dan catatan audit, dibatalkan atau dianonimkan alih-alih dihapus karena berfungsi sebagai bukti dan pertanggungjawaban. Setelah Anda menutup akun atau meminta penghapusan, kami menghapus atau menganonimkan data pribadi yang tidak lagi perlu kami simpan, kecuali bila hukum mewajibkan penyimpanan lebih lama.",
+        ],
+      },
+      {
+        heading: "11. Keamanan data",
+        paragraphs: [
+          "Kami menerapkan langkah teknis dan organisasi yang wajar: koneksi HTTPS, hash kata sandi dengan scrypt, sesi bertanda tangan yang dapat dicabut, otorisasi berbasis peran yang diperiksa di server pada setiap permintaan, pembatasan laju dan pemeriksaan asal permintaan, serta kewajiban dua metode masuk bagi pengurus. Berkas pribadi disimpan privat dan data tertentu dienkripsi.",
+          "Tidak ada sistem yang sepenuhnya aman. Bila terjadi kegagalan pelindungan data pribadi, kami akan memberi tahu Anda dan pihak berwenang secara tertulis dalam waktu yang ditentukan peraturan perundang-undangan.",
+        ],
+      },
+      {
+        heading: "12. Hak Anda",
+        paragraphs: [
+          "Berdasarkan Undang-Undang Pelindungan Data Pribadi, Anda berhak memperoleh informasi tentang pemrosesan data Anda; mengakses dan memperoleh salinan data; memperbarui atau memperbaiki data; meminta penghapusan atau pemusnahan data; menarik persetujuan; membatasi pemrosesan; mengajukan keberatan atas keputusan yang semata-mata berdasarkan pemrosesan otomatis; memperoleh data dalam format yang lazim dipakai; dan menuntut ganti rugi atas pelanggaran pemrosesan data pribadi Anda.",
+          "Sebagian besar hak dapat Anda jalankan sendiri: ubah data di pengaturan profil dan akun, tutup akun, berhenti berlangganan buletin lewat tautan di email, dan cabut akses Google kapan saja di pengaturan akun Google Anda. Untuk permintaan lain, hubungi kami melalui kanal resmi PPIDK Asia-Oseania. Kami dapat meminta bukti identitas dan akan menanggapi dalam waktu wajar sesuai ketentuan hukum. Anda juga berhak mengajukan pengaduan kepada kami atau kepada otoritas pelindungan data pribadi yang berwenang.",
+        ],
+      },
+      {
+        heading: "13. Anak dan usia minimum",
+        paragraphs: [
+          "Layanan ditujukan bagi pengguna berusia 15 tahun ke atas dan sistem kami menolak profil di bawah usia tersebut. Kami tidak dengan sengaja mengumpulkan data anak di bawah 15 tahun; bila mengetahuinya, kami akan menghapusnya. Pengguna yang belum dewasa menurut hukum yang berlaku dianjurkan melibatkan orang tua atau wali sebelum memberikan persetujuan.",
+        ],
+      },
+      {
+        heading: "14. Perubahan kebijakan",
+        paragraphs: [
+          "Kami dapat memperbarui kebijakan ini. Tanggal pembaruan tercantum di bagian atas halaman dan setiap versi dikaitkan dengan persetujuan Anda. Untuk perubahan yang berdampak pada pemrosesan data Anda, kami memberi tahu melalui situs dan dapat meminta persetujuan ulang saat Anda masuk berikutnya.",
+        ],
+      },
+      {
+        heading: "15. Kontak",
+        paragraphs: [
+          "Pertanyaan, permintaan penggunaan hak, atau pengaduan terkait data pribadi dapat disampaikan melalui kanal resmi PPIDK Asia-Oseania yang tercantum di bagian bawah situs ini.",
         ],
       },
     ] satisfies Section[],
@@ -1270,10 +1446,9 @@ const en: Dictionary = {
     highlightKinds: { recruitment: "Recruitment", form: "Form", event: "Event" },
     closes: "closes",
     starts: "starts",
-    heroTitle: "Connecting Indonesian Students All Across Asia & Oceania",
-    heroSubtitle:
-      "Building bonds, sharing knowledge, and celebrating Indonesian culture across the region.",
-    heroCta: "Learn More",
+    heroTitleTop: "PPI Dunia Kawasan",
+    heroTitleBottom: "Asia Oseania",
+    skip: "Skip",
     eventsHeading: "Our Past Events",
     eventsReadMore: "Read more",
     eventsUpcomingHeading: "Upcoming Events",
@@ -1289,6 +1464,7 @@ const en: Dictionary = {
     welcomeName: "Lorem Ipsum",
     welcomeRole: "Secretary General, PPIDK Asia-Oceania",
     sponsorLabel: "Sponsors",
+    partnersHeading: "Our Partners",
     slider: {
       previous: "Previous PPI",
       next: "Next PPI",
@@ -2270,36 +2446,140 @@ const en: Dictionary = {
     title: "Terms and Conditions",
     updated: "Last updated",
     intro:
-      "These terms govern the use of the PPIDK Asia-Oseania website. By creating an account or using this website, you agree to the terms below.",
+      "These Terms and Conditions govern access to and use of the website and digital services of PPIDK Asia-Oseania, including member accounts, event registration, officer recruitment, forms, the newsletter, donations, inventory loans, the letter archive, and document and certificate verification (the “Services”). By creating an account or using the Services, you confirm that you have read, understood and agreed to these terms and to our Privacy Policy. If you do not agree, please do not use the Services.",
     sections: [
       {
-        heading: "1. Who may use it",
+        heading: "1. Definitions and scope",
         paragraphs: [
-          "Anyone may read the public pages. Accounts are meant for Indonesian students in Asia-Oceania, officers of PPIDK Asia-Oseania and the national associations, and people invited for a specific purpose. You must be at least 15 years old to create an account.",
+          "“We” means PPIDK Asia-Oseania (the Indonesian Students' Association in Asia-Oceania), a non-profit organisation that is home to the national Indonesian student associations (PPI) in Asia-Oceania. “You” means anyone who accesses or uses the Services. “Officers” are the members of the board of PPIDK Asia-Oseania or of a national association who are currently in office. “Members” are account holders who have completed their profile.",
+          "These terms apply to every page and feature of this website. The online store linked at the bottom of the site uses the same account but may have additional terms shown on that service.",
         ],
       },
       {
-        heading: "2. Accounts",
+        heading: "2. Eligibility and age",
         paragraphs: [
-          "One person, one account. Provide correct information and do not pretend to be someone else. You are responsible for keeping your sign-in methods (Google account, password or passkey) safe, and for telling us promptly if you think someone else uses your account.",
+          "Anyone may read the public pages without an account. Accounts are meant for Indonesian students in Asia-Oceania, officers of PPIDK Asia-Oseania and the national associations, and people we invite for a specific purpose. You must be at least 15 years old to create an account. We may refuse, suspend or close an account that does not meet these requirements.",
         ],
       },
       {
-        heading: "3. What is not allowed",
+        heading: "3. Accounts and security",
         paragraphs: [
-          "Uploading unlawful or defamatory material or material that infringes others' rights; uploading harmful files; trying to break into, scan or overload the system beyond normal use; accessing other members' data beyond the access you were given.",
+          "One person may hold only one account. You must provide correct, complete and current information and must not pretend to be someone else. You can sign in with a Google account, with an e-mail address and password (the address must be verified), or with a passkey.",
+          "You are responsible for all activity under your account and for the security of your sign-in methods. Do not share your password or passkey device. Contact us promptly if you suspect your account is being used without permission. Signing out ends your sessions on all devices.",
         ],
       },
       {
-        heading: "4. Officers' access",
+        heading: "4. Member profile and accuracy of data",
         paragraphs: [
-          "An officer's access belongs to the position, not the person, and ends with the term of office. Every change made by an officer is recorded together with who made it.",
+          "Member-only features, such as event registration and officer recruitment, require a complete member profile and agreement to the current Privacy Policy. You confirm that the data you enter is correct and that you will update it when it changes, including your study status and graduation date.",
+          "Changes to core data (full name, gender, date of birth, PPI country and campus) are recorded in our audit log. Data or documents proven to be false or misleading may lead to refusal of service, cancellation of a registration, or closure of the account.",
         ],
       },
       {
-        heading: "5. Changes to these terms",
+        heading: "5. Events and attendance",
         paragraphs: [
-          "These terms may be updated. The date of the last update is shown above; important changes are announced on this website.",
+          "Event registration is open until the deadline shown on the event and is subject to capacity; people beyond capacity may be placed on a waitlist. A member can register only once for each event. Attendance is recorded with a code or QR code shown at the event or meeting and counts only when you sign in with your own account; signing attendance for someone else is prohibited.",
+          "Organisers may reschedule, move or cancel events. Certificates are issued only to participants who meet the conditions set by the organiser.",
+        ],
+      },
+      {
+        heading: "6. Officer recruitment",
+        paragraphs: [
+          "Applying does not guarantee acceptance. The committee selects in stages: administrative review, interview, position offer, placement approval and signing of the integrity pact; any stage may ask you to correct your documents. A position offer has a deadline and each unit has a seat quota, and an offer not accepted before its deadline is treated as expired. You may withdraw your application while selection is still open.",
+          "Documents you upload, including proof of student status and portfolios, must be genuine and your own. The personality test and AI-assisted analysis are only aids for the committee; the final decision is always made by people.",
+        ],
+      },
+      {
+        heading: "7. Forms, newsletter and notices",
+        paragraphs: [
+          "Public forms may be answered as a guest, anonymously or with an account, depending on each form's settings. The newsletter uses double opt-in, and you can unsubscribe at any time through the link in every e-mail.",
+          "We may send service notices, for example registration status, meeting reminders and requests to correct documents, by e-mail or WhatsApp to the contact details you gave us. These notices are not promotional material.",
+        ],
+      },
+      {
+        heading: "8. Donations",
+        paragraphs: [
+          "Donations are voluntary. This website does not process payments: money is sent outside the website through the channels we show, and you then upload proof of transfer for manual verification by authorised officers. A verified donation is recorded in the organisation's cash book.",
+          "Your name appears on the supporters wall only if you choose so, and donation amounts are never shown. A donation is refunded only in the case of a transfer error that can be proven.",
+        ],
+      },
+      {
+        heading: "9. Inventory loans",
+        paragraphs: [
+          "A request to borrow the organisation's inventory takes effect only after an officer approves it. Borrowers must use the items for the stated purpose, take care of them, and return them on the agreed date in their original condition. Borrowers from outside the organisation must submit a signed statement, and every borrower is responsible for loss of or damage to the borrowed items.",
+        ],
+      },
+      {
+        heading: "10. Letter archive, certificates and document verification",
+        paragraphs: [
+          "The public letter archive can be opened after you fill in the guest book (name, e-mail and institution) and only for legitimate purposes. Verifying a document or certificate by code or QR code only shows that the document is recorded in our system, together with its status and signers; the result is no guarantee of anything beyond what the system can check.",
+          "Guessing, mass-collecting or misusing verification codes, and forging or altering our letters and certificates, are prohibited. A certificate can be collected only by the participant it belongs to.",
+        ],
+      },
+      {
+        heading: "11. Content and files you submit",
+        paragraphs: [
+          "You keep the rights to the content and files you submit. By submitting them, you give us a non-exclusive, limited licence to store, process and show them to authorised people as far as needed to run the Services. You confirm that you have the right to submit the content and that it does not break the law or the rights of others.",
+        ],
+      },
+      {
+        heading: "12. Prohibited use",
+        paragraphs: [
+          "You may not: upload unlawful or defamatory material or material that infringes others' rights; upload harmful files or malicious code; try to break into, scan or overload the system beyond normal use; bypass access limits, rate limits or reCAPTCHA protection; collect data automatically in bulk; access other members' data beyond the access you were given; send spam through forms; or use the Services for commercial purposes we have not allowed or for unlawful purposes.",
+        ],
+      },
+      {
+        heading: "13. Officers' authority and duties",
+        paragraphs: [
+          "An officer's access belongs to the position, not the person, and ends with the term of office. Officers must use their access and member data solely to carry out the organisation's work, keep it confidential, and use the multi-method sign-in that is required. Every change made by an officer is recorded together with who made it, and misuse of authority may lead to withdrawal of access and other action by the organisation.",
+        ],
+      },
+      {
+        heading: "14. Intellectual property",
+        paragraphs: [
+          "News, photos, logos, designs, software and other material on this website belong to PPIDK Asia-Oseania or its licensors and are protected by law. You may read them, share links and quote reasonably with attribution for non-commercial purposes. Any other use, including use of our name, logo or event photos, needs our written permission. Partner and sponsor logos belong to their respective owners.",
+        ],
+      },
+      {
+        heading: "15. Third-party services and links",
+        paragraphs: [
+          "The Services rely on third parties such as Google (Sign in with Google and reCAPTCHA), WhatsApp, Zoom and e-mail services, which are also subject to their own providers' terms. Links to external sites or registration forms are provided for convenience; we do not control and are not responsible for their content or practices.",
+        ],
+      },
+      {
+        heading: "16. Availability and disclaimer",
+        paragraphs: [
+          "We run the Services as a volunteer-based non-profit and provide them as they are. We try to keep them available and accurate but do not promise that they are free of interruption or error; maintenance, technical faults or circumstances beyond our control may stop the Services temporarily. Information on this website is general and is not legal, immigration or academic advice.",
+        ],
+      },
+      {
+        heading: "17. Limitation of liability",
+        paragraphs: [
+          "To the extent permitted by applicable law, we and our officers are not liable for indirect, incidental or consequential loss arising from the use of, or inability to use, the Services, or from the acts of third parties. This does not limit any liability that cannot be limited by law, including our obligations under personal data protection regulations.",
+        ],
+      },
+      {
+        heading: "18. Suspension and account closure",
+        paragraphs: [
+          "We may suspend or close an account, or refuse a specific service, if you break these terms or the law, or where needed to protect the security of the Services and other members. You can close your own account in the account settings. Closing an account does not erase records we are required or need to keep, as described in the Privacy Policy.",
+        ],
+      },
+      {
+        heading: "19. Changes to these terms",
+        paragraphs: [
+          "We may update these terms from time to time. The date of the last update is shown at the top of the page, and important changes are announced on this website. For changes that affect your consent to the processing of personal data, we may ask you to agree again the next time you sign in. If you keep using the Services after a change takes effect, you are treated as accepting the updated terms.",
+        ],
+      },
+      {
+        heading: "20. Governing law and disputes",
+        paragraphs: [
+          "These terms are governed by the laws of the Republic of Indonesia. We will first try to settle any dispute through consultation. If no agreement is reached, the dispute is settled by the competent courts in Indonesia.",
+        ],
+      },
+      {
+        heading: "21. Contact",
+        paragraphs: [
+          "Questions, complaints or reports of misuse can be sent through the official PPIDK Asia-Oseania channels listed at the bottom of this website.",
         ],
       },
     ],
@@ -2308,44 +2588,115 @@ const en: Dictionary = {
     title: "Privacy Policy",
     updated: "Last updated",
     intro:
-      "This policy explains which personal data the PPIDK Asia-Oseania website collects, what it is used for, who can see it, how long it is kept and how you can ask for it to be deleted. The website is non-profit: there are no ads and your data is never sold.",
+      "This Privacy Policy explains how PPIDK Asia-Oseania (“we”) collects, uses, shares, stores and protects your personal data when you use our website and digital services, and what rights you have over that data. We process personal data in accordance with Indonesian Law No. 27 of 2022 on Personal Data Protection and related regulations. The website is run on a non-profit basis: there are no ads and your data is never sold.",
     sections: [
       {
-        heading: "1. Data we collect",
+        heading: "1. Data controller and scope",
         paragraphs: [
-          "Account: e-mail address and name. With Google sign-in we receive your account ID, e-mail, name and profile picture (openid, email, profile scopes) and request no access to other Google services. With e-mail and password, we store only a hash of your password (scrypt), never the password itself.",
-          "Data you enter yourself: member profile, event registrations, newsletter subscription and the letter archive guest book (name, e-mail, institution; deleted after 12 months, readable only by the secretariat).",
-          "Technical data: time of your last sign-in, a record of changes made by officers, and your IP address in hashed form to limit abuse.",
+          "The personal data controller is PPIDK Asia-Oseania. This policy applies to this website and to every service that uses the same account: the member profile, event registration and attendance, officer recruitment, public forms, the newsletter, donations, inventory loans, the letter archive, certificate pickup and verification, and our WhatsApp services.",
+          "The online store linked on this website uses the same account, while its order and payment data are handled as described when you order. Third-party sites and services linked from this website have their own privacy policies.",
         ],
       },
       {
-        heading: "2. Cookies",
+        heading: "2. Personal data we collect",
         paragraphs: [
-          "We only set the session cookie that keeps you signed in and a language-choice cookie. There are no tracking cookies, third-party analytics or advertising pixels.",
+          "Account and sign-in: e-mail address and name. With Google sign-in we receive your Google account ID, e-mail, name and profile picture (openid, email and profile scopes) and request no access to other Google services. With e-mail and password we store only a hash of the password (scrypt), never the password itself. With a passkey we store only the public key; biometric data never leaves your device. You may also add a backup e-mail.",
+          "Member profile: full name, gender, date of birth, PPI country, campus, education level, majors, year of entry and estimated graduation year, addresses abroad and in Indonesia, WhatsApp number, emergency contact, time zone, graduation date, and your consent to this policy. Gender, date of birth, addresses, phone numbers and the emergency contact are treated as restricted data with tighter access.",
+          "Files and proofs: proof of student status (and a student card if you upload one), portfolios, integrity pacts and proof of donation transfers. These files are stored privately without a public address and are opened only by authorised people through time-limited links.",
+          "Officer recruitment: position choices, answers, portfolio, interview schedule and attendance, personality test result, committee assessments and your selection status.",
+          "Events and certificates: event registrations, attendance, and participant names on certificates. When you collect a certificate, the e-mail address you type is only matched exactly against the registration data.",
+          "Forms, newsletter, donations and loans: form answers (which may contain a name and e-mail), newsletter e-mail address with e-mail open and click data, donor name with donation amount and proof, and inventory borrower data (a member, or an outsider with name, e-mail, phone and signed statement). The letter archive guest book stores name, e-mail, institution and a hash of the IP address.",
+          "Meetings and messages: for officers, meeting attendance, Zoom room bookings, and meeting recordings and transcripts. If you use our WhatsApp bot (sign-up, officer recruitment or number linking), we process your number and the content of the conversation that is needed; the number is used in hashed form as the conversation identifier, and conversations expire automatically.",
+          "Technical data: a hash of your IP address for rate limiting and abuse prevention, time of your last sign-in, security records, and an audit record of changes made by officers (restricted values are masked). We do not store raw IP addresses for visit statistics.",
         ],
       },
       {
-        heading: "3. What we use data for",
+        heading: "3. Legal basis and purposes",
         paragraphs: [
-          "Creating and protecting your account, processing event registrations and newsletter subscriptions, running the organisation's administration, and sending notices about these.",
+          "We process your personal data on the basis of the consent you give when you complete your profile, the need to provide the services you ask for (for example event registration or officer recruitment), legal obligations, and our legitimate interests in securing the Services and running the organisation's administration.",
+          "Our purposes are: creating and protecting your account; verifying student status and membership; handling event registrations, officer selection, donations and loans; issuing and verifying letters and certificates; sending the service notices and newsletters you chose; compiling aggregate statistics and organisation reports; and preventing abuse and keeping the Services secure. We do not use your data for advertising and do not sell it.",
+          "You can withdraw your consent at any time. Withdrawal does not affect earlier lawful processing, but features that depend on that data may no longer be available to you.",
         ],
       },
       {
-        heading: "4. Who can see your data",
+        heading: "4. AI assistance and automated processing",
         paragraphs: [
-          "You see all of your own data. Officers only see the data their position needs, and that access ends with their term of office.",
+          "Authorised officers use an AI service (Anthropic) to help draft meeting minutes from transcripts, analyse officer applications and check proof-of-student-status documents; for this, the study data, answers and application files that are needed are sent to that provider. In the WhatsApp bot, a campus name you type may be sent to Google Gemini to match it against the campus list when ordinary matching fails.",
+          "AI output is only a suggestion: selection, verification and approval decisions are always made and reviewed by people. We do not train AI models on your data, and the personality test is scored by fixed calculation on our own server.",
         ],
       },
       {
-        heading: "5. Third parties",
+        heading: "5. Cookies and local storage",
         paragraphs: [
-          "Google (Sign in with Google; reCAPTCHA on public forms), Resend (sending e-mail) and DomaiNesia (website hosting, database and file storage). Beyond these, your data is not shared with anyone unless the law requires it.",
+          "We use only necessary cookies: a signed, HttpOnly session cookie that keeps you signed in across our services (the website, the officer panel and the store); a language cookie (lang) for one year; a short-lived cookie for passkey sign-in (valid for about five minutes); and a signed cookie after you fill in the letter archive guest book. Your browser also remembers your last sign-in method locally on your device to make the next sign-in easier; this is not sent to us.",
+          "We set no tracking cookies, third-party analytics or advertising pixels. The exception is the Google services we use: Google reCAPTCHA v3 (on forms and registrations, to prevent spam) and Sign in with Google may set cookies or read device information under Google's privacy policy. You can block cookies in your browser settings, but sign-in may stop working.",
         ],
       },
       {
-        heading: "6. Your rights",
+        heading: "6. Visit statistics and e-mail tracking",
         paragraphs: [
-          "You can view and correct your data and ask for a copy or for its deletion. You can also revoke Google access at any time in your Google account settings. Contact the officers through the official PPIDK Asia-Oseania channels for these requests.",
+          "We count page visits without cookies. A visitor is recognised only by a daily hash of the IP address and user agent; the IP address is not stored, the hash is deleted within two days, and what remains is only the number of visits per page and the names of referring sites. Bot visits are not counted.",
+          "Newsletter e-mails contain an open-tracking pixel and links that record clicks so that we know the reach of a campaign. You can prevent this by blocking images in e-mail or by unsubscribing at any time.",
+        ],
+      },
+      {
+        heading: "7. Recipients and third parties",
+        paragraphs: [
+          "We do not sell or rent your data. We use the following providers as data processors, only as far as needed: DomaiNesia (website hosting, database and file storage); Google (Sign in with Google, reCAPTCHA, the meeting recording archive on Google Drive, and Gemini); Resend (sending e-mail); the Meta WhatsApp Cloud API and a WhatsApp gateway (WAHA) for WhatsApp messages; Zoom (online meetings); and Anthropic (AI assistance as described above).",
+          "Beyond these, your data is not shared with anyone unless the law or an order of a competent authority requires it. If we involve a new provider, this policy is updated.",
+        ],
+      },
+      {
+        heading: "8. Who can see your data",
+        paragraphs: [
+          "You can see all of your own data in your profile and account settings. Officers see only the data their position needs, officers of a national association only for their own country, and that access ends with their term of office. Restricted data needs a specific permission, exports containing personal data need their own permission and are logged, and every action by officers is recorded in the audit log.",
+          "What can be shown publicly: your name on the donation supporters wall only if you choose so; the document verification page shows the number, type, status and signers with the letter recipient's name masked, while certificates show the holder's full name and the activity. Your form answers and event registration data are not shown publicly.",
+          "Personal files (proof of student status, portfolios, proof of donation) have no public address and are opened only by authorised people through short-lived links. An officer's signature image can be viewed and changed only by its owner, is stored encrypted, and is printed on a document only after its owner has approved that document.",
+        ],
+      },
+      {
+        heading: "9. Transfers outside Indonesia",
+        paragraphs: [
+          "Some of our providers (for example Google, Resend, Meta, Zoom and Anthropic) may process data outside Indonesia. We send only the data that is needed and choose providers that apply adequate protection in line with the Personal Data Protection Law.",
+        ],
+      },
+      {
+        heading: "10. Data retention",
+        paragraphs: [
+          "We keep personal data while your account is active and as long as needed for the purposes above. Some data is deleted automatically: the letter archive guest book after 12 months, visit-statistics hashes after two days, WhatsApp link codes after 30 minutes, and attendance codes, passkey challenges, rate-limit counters and bot conversations once they expire.",
+          "Records that hold the organisation's history, such as issued letters and certificates, attendance, financial records and the audit log, are cancelled or anonymised instead of deleted because they serve as evidence and accountability. After you close your account or ask for deletion, we delete or anonymise personal data we no longer need to keep, unless the law requires us to keep it longer.",
+        ],
+      },
+      {
+        heading: "11. Data security",
+        paragraphs: [
+          "We apply reasonable technical and organisational measures: HTTPS connections, passwords hashed with scrypt, signed sessions that can be revoked, role-based authorisation checked on the server for every request, rate limiting and request-origin checks, and a requirement that officers use two sign-in methods. Personal files are stored privately and certain data is encrypted.",
+          "No system is completely secure. If a personal data protection failure occurs, we will notify you and the competent authority in writing within the time set by law.",
+        ],
+      },
+      {
+        heading: "12. Your rights",
+        paragraphs: [
+          "Under the Personal Data Protection Law, you have the right to be informed about how your data is processed; to access and obtain a copy of your data; to update or correct it; to ask for its deletion or destruction; to withdraw consent; to restrict processing; to object to decisions based solely on automated processing; to obtain your data in a commonly used format; and to claim compensation for violations in the processing of your personal data.",
+          "You can exercise most rights yourself: change your data in your profile and account settings, close your account, unsubscribe from the newsletter through the link in the e-mail, and revoke Google access at any time in your Google account settings. For other requests, contact us through the official PPIDK Asia-Oseania channels. We may ask for proof of identity and will respond within a reasonable time in line with the law. You may also complain to us or to the competent personal data protection authority.",
+        ],
+      },
+      {
+        heading: "13. Children and minimum age",
+        paragraphs: [
+          "The Services are meant for users aged 15 and over, and our system refuses profiles below that age. We do not knowingly collect data from children under 15; if we learn that we have, we will delete it. Users who are not yet adults under applicable law are encouraged to involve a parent or guardian before giving consent.",
+        ],
+      },
+      {
+        heading: "14. Changes to this policy",
+        paragraphs: [
+          "We may update this policy. The date of the update is shown at the top of the page and each version is tied to your consent. For changes that affect how your data is processed, we notify you on the website and may ask for your consent again the next time you sign in.",
+        ],
+      },
+      {
+        heading: "15. Contact",
+        paragraphs: [
+          "Questions, requests to exercise your rights, or complaints about personal data can be sent through the official PPIDK Asia-Oseania channels listed at the bottom of this website.",
         ],
       },
     ],

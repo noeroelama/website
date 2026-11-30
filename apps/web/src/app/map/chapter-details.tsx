@@ -1,23 +1,10 @@
 import type { PublicChapter } from "@website/domain/organizations";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { SOCIAL_LINKS } from "@/components/social-links";
+import { chapterSocialHrefs, SOCIAL_LINKS } from "@/components/social-links";
 
 export function ChapterDetails({ chapter, t }: { chapter: PublicChapter; t: Dictionary["map"] }) {
   const photo = chapter.logo?.url ?? null;
-  const socials = [
-    ...(chapter.instagram
-      ? [
-          {
-            label: t.detail.instagram,
-            url: `https://instagram.com/${chapter.instagram.replace(/^@/, "")}`,
-          },
-        ]
-      : []),
-    ...chapter.socials,
-  ];
-  const chapterSocial = new Map(socials.map((social) => [social.label.toLowerCase(), social.url]));
-  const socialHref = (name: string, fallback: string) =>
-    chapterSocial.get(name.toLowerCase()) ?? fallback;
+  const hrefs = chapterSocialHrefs(chapter);
   return (
     <>
       {photo && (
@@ -62,7 +49,7 @@ export function ChapterDetails({ chapter, t }: { chapter: PublicChapter; t: Dict
         {SOCIAL_LINKS.map((social) => (
           <li key={social.name}>
             <a
-              href={socialHref(social.name, social.href)}
+              href={hrefs[social.name] ?? social.href}
               aria-label={social.name}
               target="_blank"
               rel="noopener noreferrer"

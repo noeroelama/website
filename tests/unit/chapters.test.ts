@@ -58,7 +58,9 @@ describe("chapters (PPI Negara, feature A2)", () => {
       { region: "eastAsia" },
       { mapNo: "18" },
       { socials: [{ label: "X", url: "ftp://x" }] },
-      { socials: Array(6).fill({ label: "X", url: "https://x.example" }) },
+      { socials: Array(3).fill({ label: "X", url: "https://x.example" }) },
+      { facebook: "facebook.com/ppijepang" },
+      { linkedin: "javascript:x" },
       { name: "P" },
       { active: true },
     ]) {
@@ -99,19 +101,61 @@ describe("chapters (PPI Negara, feature A2)", () => {
         "countryCode",
         "description",
         "email",
+        "facebook",
         "instagram",
+        "linkedin",
         "logo",
         "name",
         "phone",
         "region",
         "role",
+        "scenery",
         "slug",
         "socials",
         "timezone",
         "website",
+        "x",
+        "youtube",
       ].sort(),
     );
     expect(dto.region).toBe("eastAsia");
+  });
+});
+
+describe("chapter social links and scenery image", () => {
+  const scenery = {
+    url: "https://storage.example/chapters/scenery/jp.webp",
+    thumbUrl: "https://storage.example/chapters/scenery/jp_thumb.webp",
+    path: "chapters/scenery/jp.webp",
+    thumbPath: "chapters/scenery/jp_thumb.webp",
+    width: 2400,
+    height: 1200,
+  };
+
+  it("defaults the four social links and the scenery to none; empty links become null", () => {
+    expect(ChapterInputSchema.parse(valid)).toMatchObject({
+      facebook: null,
+      x: null,
+      youtube: null,
+      linkedin: null,
+      scenery: null,
+    });
+    expect(
+      ChapterInputSchema.parse({ ...valid, facebook: "", x: "", youtube: "", linkedin: "" }),
+    ).toMatchObject({ facebook: null, x: null, youtube: null, linkedin: null });
+  });
+
+  it("keeps https links and the scenery image", () => {
+    expect(
+      ChapterInputSchema.parse({
+        ...valid,
+        facebook: "https://facebook.com/ppijepang",
+        x: "https://x.com/ppijepang",
+        youtube: "https://youtube.com/@ppijepang",
+        linkedin: "https://linkedin.com/company/ppijepang",
+        scenery,
+      }),
+    ).toMatchObject({ facebook: "https://facebook.com/ppijepang", scenery });
   });
 });
 

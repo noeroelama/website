@@ -135,9 +135,9 @@ test("page content is at least as tall as the screen", async ({ page }) => {
 });
 
 test.describe("About mission scroll effect", () => {
-  test("pins and stacks the missions by default", async ({ page }) => {
+  test("pins the missions and lights them one by one by default", async ({ page }) => {
     await page.goto("/about");
-    await expect(page.locator(".site-about__missions")).toHaveClass(/is-stacked/);
+    await expect(page.locator(".site-about__missions")).toHaveClass(/is-spotlit/);
   });
 
   test.describe("with reduced motion", () => {
@@ -146,7 +146,7 @@ test.describe("About mission scroll effect", () => {
     test("keeps the plain mission list", async ({ page }) => {
       await page.goto("/about");
       await expect(page.locator(".site-about__missions li").first()).toBeVisible();
-      await expect(page.locator(".site-about__missions")).not.toHaveClass(/is-stacked/);
+      await expect(page.locator(".site-about__missions")).not.toHaveClass(/is-spotlit/);
     });
   });
 });
@@ -180,6 +180,92 @@ test.describe("Universe backdrop on home and about", () => {
       const card = page.locator(".home-welcome__inner.holo");
       await card.hover({ position: { x: 10, y: 10 } });
       await expect(card).not.toHaveAttribute("style", /--holo-ry/);
+    });
+  });
+});
+
+test.describe("Globe stage on home and about", () => {
+  const drawn = /^[1-9]\d*$/;
+
+  test("home shows one region at a time, then the cards of its countries", async ({ page }) => {
+    await page.goto("/");
+    const stops = page.locator(".home-flight__stop");
+    await expect(page.locator(".home-flight canvas.globe")).toHaveAttribute("width", drawn);
+    await expect(stops).toHaveCount(5);
+    // each step of the story is three quarters of a screen: step 1 is the first region
+    const step = (n: number) =>
+      page.evaluate(
+        `scrollTo(0, document.querySelector('.home-flight').offsetTop + innerHeight * 0.75 * ${n})`,
+      );
+    await step(1);
+    await expect(stops.first()).toHaveClass(/is-active/);
+    await expect(page.locator(".home-flight__stop.is-active")).toHaveCount(1);
+    await step(2); // its first country: info card and photo card in view, the region title gives way
+    const cards = page.locator(".home-flight__cards").first();
+    await expect(cards.locator(".home-flight__card--info")).toBeInViewport();
+    await expect(cards.locator(".home-flight__card--photo")).toBeInViewport();
+    await expect(stops.first()).not.toHaveClass(/is-active/);
+    // the next country swaps them: photo top left, info bottom right
+    await step(3);
+    const next = page.locator(".home-flight__cards").nth(1);
+    const info = await next.locator(".home-flight__card--info").boundingBox();
+    const photo = await next.locator(".home-flight__card--photo").boundingBox();
+    expect(info?.x ?? 0).toBeGreaterThan(photo?.x ?? 0);
+    expect(info?.y ?? 0).toBeGreaterThan(photo?.y ?? 0);
+  });
+
+  test("home has no PPI slider and sits on a black background", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".ppi-slider")).toHaveCount(0);
+    await expect(page.locator("main.universe")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    // no frame: the globe floats in the universe
+    await expect(page.locator(".home-flight__stage")).toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    );
+  });
+
+  test("home slides a skip button in at the first country and out at the end; it scrolls to the welcome message", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const skip = page.locator(".home-flight__skip");
+    await expect(skip).toHaveAttribute("href", "#sambutan");
+    await expect(page.locator(".home-flight canvas.globe")).toHaveAttribute("width", drawn);
+    await expect(skip).toBeHidden(); // still on the hero
+    // each step of the story is three quarters of a screen: step 2 is the first country
+    await page.evaluate(
+      "scrollTo(0, document.querySelector('.home-flight').offsetTop + innerHeight * 0.75 * 2)",
+    );
+    await expect(skip).toBeVisible();
+    await expect(skip.locator("svg")).toHaveCount(1); // the arrow beside the label
+    await expect(skip).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"); // a see-through chip
+    await expect(skip).toHaveCSS("border-top-color", "rgb(255, 255, 255)");
+    await page.evaluate(
+      "scrollTo(0, document.querySelector('.home-flight').offsetTop + document.querySelector('.home-flight').offsetHeight - innerHeight)",
+    );
+    await expect(skip).toBeHidden(); // the end of the globe section
+    await page.evaluate(
+      "scrollTo(0, document.querySelector('.home-flight').offsetTop + innerHeight * 0.75 * 2)",
+    );
+    await skip.click();
+    await expect(page.locator("#sambutan")).toBeInViewport();
+  });
+
+  test("about opens on the globe", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.locator(".site-about canvas.globe")).toHaveAttribute("width", drawn);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("home lists every region and country card without the scroll flight", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator(".home-flight__stage")).toHaveCSS("position", "relative");
+      await expect(page.locator(".home-flight__stop").last()).toBeVisible();
+      await expect(page.locator(".home-flight__stop.is-active")).toHaveCount(0);
+      await expect(page.locator(".home-flight__cards").last()).toBeVisible();
     });
   });
 });

@@ -23,6 +23,7 @@ const BOARD_FIELDS = [
   "countryCode",
   "timezone",
   "logo",
+  "scenery",
   "slug",
   "memberCount",
   "conditions",

@@ -1,6 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+
+/** Hides the element until it scrolls into view, then lets CSS slide it up (data-reveal: hidden, then shown). */
+function useReveal(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.dataset["reveal"] = "hidden";
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        el.dataset["reveal"] = "shown";
+        watcher.disconnect();
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    watcher.observe(el);
+    return () => {
+      watcher.disconnect();
+      delete el.dataset["reveal"];
+    };
+  }, [ref]);
+}
 
 /** A titled row of cards that scrolls sideways; the arrows move it one card and stop at the ends. */
 export function CardRail(props: {
@@ -11,6 +33,7 @@ export function CardRail(props: {
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const head = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -32,6 +55,10 @@ export function CardRail(props: {
     };
   }, []);
 
+  // The heading and the cards each slide up on their own when they come into view.
+  useReveal(head);
+  useReveal(track);
+
   const move = (direction: 1 | -1) => {
     const el = track.current;
     const [first, second] = Array.from(el?.children ?? []) as HTMLElement[];
@@ -44,7 +71,7 @@ export function CardRail(props: {
 
   return (
     <>
-      <div className="card-rail__head">
+      <div ref={head} className="card-rail__head">
         <h2>{props.title}</h2>
         <div className="card-rail__tools">
           {props.action}

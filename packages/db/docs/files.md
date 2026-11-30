@@ -48,7 +48,7 @@ const { upload, busy, error } = useImageUpload("banner");
 
 - `POST /api/uploads/<preset>`: same origin (request guard), staff only, the page's edit
   permission (`banner`/`speaker` → `events.edit`, `thumbnail` → `articles.edit`, `gallery` →
-  `gallery.edit`, `logo` → `organizations.edit`, `cabinet` → `structure.edit`, `ktm` →
+  `gallery.edit`, `logo`/`scenery` → `organizations.edit`, `cabinet` → `structure.edit`, `ktm` →
   `members.edit`) checked before the body
   is read; body > 5 MB → 413 "Maximum file size is 5 MB"; real type from the bytes (SVG, GIF and
   broken files → 400 "File type not supported"). Signatures are uploaded on web later.

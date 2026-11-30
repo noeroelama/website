@@ -8,6 +8,8 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./map-countries": "./src/map-countries.ts",
+    "./map-view": "./src/map-view.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {

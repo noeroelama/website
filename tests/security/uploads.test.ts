@@ -145,4 +145,15 @@ describe("image upload route (POST /api/uploads/<preset>)", () => {
     expect(body.path).toMatch(/^structure\/photos\/cabinet_/);
     expect(body.url).toEqual(expect.any(String));
   });
+
+  it("the welcome photo (Public Page) needs public_page.edit and is public", async () => {
+    const png = await sharp({ create: { width: 10, height: 10, channels: 3, background: "#000" } })
+      .png()
+      .toBuffer();
+    expect((await asEditor("welcome", post(png))).status).toBe(403);
+    const response = await asEditor("welcome", post(png), staff(["public_page.edit"]));
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as { path: string };
+    expect(body.path).toMatch(/^home\/welcome_/);
+  });
 });

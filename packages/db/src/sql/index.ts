@@ -325,6 +325,7 @@ export {
   type SqlSponsorReader,
   type SqlSponsorStore,
 } from "./sponsors";
+export { createSqlPublicPageStore, type SqlPublicPageStore } from "./public-page";
 export {
   createSqlInventoryReader,
   createSqlInventoryStore,

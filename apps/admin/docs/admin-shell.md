@@ -244,6 +244,11 @@ router.push("/things"); router.refresh();
   (`packages/domain/docs/events.md`), Gallery (`packages/domain/docs/gallery.md`), Newsletter
   (`packages/domain/docs/newsletter.md`), Forms (`packages/domain/docs/forms.md`), Audit Log and
   Role Manager are the real, data-backed pages.
+- **Public Page** (`/public-page`, Content group, `public_page.read` / `public_page.edit`): edits what
+  the home page shows. First section: the welcome message (Sambutan), a photo (`welcome` upload
+  preset), a name and one text for both languages (a blank line starts a paragraph). Saved in
+  `settings/publicPage` (`createSqlPublicPageStore`), audited; empty fields keep the built-in text
+  from the dictionary. `src/server/public-page.ts`; tests: `tests/integration/public-page.test.ts`.
 - **Letter** (`/letters`, `letters.read`): one page with the tabs Outgoing and Incoming
   (`?tab=incoming`, needs `incoming.read`), laid out like Newsletter: header (`Letter > Outgoing`)
   with the buttons, the Status dropdown (`StatusMenu`), sort and search, then the tabs, then the

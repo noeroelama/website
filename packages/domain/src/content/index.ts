@@ -103,6 +103,16 @@ export const FeaturedImageSchema = z
   })
   .strict();
 
+/** The home page welcome (sambutan): one photo, name and text for both languages. */
+export const WelcomeInputSchema = z
+  .object({
+    photo: FeaturedImageSchema.nullable(),
+    name: safeText(120, { allowEmpty: true }),
+    text: safeText(6000, { multiline: true, allowEmpty: true }),
+  })
+  .strict();
+export type Welcome = z.infer<typeof WelcomeInputSchema>;
+
 export const NewsInputSchema = z
   .object({
     title: safeText(200).pipe(z.string().min(3, "Enter a title (at least 3 characters).")),

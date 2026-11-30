@@ -1588,61 +1588,6 @@ body > main {
   background: var(--color-surface);
 }
 
-.home-hero {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--space-6);
-  min-height: min(calc(100svh - 2rem), 42rem);
-  padding: calc(var(--space-12) * 2) var(--space-2);
-  background: color-mix(in srgb, var(--color-brand-600) 60%, transparent);
-  color: var(--color-white);
-  text-align: center;
-  overflow: hidden;
-}
-
-.home-hero::before {
-  content: "";
-  position: absolute;
-  inset: -30% 0 0; /* extra height above: the parallax shift (--hero-bg-y, up to 30%) never exposes a gap */
-  z-index: -1;
-  transform: translateY(var(--hero-bg-y, 0%));
-  will-change: transform;
-  background-image: url("/home/section.png");
-  background-size: cover;
-  background-position: center;
-}
-
-.home-hero h1 {
-  max-width: none;
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-5xl);
-  line-height: var(--leading-5xl);
-  text-wrap: balance;
-}
-
-.home-hero p {
-  max-width: var(--measure-content);
-  margin: 0;
-  color: var(--color-brand-200);
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  line-height: var(--leading-lg);
-}
-
-.home-hero a {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: var(--font-regular);
-  text-decoration: none;
-}
-
 .home-section {
   max-width: var(--measure-page);
   margin-inline: auto;
@@ -1798,7 +1743,7 @@ body > main {
 }
 
 .home-logos {
-  background: var(--color-frame);
+  background: var(--color-black);
 }
 
 .home-logos__list {
@@ -1815,13 +1760,42 @@ body > main {
 
 @media (min-width: 48rem) {
   .home-logos {
-    height: 4.375rem;
+    height: 9rem;
   }
 
   .home-logos__list {
     height: 100%;
     padding-block: 0;
   }
+}
+
+/* The endless row on Home: two copies side by side, moved by components/logo-marquee.tsx. */
+.home-logos {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  ); /* logos fade out at both edges */
+}
+
+.home-logos__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.home-logos__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-16);
+  height: 100%;
+  margin: 0;
+  padding: var(--space-8) var(--space-16) var(--space-8) 0; /* the trailing space equals the gap, so the loop is seamless */
+  list-style: none;
 }
 
 .home-logos__mark {
@@ -1831,8 +1805,8 @@ body > main {
 }
 
 img.home-logos__mark {
-  max-height: 3rem;
-  max-width: 9rem;
+  max-height: 4.5rem;
+  max-width: 13rem;
   object-fit: contain;
 }
 
@@ -1841,67 +1815,6 @@ img.home-logos__mark {
   font-size: clamp(var(--text-lg), 2.25vw, var(--text-2xl));
   font-weight: var(--font-regular);
   line-height: var(--leading-2xl);
-}
-
-.ppi-slider {
-  position: relative;
-  height: calc(var(--ppi-count) * 100svh);
-  background: var(--color-frame);
-}
-
-.ppi-slider__sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-}
-
-.ppi-slider__track {
-  --pos: 0;
-  --ppi-left: var(--space-6);
-  --ppi-step: 100%;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.ppi-slider__photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity calc(var(--duration-base) * 4) ease-in-out;
-}
-
-.ppi-slider__photo--active {
-  opacity: 1;
-}
-
-.ppi-slider__veil {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--color-black) 70%, transparent);
-}
-
-/* One block per country: the current one sits right, the previous one on the faded left spot. */
-.ppi-slider__panel {
-  position: absolute;
-  top: 35%;
-  left: calc(var(--ppi-left) + (var(--i) - var(--pos)) * var(--ppi-step));
-  display: grid;
-  gap: 0;
-  width: calc(100% - var(--space-6) * 2);
-  max-width: 30rem;
-  color: var(--color-brand-50);
-  opacity: clamp(0, calc(1 + (var(--i) - var(--pos)) * 0.55), 1);
-}
-
-.ppi-slider__panel h2 {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
 }
 
 .ppi-slider__desc {
@@ -1975,66 +1888,13 @@ img.home-logos__mark {
   fill: currentColor;
 }
 
-.ppi-slider__arrow {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 2;
-  width: calc(var(--space-12) * 2);
-  height: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: transparent;
-  font-size: var(--text-2xl);
-  line-height: var(--leading-2xl);
-  cursor: pointer;
-  outline: none;
-}
-
-.ppi-slider__arrow:hover:not(:disabled) {
-  color: transparent;
-}
-
-.ppi-slider__arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.ppi-slider__arrow--prev {
-  left: var(--space-6);
-}
-
-.ppi-slider__arrow--next {
-  right: var(--space-6);
-}
-
 @media (min-width: 48rem) {
   .home-welcome__inner {
     grid-template-columns: minmax(10rem, var(--home-media-w)) 1fr;
   }
-
-  /* Design: current block at 63% of the width, the previous one 37% further left (faded). */
-  .ppi-slider__track {
-    --ppi-left: 63%;
-    --ppi-step: 37%;
-  }
-
-  .ppi-slider__panel {
-    width: 34%;
-  }
-
-  .ppi-slider__panel h2 {
-    font-size: var(--text-2xl);
-    line-height: var(--leading-2xl);
-  }
 }
 
 @media (min-width: 48rem) {
-  .home-hero {
-    min-height: min(calc(100svh - 2rem), 46rem);
-  }
-
   .home-welcome__photo img {
     border-radius: var(--radius-xl);
   }
@@ -2042,44 +1902,6 @@ img.home-logos__mark {
 
 .site-about .site-event__inner {
   max-width: 48rem;
-}
-
-.site-about__hero {
-  position: relative;
-  margin: 0;
-  padding: 0;
-}
-
-.site-about__banner {
-  height: 27rem;
-  margin-bottom: 0;
-}
-
-.site-about__hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-brand-950) 28%, transparent) 0%,
-    color-mix(in srgb, var(--color-brand-950) 67%, transparent) 78%
-  );
-}
-
-.site-about__hero .site-event__title {
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-@media (max-width: 48rem) {
-  .site-about__banner {
-    height: 21rem;
-  }
 }
 
 .site-about__section + .site-about__section {
@@ -2140,16 +1962,6 @@ img.home-logos__mark {
 
 .site-about__missions li + li {
   margin-top: var(--space-3);
-}
-
-/* Set by MissionPin while the scroll effect is on: the items sit on top of each other. */
-.site-about__missions.is-stacked {
-  display: grid;
-}
-
-.site-about__missions.is-stacked li {
-  grid-area: 1 / 1;
-  margin-top: 0;
 }
 
 .site-about__missions li {
@@ -2229,6 +2041,7 @@ img.home-logos__mark {
   --color-accent: color-mix(in srgb, var(--color-brand-600) 35%, var(--color-brand-200));
   --holo-line: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
   --holo-glow: color-mix(in srgb, var(--color-brand-600) 22%, transparent);
+  --card-glow: 0 0 var(--space-16) color-mix(in srgb, var(--color-white) 8%, transparent); /* the soft white shadow on every card */
   --universe-h: 100svh;
   position: relative;
   display: flow-root; /* the last block's margin stays inside the dark background */
@@ -2243,6 +2056,11 @@ img.home-logos__mark {
     ),
     var(--color-brand-950);
   color: var(--color-text);
+}
+
+/* Home only: plain black instead of the navy glow. */
+.universe--black {
+  background: var(--color-black);
 }
 
 /* Sticky with a negative margin: it fills the screen while the page scrolls, takes no space. */
@@ -2275,7 +2093,8 @@ img.home-logos__mark {
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--color-white) 14%, transparent),
     0 var(--space-6) var(--space-16) color-mix(in srgb, var(--color-black) 45%, transparent),
-    0 0 var(--space-10) var(--holo-glow);
+    0 0 var(--space-10) var(--holo-glow),
+    var(--card-glow);
   transform: perspective(60rem) rotateX(var(--holo-rx, 0deg)) rotateY(var(--holo-ry, 0deg));
   transition:
     transform var(--duration-base) var(--ease-out),
@@ -2320,158 +2139,454 @@ img.home-logos__mark {
   opacity: 0.7;
 }
 
-.universe .home-hero {
-  min-height: min(calc(100svh - 2rem), 52rem);
-  background: transparent;
-}
-
-.universe .home-hero::before {
-  opacity: 0.16;
-  mix-blend-mode: luminosity;
-  mask-image: radial-gradient(ellipse at center, var(--color-black) 15%, transparent 72%);
-}
-
-.universe .home-hero h1 {
-  background: linear-gradient(
-      100deg,
-      var(--color-brand-50) 35%,
-      var(--color-brand-400) 50%,
-      var(--color-brand-50) 65%
-    )
-    0 0 / 250% 100%;
-  background-clip: text;
-  color: transparent;
-}
-
 .universe .home-hero a {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--size-touch);
   padding: var(--space-3) var(--space-8);
   border-radius: var(--radius-full);
   font-size: var(--text-sm);
   letter-spacing: var(--tracking-wide);
+  text-decoration: none;
   text-transform: uppercase;
 }
 
-/* Decorative hero interface: orbit rings, three floating glass readouts and a scroll cue. */
-.universe-hud {
+/* The globe stage (components/globe.tsx): a scene of its own, as on the home flight and the About
+   hero. The canvas fills it; the text and the country cards float over it. */
+.home-flight,
+.site-about__stage {
+  --stage-gap: var(--space-3);
+  position: relative;
+}
+
+.home-flight__stage,
+.site-about__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      ellipse 120% 70% at 50% 100%,
+      color-mix(in srgb, var(--color-brand-600) 28%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-brand-800) 55%, transparent),
+      transparent 60%
+    ),
+    var(--color-brand-950); /* the particle field stays outside it */
+}
+
+.home-flight {
+  padding: var(--stage-gap);
+}
+
+.home-flight__stage {
+  position: relative; /* the skip button sits at its bottom right */
+  background: none; /* Home only: no frame, the globe floats in the universe behind it */
+  display: grid;
+  align-content: start;
+  gap: var(--space-10);
+  min-height: calc(100svh - 2 * var(--stage-gap));
+  padding: calc(var(--space-16) * 1.5) var(--space-5) var(--space-10);
+}
+
+.globe {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.globe:active {
+  cursor: grabbing;
+}
+
+.home-flight__hero,
+.home-flight__route,
+.site-about__title {
+  position: relative;
   pointer-events: none;
 }
 
-.universe-hud__ring {
-  --ring-tilt: rotateX(72deg);
+.home-flight__hero a,
+.home-flight__route a {
+  pointer-events: auto;
+}
+
+/* A "Skip" chip (white border, see-through) with an arrow moving down, at the bottom right of the globe:
+   scrolls to the welcome message. */
+.home-flight__skip {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(80vw, 46rem);
-  aspect-ratio: 1;
-  border: 1px solid var(--holo-line);
-  border-top-color: transparent;
+  right: var(--space-6);
+  bottom: var(--space-8);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-white);
   border-radius: var(--radius-full);
-  box-shadow: 0 0 var(--space-8) color-mix(in srgb, var(--color-brand-400) 18%, transparent);
-  transform: translate(-50%, -50%) var(--ring-tilt);
+  background: transparent;
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wide);
+  text-decoration: none;
+  text-transform: uppercase;
 }
 
-.universe-hud__ring--outer {
-  --ring-tilt: rotateX(76deg) rotateY(-8deg);
-  width: min(115vw, 66rem);
-  border-style: dashed;
-  opacity: 0.5;
+.home-flight__skip:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-white) 14%, transparent);
 }
 
-.universe-hud__panel {
-  position: absolute;
-  display: none;
-  width: 11rem;
-  height: 7rem;
-  border: 1px solid var(--holo-line);
-  border-radius: var(--radius-lg);
-  background:
-    repeating-linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--color-brand-400) 50%, transparent) 0 3px,
-        transparent 3px 9px
-      )
-      bottom var(--space-3) left var(--space-3) / 60% 35% no-repeat,
-    linear-gradient(var(--holo-line), var(--holo-line)) top var(--space-3) left var(--space-3) / 45%
-      1px no-repeat,
-    linear-gradient(var(--holo-line), var(--holo-line)) top var(--space-5) left var(--space-3) / 28%
-      1px no-repeat,
-    color-mix(in srgb, var(--color-brand-800) 28%, transparent);
-  box-shadow: 0 0 var(--space-6) var(--holo-glow);
-  opacity: 0.8;
-  transform: perspective(40rem) rotateY(var(--panel-turn, 0deg));
-  mask-image: linear-gradient(115deg, var(--color-black) 55%, transparent);
+.home-flight__skip svg {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
-.universe-hud__panel--a {
-  --panel-turn: 26deg;
-  top: 20%;
-  left: 6%;
-}
-
-.universe-hud__panel--b {
-  --panel-turn: -24deg;
-  right: 7%;
-  bottom: 18%;
-  width: 13rem;
-  animation-delay: -3s;
-}
-
-/* A radar readout: rings with a rotating sweep. */
-.universe-hud__panel--c {
-  --panel-turn: -18deg;
-  top: 15%;
-  right: 13%;
-  width: 6rem;
-  height: 6rem;
-  border-radius: var(--radius-full);
-  background:
-    conic-gradient(
-      from var(--sweep, 0deg),
-      color-mix(in srgb, var(--color-brand-400) 45%, transparent),
-      transparent 25%
-    ),
-    repeating-radial-gradient(
-      circle,
-      transparent 0 0.9rem,
-      var(--holo-line) 0.9rem calc(0.9rem + 1px)
-    ),
-    color-mix(in srgb, var(--color-brand-800) 28%, transparent);
-  mask-image: none;
-  animation-delay: -6s;
-}
-
-.universe-hud__cue {
-  position: absolute;
-  bottom: var(--space-6);
-  left: 50%;
-  width: 1px;
-  height: var(--space-16);
-  background: linear-gradient(transparent, var(--color-brand-400));
-  transform-origin: top;
-}
-
-@media (min-width: 64rem) {
-  .universe-hud__panel {
-    display: block;
+/* With motion the chip waits off to the right and slides in at the second country (data-skip, set by the globe). */
+@media (prefers-reduced-motion: no-preference) {
+  .home-flight__skip {
+    transition:
+      translate calc(var(--duration-base) * 2) var(--ease-out),
+      opacity calc(var(--duration-base) * 2) var(--ease-out),
+      visibility calc(var(--duration-base) * 2);
   }
+
+  .home-flight:not([data-skip="in"]) .home-flight__skip {
+    visibility: hidden;
+    translate: calc(100% + var(--space-6)) 0;
+    opacity: 0;
+  }
+
+  .home-flight__skip svg {
+    animation: skip-arrow 1.4s var(--ease-out) infinite;
+  }
+}
+
+@keyframes skip-arrow {
+  from {
+    opacity: 0;
+    translate: 0 -60%;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    translate: 0 60%;
+  }
+}
+
+.home-flight__hero {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-6);
+  text-align: center;
+}
+
+.home-flight__hero h1,
+.site-about__title,
+.home-flight__region {
+  max-width: 16ch;
+  margin: 0;
+  color: var(--color-brand-50);
+  font-family: var(--font-sans);
+  font-size: var(--text-5xl);
+  font-weight: var(--font-light);
+  line-height: var(--leading-5xl);
+  letter-spacing: calc(var(--tracking-wide) * -0.3);
+  text-wrap: balance;
+}
+
+/* Two lines, big and bold; on scroll the top one leaves to the left and the bottom one to the right. */
+.home-flight__hero h1 {
+  max-width: none;
+  font-weight: var(--font-bold);
+}
+
+.home-flight__hero h1 span {
+  display: block;
+}
+
+.home-flight__route {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-8);
+  text-align: center;
+}
+
+.home-flight__list {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-flight__stop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+/* A country's cards: its info (the same panel as the slider at the bottom of Home) and a photo. */
+.home-flight__cards {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.home-flight__card {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--card-glow);
+}
+
+.home-flight__card--info {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--color-black);
+  text-align: start;
+}
+
+.home-flight__card--info h2 {
+  margin: 0;
+  color: var(--color-brand-50);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-light);
+  line-height: var(--leading-2xl);
+}
+
+.home-flight__card--info .ppi-slider__desc {
+  max-width: none;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.home-flight__card--photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+@media (min-width: 48rem) {
+  .home-flight__hero h1,
+  .site-about__title,
+  .home-flight__region {
+    font-size: calc(var(--text-6xl) * 1.3);
+  }
+
+  .home-flight__hero h1 {
+    font-size: clamp(var(--text-5xl), 8vw, calc(var(--text-6xl) * 1.9));
+  }
+
+  .home-flight__cards {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* The scroll flight: three quarters of a screen per step of the story (STEPS); the stage stays put
+   while the globe flies. The hero fades out (--flight-hero), then one region title at a time
+   fades in (is-active); between the regions each country's cards glide up over the scene, the
+   photo slower than the info card, with a wide gap to the next country's cards (--card-t,
+   --card-o from the canvas). */
+@media (prefers-reduced-motion: no-preference) {
+  .home-flight {
+    height: calc((var(--flight-steps) - 1) * 75svh + 100svh);
+  }
+
+  .home-flight__stage {
+    position: sticky;
+    top: var(--stage-gap);
+    height: calc(100svh - 2 * var(--stage-gap));
+  }
+
+  .home-flight__stage {
+    align-content: stretch; /* the hero fills the stage, so its title sits at the centre */
+  }
+
+  .home-flight__hero {
+    grid-area: 1 / 1;
+    align-content: center;
+  }
+
+  .home-flight__hero {
+    opacity: var(--flight-hero, 1);
+  }
+
+  .home-flight__hero-top {
+    translate: calc((1 - var(--flight-hero, 1)) * -45vw) 0;
+  }
+
+  .home-flight__hero-bottom {
+    translate: calc((1 - var(--flight-hero, 1)) * 45vw) 0;
+  }
+
+  .home-flight__route {
+    position: absolute;
+    inset: 0;
+    opacity: var(--flight-list, 0);
+  }
+
+  /* The region title rests where the country cards do (top left, same inset) and leaves as they arrive. */
+  .home-flight__stop {
+    position: absolute;
+    top: var(--card-y);
+    left: var(--card-x);
+    justify-items: start;
+    text-align: start;
+    opacity: 0;
+    translate: 0 var(--space-8);
+    filter: blur(8px);
+    transition:
+      opacity 0.6s var(--ease-out),
+      translate 0.6s var(--ease-out),
+      filter 0.6s var(--ease-out);
+  }
+
+  .home-flight__stop.is-active {
+    opacity: 1;
+    translate: 0 0;
+    filter: none;
+  }
+
+  .home-flight__stage {
+    --card-x: 14%; /* how far in from the sides and from the top/bottom the cards and the region title rest */
+    --card-y: 16%;
+  }
+
+  .home-flight__cards {
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: var(--card-o, 0);
+    pointer-events: none;
+  }
+
+  .home-flight__card {
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  .home-flight__card--info {
+    top: var(--card-y);
+    left: var(--card-x);
+    width: min(24rem, 30%);
+    translate: 0 calc(var(--card-t, 2) * -180svh);
+  }
+
+  .home-flight__card--info .ppi-slider__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .home-flight__card--photo {
+    right: var(--card-x);
+    bottom: var(--card-y);
+    width: min(22rem, 26%);
+    translate: 0 calc(var(--card-t, 2) * -130svh);
+  }
+
+  /* Every other country swaps the two: photo top left, info bottom right. */
+  .home-flight__cards:nth-child(even of .home-flight__cards) .home-flight__card--info {
+    top: auto;
+    right: var(--card-x);
+    bottom: var(--card-y);
+    left: auto;
+  }
+
+  .home-flight__cards:nth-child(even of .home-flight__cards) .home-flight__card--photo {
+    top: var(--card-y);
+    right: auto;
+    bottom: auto;
+    left: var(--card-x);
+  }
+
+  .home-flight__hero h1,
+  .site-about__title {
+    animation: globe-arrive 1.4s var(--ease-out) both;
+  }
+}
+
+/* Phones: the cards take most of the width; the contact lines stay in the slider below. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 48rem) {
+  .home-flight__stage {
+    --card-x: 4%;
+    --card-y: 9%;
+  }
+
+  .home-flight__card--info {
+    width: 72%;
+  }
+
+  .home-flight__card--info :is(.ppi-slider__pic, .ppi-slider__social-label) {
+    display: none;
+  }
+
+  .home-flight__card--photo {
+    width: 52%;
+  }
+}
+
+@keyframes globe-arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-6);
+    filter: blur(12px);
+  }
+}
+
+.site-about__stage {
+  display: grid;
+  align-content: start;
+  margin: var(--space-3);
+  min-height: min(calc(100svh - 2 * var(--space-3)), 46rem);
+  padding: calc(var(--space-16) * 1.5) var(--space-5) var(--space-6);
+}
+
+.site-about__title {
+  justify-self: center;
+  text-align: center;
+}
+
+.universe .site-about__photo {
+  overflow: hidden;
+  margin-bottom: var(--space-10);
+}
+
+.site-about__photo img {
+  display: block;
+  width: 100%;
+  height: 20rem;
+  object-fit: cover;
 }
 
 /* Glass blur only where there is a GPU budget for it: it re-blurs the moving canvas each frame. */
 @media (min-width: 48rem) {
   .universe .holo {
     backdrop-filter: blur(14px) saturate(140%);
-  }
-}
-
-@media (min-width: 48rem) {
-  .universe .home-hero h1 {
-    font-size: var(--text-6xl);
-    line-height: var(--leading-6xl);
   }
 }
 
@@ -2514,6 +2629,20 @@ img.home-logos__mark {
 
 .home-news .home-section {
   padding-block: calc(var(--space-12) * 3);
+}
+
+/* Our Partners: the same heading as the news, on the black band above the logo row. */
+.home-partners {
+  background: var(--color-black);
+}
+
+.home-partners .home-section {
+  padding-block: var(--space-12) 0;
+}
+
+.home-partners .card-rail__head {
+  justify-content: center;
+  margin-bottom: var(--space-16);
 }
 
 /* Home: Our Past Events, a sideways row of photo cards (arrows page it one card at a time). */
@@ -2563,8 +2692,8 @@ img.home-logos__mark {
   --rail-gutter: max(var(--space-6), calc((100vw - var(--measure-page)) / 2 + var(--space-6)));
   display: flex;
   gap: var(--space-4);
-  margin: 0 calc(-1 * var(--rail-gutter));
-  padding: 0 var(--rail-gutter);
+  margin: calc(-1 * var(--space-16)) calc(-1 * var(--rail-gutter)); /* room for the cards' shadow */
+  padding: var(--space-16) var(--rail-gutter);
   scroll-padding-inline: var(--rail-gutter);
   list-style: none;
   overflow-x: auto;
@@ -2588,6 +2717,7 @@ img.home-logos__mark {
   scroll-snap-align: start;
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--card-glow);
   color: var(--color-white);
 }
 
@@ -2673,9 +2803,20 @@ img.home-logos__mark {
 .home-events h2 {
   margin: 0;
   color: inherit;
-  font-size: var(--text-3xl);
   font-weight: var(--font-extrabold);
-  line-height: var(--leading-3xl);
+}
+
+/* The section titles of both rails. */
+:is(.past-events, .home-events) h2 {
+  font-size: var(--text-4xl);
+  line-height: var(--leading-4xl);
+}
+
+@media (min-width: 48rem) {
+  :is(.past-events, .home-events) h2 {
+    font-size: var(--text-5xl);
+    line-height: var(--leading-5xl);
+  }
 }
 
 .home-events .site-skeleton--heading {
@@ -2717,6 +2858,7 @@ img.home-logos__mark {
   scroll-snap-align: start;
   border-radius: var(--radius-lg);
   background: linear-gradient(135deg, var(--color-brand-800), var(--color-brand-950));
+  box-shadow: var(--card-glow);
   color: var(--color-white);
 }
 
@@ -2735,10 +2877,38 @@ img.home-logos__mark {
   object-fit: cover;
 }
 
+/* Scroll reveal (see useReveal in card-rail.tsx): the heading and the cards slide up and fade in on their own.
+   The transition sits on the "shown" state, so hiding them at load is instant and only the reveal is animated. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-rail__head[data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+
+  .card-rail__track[data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 5rem;
+  }
+
+  .card-rail__head[data-reveal="shown"] {
+    transition:
+      opacity 0.7s var(--ease-out),
+      translate 0.7s var(--ease-out);
+  }
+
+  .card-rail__track[data-reveal="shown"] {
+    transition:
+      opacity 0.9s var(--ease-out) 0.15s,
+      translate 0.9s var(--ease-out) 0.15s;
+  }
+}
+
 /* The photo zooms in slowly while its card is hovered or focused (the card clips it). */
 @media (prefers-reduced-motion: no-preference) {
   .past-event__image,
   .event-wide__image {
+    scale: 1.2; /* room for the parallax slide (--par, set on scroll by scroll-motion.tsx) */
+    translate: 0 var(--par, 0%);
     transition: transform 0.5s var(--ease-out);
   }
 
@@ -2824,7 +2994,7 @@ img.home-logos__mark {
 }
 
 .universe .home-welcome {
-  padding: var(--space-16) var(--space-4);
+  padding: 0 var(--space-4) calc(var(--space-16) * 2);
 }
 
 .universe .home-welcome__inner {
@@ -2841,49 +3011,12 @@ img.home-logos__mark {
   box-shadow: 0 0 var(--space-10) var(--holo-glow);
 }
 
-.universe .ui-shell.holo {
-  width: calc(100% - 2 * var(--space-4));
-  padding: var(--space-10) var(--space-8);
-}
-
 .universe .site-notice.holo {
   padding: var(--space-6);
 }
 
 .universe .home-logos {
-  border-block: 1px solid var(--color-border-subtle);
-  background: color-mix(in srgb, var(--color-white) 4%, transparent);
-}
-
-/* About: the banner fades into space and every block is a panel. */
-.universe .site-about__hero {
-  overflow: hidden;
-  mask-image: linear-gradient(180deg, var(--color-black) 60%, transparent);
-}
-
-.universe .site-about__hero::after {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-brand-950) 20%, transparent) 0%,
-    color-mix(in srgb, var(--color-brand-950) 60%, transparent) 60%,
-    var(--color-brand-950) 100%
-  );
-}
-
-.universe .site-about__hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-      180deg,
-      transparent,
-      color-mix(in srgb, var(--color-brand-400) 16%, transparent) 50%,
-      transparent
-    )
-    0 -100% / 100% 30% no-repeat;
-  mix-blend-mode: screen;
-  pointer-events: none;
+  background: var(--color-black);
 }
 
 .universe
@@ -2924,57 +3057,12 @@ img.home-logos__mark {
 
 @media (max-width: 48rem) {
   .universe .site-about__section.holo,
-  .universe .home-welcome__inner,
-  .universe .ui-shell.holo {
+  .universe .home-welcome__inner {
     padding: var(--space-6) var(--space-5);
   }
 }
 
-@property --sweep {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .universe .home-hero h1 {
-    animation:
-      universe-arrive 1.4s var(--ease-out) both,
-      universe-shimmer 8s linear 1.4s infinite;
-  }
-
-  .universe .home-hero p,
-  .universe .home-hero a {
-    animation: universe-arrive 1.4s var(--ease-out) 0.25s both;
-  }
-
-  .universe-hud__ring {
-    animation: universe-orbit 40s linear infinite;
-  }
-
-  .universe-hud__ring--outer {
-    animation-duration: 90s;
-    animation-direction: reverse;
-  }
-
-  .universe-hud__panel {
-    animation: universe-float 9s ease-in-out infinite alternate;
-  }
-
-  .universe-hud__panel--c {
-    animation:
-      universe-float 9s ease-in-out -6s infinite alternate,
-      universe-sweep 4s linear infinite;
-  }
-
-  .universe-hud__cue {
-    animation: universe-cue 2.4s ease-in-out infinite;
-  }
-
-  .universe .site-about__hero::before {
-    animation: universe-scan 7s linear infinite;
-  }
-
   /* Panels rise out of the dark as they scroll in (native scroll-driven animation; where it is
      not supported they are simply there). */
   @supports (animation-timeline: view()) {
@@ -2983,60 +3071,6 @@ img.home-logos__mark {
       animation-timeline: view();
       animation-range: entry 0% entry 16rem; /* a length, so tall panels are sharp early too */
     }
-  }
-}
-
-@keyframes universe-arrive {
-  from {
-    opacity: 0;
-    translate: 0 var(--space-6);
-    filter: blur(12px);
-  }
-}
-
-@keyframes universe-shimmer {
-  35%,
-  100% {
-    background-position: -250% 0;
-  }
-}
-
-@keyframes universe-orbit {
-  to {
-    transform: translate(-50%, -50%) var(--ring-tilt) rotateZ(360deg);
-  }
-}
-
-@keyframes universe-float {
-  to {
-    translate: 0 calc(-1 * var(--space-6));
-  }
-}
-
-@keyframes universe-sweep {
-  to {
-    --sweep: 360deg;
-  }
-}
-
-@keyframes universe-cue {
-  0% {
-    opacity: 0;
-    scale: 1 0;
-  }
-  40% {
-    opacity: 1;
-    scale: 1 1;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 var(--space-4);
-  }
-}
-
-@keyframes universe-scan {
-  to {
-    background-position: 0 250%;
   }
 }
 

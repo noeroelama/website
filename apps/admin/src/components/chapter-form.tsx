@@ -14,6 +14,7 @@ import { actionMessage } from "@/components/action-message";
 import { publicImage, useImageUpload } from "@/components/image-upload";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
+import { Icon } from "@/components/ui/icon";
 import { Modal } from "@/components/ui/modal";
 import { CHAPTER_REGION_LABELS, CHAPTER_RISK_LABELS, label } from "@/labels";
 import type { ChapterItem } from "./chapters-model";
@@ -24,6 +25,7 @@ interface Form {
   countryCode: string;
   timezone: string;
   logo: FeaturedImage | null;
+  scenery: FeaturedImage | null;
   contactName: string;
   contactPublic: string;
   description: string;
@@ -32,6 +34,10 @@ interface Form {
   website: string;
   email: string;
   instagram: string;
+  facebook: string;
+  x: string;
+  youtube: string;
+  linkedin: string;
   socials: SocialLink[];
   slug: string;
   memberCount: string;
@@ -40,11 +46,101 @@ interface Form {
   active: boolean;
 }
 
+const TIMEZONES = Intl.supportedValuesOf("timeZone");
+const MAX_LINKS = 2;
+
+/** One image as the album does it: a dropzone while empty, a removable tile once filled. */
+function ImageField(props: {
+  label: string;
+  noun: string;
+  upload: ReturnType<typeof useImageUpload>;
+  value: FeaturedImage | null;
+  disabled?: boolean | undefined;
+  error?: string | undefined;
+  onChange: (image: FeaturedImage | null) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const pick = (file: File | undefined) => {
+    if (!file || props.disabled) return;
+    void props.upload.upload(file).then((image) => {
+      const uploaded = image ? publicImage(image) : null;
+      if (uploaded) props.onChange(uploaded);
+    });
+  };
+  return (
+    <div className="admin-field admin-form-grid__full admin-image-field">
+      <span className="admin-field__label">{props.label}</span>
+      {props.value ? (
+        <div className="admin-gallery-grid">
+          <div className="admin-gallery-tile">
+            <button
+              type="button"
+              className="admin-pick"
+              aria-label={`Replace ${props.noun}`}
+              disabled={props.disabled}
+              onClick={() => input.current?.click()}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- Storage thumbnail (WebP) */}
+            <img src={props.value.thumbUrl} alt="" className="admin-gallery-tile__img" />
+            {!props.disabled && (
+              <button
+                type="button"
+                className="admin-gallery-tile__clear"
+                aria-label={`Remove ${props.noun}`}
+                onClick={() => props.onChange(null)}
+              >
+                <Icon name="x" size={14} />
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div
+          className="admin-dropzone"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            pick(e.dataTransfer.files[0]);
+          }}
+        >
+          <button
+            type="button"
+            className="admin-pick"
+            aria-label={`Upload ${props.noun}`}
+            disabled={props.disabled}
+            onClick={() => input.current?.click()}
+          />
+          <Icon name="upload" size={34} />
+          <span className="admin-dropzone__title">
+            Drag &amp; drop the {props.noun} or click to browse
+          </span>
+          <span className="admin-card__subtitle">
+            JPEG, PNG or WebP • Converted to WebP • Max 5MB
+          </span>
+        </div>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        style={{ display: "none" }}
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      <UploadBar upload={props.upload} />
+      <FieldError id={`chapter-${props.noun}-error`} message={props.upload.error ?? props.error} />
+    </div>
+  );
+}
+
 const fromChapter = (c: ChapterItem | null): Form => ({
   name: c?.name ?? "",
   countryCode: c?.countryCode ?? "",
   timezone: c?.timezone ?? "",
   logo: c?.logo ?? null,
+  scenery: c?.scenery ?? null,
   contactName: c?.contactName ?? "",
   contactPublic: c?.contactPublic ?? "",
   description: c?.description ?? "",
@@ -53,6 +149,10 @@ const fromChapter = (c: ChapterItem | null): Form => ({
   website: c?.website ?? "",
   email: c?.email ?? "",
   instagram: c?.instagram ?? "",
+  facebook: c?.facebook ?? "",
+  x: c?.x ?? "",
+  youtube: c?.youtube ?? "",
+  linkedin: c?.linkedin ?? "",
   socials: c?.socials ?? [],
   slug: c?.slug ?? "",
   memberCount: String(c?.memberCount ?? 0),
@@ -72,7 +172,7 @@ export function ChapterForm(props: {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const logo = useImageUpload("logo");
-  const logoInput = useRef<HTMLInputElement>(null);
+  const scenery = useImageUpload("scenery");
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -154,7 +254,7 @@ export function ChapterForm(props: {
             type="submit"
             variant="primary"
             icon="cloud"
-            disabled={busy || logo.busy}
+            disabled={busy || logo.busy || scenery.busy}
             onClick={() => save()}
           >
             Save
@@ -169,6 +269,15 @@ export function ChapterForm(props: {
           pattern: "[A-Za-z]{2}",
           title: "A 2-letter country code, e.g. JP",
         })}
+        <ImageField
+          label="Logo"
+          noun="logo"
+          upload={logo}
+          value={form.logo}
+          disabled={props.contactOnly}
+          error={errors["logo"]}
+          onChange={(image) => set("logo", image)}
+        />
         <div className="admin-field admin-form-grid__full">
           <span className="admin-field__label">Map pin *</span>
           <div className="admin-country-map">
@@ -193,9 +302,32 @@ export function ChapterForm(props: {
             hint={`Click the country to pin the PPI there (sets Country). Region, automatic: ${label(CHAPTER_REGION_LABELS, chapterRegion(form.countryCode.toUpperCase()))}`}
           />
         </div>
-        {field("timezone", "Time zone *", "IANA name, e.g. Australia/Sydney", "text", true, {
-          required: true,
-        })}
+        <div className="admin-field">
+          <label className="admin-field__label" htmlFor="chapter-timezone">
+            Time zone *
+          </label>
+          <Select
+            id="chapter-timezone"
+            className="admin-select"
+            required
+            disabled={props.contactOnly}
+            value={form.timezone}
+            onChange={(e) => set("timezone", e.target.value)}
+            aria-invalid={errors["timezone"] ? true : undefined}
+            aria-describedby="chapter-timezone-error"
+          >
+            <option value="">Select a time zone</option>
+            {(TIMEZONES.includes(form.timezone) || !form.timezone
+              ? TIMEZONES
+              : [form.timezone, ...TIMEZONES]
+            ).map((zone) => (
+              <option key={zone} value={zone}>
+                {zone}
+              </option>
+            ))}
+          </Select>
+          <FieldError id="chapter-timezone-error" message={errors["timezone"]} />
+        </div>
         {field("memberCount", "Members", "Registered members", "number", true, { min: 0 })}
         <div className="admin-field">
           <label className="admin-field__label" htmlFor="chapter-active">
@@ -254,6 +386,15 @@ export function ChapterForm(props: {
         {field("contactPublic", "Public contact", "E-mail or phone the contact allows to publish")}
         {field("role", "Role", "e.g. Ketua — shown with the contact person")}
         {field("phone", "Phone", "+64 …", "tel")}
+        <ImageField
+          label="Scenery image"
+          noun="scenery image"
+          upload={scenery}
+          value={form.scenery}
+          disabled={props.contactOnly}
+          error={errors["scenery"]}
+          onChange={(image) => set("scenery", image)}
+        />
         <div className="admin-field admin-form-grid__full">
           <label className="admin-field__label" htmlFor="chapter-description">
             Description
@@ -276,9 +417,13 @@ export function ChapterForm(props: {
         {field("website", "Website", "https://…", "url")}
         {field("email", "E-mail", undefined, "email")}
         {field("instagram", "Instagram", "@handle")}
+        {field("facebook", "Facebook", "https://…", "url")}
+        {field("x", "X", "https://…", "url")}
+        {field("youtube", "YouTube", "https://…", "url")}
+        {field("linkedin", "LinkedIn", "https://…", "url")}
 
         <div className="admin-field admin-form-grid__full">
-          <span className="admin-field__label">Other links (max 5)</span>
+          <span className="admin-field__label">Other links (max 2)</span>
           {form.socials.map((link, i) => (
             <div key={i} className="admin-field__row">
               <input
@@ -319,7 +464,7 @@ export function ChapterForm(props: {
               />
             </div>
           ))}
-          {form.socials.length < 5 && (
+          {form.socials.length < MAX_LINKS && (
             <Button
               variant="primary"
               size="sm"
@@ -330,47 +475,6 @@ export function ChapterForm(props: {
             </Button>
           )}
           <FieldError id="chapter-socials-error" message={errors["socials"]} />
-        </div>
-
-        <div className="admin-field admin-form-grid__full">
-          <span className="admin-field__label">Logo</span>
-          <div className="admin-field__row">
-            {form.logo && (
-              // eslint-disable-next-line @next/next/no-img-element -- Storage thumbnail (WebP)
-              <img src={form.logo.thumbUrl} alt="" width={48} height={48} />
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              icon="upload"
-              disabled={logo.busy || props.contactOnly}
-              onClick={() => logoInput.current?.click()}
-            >
-              {form.logo ? "Replace logo" : "Upload logo"}
-            </Button>
-            {form.logo && !props.contactOnly && (
-              <Button variant="outline" size="sm" icon="trash" onClick={() => set("logo", null)}>
-                Remove
-              </Button>
-            )}
-          </div>
-          <input
-            ref={logoInput}
-            type="file"
-            accept="image/*"
-            style={{ display: "none" }}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              void logo.upload(file).then((image) => {
-                const uploaded = image ? publicImage(image) : null;
-                if (uploaded) set("logo", uploaded);
-              });
-            }}
-          />
-          <UploadBar upload={logo} />
-          <FieldError id="chapter-logo-error" message={logo.error ?? errors["logo"]} />
         </div>
       </div>
       {message && (

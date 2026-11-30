@@ -57,7 +57,12 @@ export interface Chapter extends EntityMeta {
   readonly website: string | null;
   readonly email: string | null;
   readonly instagram: string | null;
+  readonly facebook: string | null;
+  readonly x: string | null;
+  readonly youtube: string | null;
+  readonly linkedin: string | null;
   readonly socials: readonly SocialLink[];
+  readonly scenery: FeaturedImage | null;
   readonly memberCount: number;
   readonly conditions: readonly string[];
   readonly risk: ChapterRisk;
@@ -96,9 +101,14 @@ export const ChapterInputSchema = z
       .union([z.literal(""), z.email("Enter a valid e-mail address.").max(254)])
       .transform((v) => v || null),
     instagram: optionalText(100).transform((v) => v || null),
+    facebook: optionalLink.default(null),
+    x: optionalLink.default(null),
+    youtube: optionalLink.default(null),
+    linkedin: optionalLink.default(null),
     socials: z
       .array(z.object({ label: safeText(40), url: httpLink }).strict())
-      .max(5, "At most 5 other links."),
+      .max(2, "At most 2 other links."),
+    scenery: FeaturedImageSchema.nullable().default(null),
     slug: z
       .string()
       .trim()
@@ -130,7 +140,12 @@ export interface PublicChapter {
   readonly website: string | null;
   readonly email: string | null;
   readonly instagram: string | null;
+  readonly facebook: string | null;
+  readonly x: string | null;
+  readonly youtube: string | null;
+  readonly linkedin: string | null;
   readonly socials: readonly SocialLink[];
+  readonly scenery: FeaturedImage | null;
 }
 
 export function toPublicChapter(c: Chapter): PublicChapter {
@@ -150,7 +165,12 @@ export function toPublicChapter(c: Chapter): PublicChapter {
     website: c.website,
     email: c.email,
     instagram: c.instagram,
+    facebook: c.facebook,
+    x: c.x,
+    youtube: c.youtube,
+    linkedin: c.linkedin,
     socials: c.socials,
+    scenery: c.scenery,
   };
 }
 

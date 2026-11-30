@@ -1,22 +1,27 @@
 import { cookies } from "next/headers";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { CardRail, RailMoreCard } from "@/components/card-rail";
 import { PastEventCards } from "@/components/event-cards";
 import { NewsRailCards } from "@/components/news-cards";
-import { NewsletterField } from "@/components/newsletter-field";
-import { PpiSlider } from "@/components/ppi-slider";
-import { HeroParallax } from "@/components/scroll-motion";
+import { SlideContent } from "@/components/ppi-slider";
+import { Globe } from "@/components/globe";
+import { LogoMarquee } from "@/components/logo-marquee";
+import { EventsParallax } from "@/components/scroll-motion";
+import { SkipLink } from "@/components/skip-link";
 import { Universe } from "@/components/universe";
 import { HomeCardsSkeleton, HomeEventsSkeleton, LinesSkeleton } from "@/components/site-skeleton";
 import { DICTIONARIES, LANG_COOKIE, languageFrom } from "@/i18n/dictionaries";
 import { Localized } from "@/i18n/localized";
 import { homeEvents } from "@/lib/event-query";
+import { flightFor, stepsFor } from "@/lib/globe";
+import { activeChapters } from "@/server/chapters";
 import { publicEvents } from "@/server/events";
 import { publicNews } from "@/server/news";
 import { publicSponsors } from "@/server/sponsors";
+import { publicWelcome } from "@/server/welcome";
 import { logger } from "@/server/session";
 
-/** The sponsors of the active period, from the directory; nothing is shown while there are none. */
+/** The sponsors of the active period as an endless logo row (repeated to fill the width); nothing is shown while there are none. */
 async function SponsorStrip() {
   const language = languageFrom((await cookies()).get(LANG_COOKIE)?.value);
   const { sponsors } = await publicSponsors().catch((error: unknown) => {
@@ -25,27 +30,36 @@ async function SponsorStrip() {
   });
   if (sponsors.length === 0) return null;
   return (
-    <section className="home-logos" aria-label={DICTIONARIES[language].home.sponsorLabel}>
-      <ol className="home-logos__list">
-        {sponsors.map((s) => (
-          <li key={s.id} className="home-logos__item">
-            <a href="/sponsorship">
-              {s.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP
-                <img
-                  className="home-logos__mark"
-                  src={s.logo.thumbUrl}
-                  alt={s.name}
-                  loading="lazy"
-                />
-              ) : (
-                <span className="home-logos__mark home-logos__mark--text">{s.name}</span>
-              )}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <div className="home-partners">
+      <div className="home-section past-events">
+        <div className="card-rail__head">
+          <h2>{DICTIONARIES[language].home.partnersHeading}</h2>
+        </div>
+      </div>
+      <section className="home-logos" aria-label={DICTIONARIES[language].home.sponsorLabel}>
+        <LogoMarquee>
+          {Array.from({ length: Math.ceil(10 / sponsors.length) }).flatMap((_, copy) =>
+            sponsors.map((s) => (
+              <li key={`${s.id}-${copy}`} className="home-logos__item">
+                <a href="/sponsorship">
+                  {s.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP
+                    <img
+                      className="home-logos__mark"
+                      src={s.logo.thumbUrl}
+                      alt={s.name}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="home-logos__mark home-logos__mark--text">{s.name}</span>
+                  )}
+                </a>
+              </li>
+            )),
+          )}
+        </LogoMarquee>
+      </section>
+    </div>
   );
 }
 
@@ -62,6 +76,7 @@ async function PastEvents() {
   if (items.length === 0) return null;
   return (
     <section className="home-events">
+      <EventsParallax />
       <div className="home-events__inner">
         <CardRail
           title={kind === "past" ? t.home.eventsHeading : t.home.eventsUpcomingHeading}
@@ -111,69 +126,111 @@ async function LatestNews() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  // the same chapters as the map page: a new PPI appears on the globe and gets its cards
+  const [chapters, welcome] = await Promise.all([
+    activeChapters().catch((error: unknown) => {
+      logger().error("home_chapters_failed", { error: String(error) });
+      return [];
+    }),
+    publicWelcome().catch((error: unknown) => {
+      logger().error("home_welcome_failed", { error: String(error) });
+      return null;
+    }),
+  ]);
+  const codes = chapters.map((c) => c.countryCode);
+  const flight = flightFor(codes);
+  const steps = stepsFor(flight);
   return (
-    <main className="universe">
+    <main className="universe universe--black">
       <Universe />
-      <HeroParallax />
+      <section className="home-flight" style={{ "--flight-steps": steps.length } as CSSProperties}>
+        <div className="home-flight__stage">
+          <Globe flight codes={codes} />
+          <Localized
+            render={(t) => (
+              <>
+                <div className="home-flight__hero home-hero">
+                  <h1>
+                    <span className="home-flight__hero-top">{t.home.heroTitleTop}</span>
+                    <span className="home-flight__hero-bottom">{t.home.heroTitleBottom}</span>
+                  </h1>
+                </div>
+                <SkipLink className="home-flight__skip" href="#sambutan">
+                  {t.home.skip}
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14m-6-6 6 6 6-6" />
+                  </svg>
+                </SkipLink>
+                <div className="home-flight__route">
+                  <ol className="home-flight__list">
+                    {flight.map((stop) => (
+                      <li key={stop.region} className="home-flight__stop" suppressHydrationWarning>
+                        <span className="home-flight__region">{t.map.regions[stop.region]}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                {steps.map((step, i) => {
+                  // shortcut: one card per country (its first chapter), upgrade when two chapters share a country
+                  const chapter =
+                    step.kind === "country" && chapters.find((c) => c.countryCode === step.code);
+                  if (!chapter) return null;
+                  return (
+                    <div
+                      key={step.code}
+                      className="home-flight__cards"
+                      data-step={i}
+                      suppressHydrationWarning
+                    >
+                      <article className="home-flight__card home-flight__card--info">
+                        <SlideContent chapter={chapter} t={t.home.slider} />
+                      </article>
+                      {chapter.scenery && (
+                        // eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP; dims come from the DB row
+                        <img
+                          className="home-flight__card home-flight__card--photo"
+                          src={chapter.scenery.url}
+                          width={chapter.scenery.width}
+                          height={chapter.scenery.height}
+                          alt=""
+                          loading="lazy"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </>
+            )}
+          />
+        </div>
+      </section>
       <Localized
         render={(t) => (
-          <section className="home-hero">
-            <div className="universe-hud" aria-hidden="true">
-              <span className="universe-hud__ring" />
-              <span className="universe-hud__ring universe-hud__ring--outer" />
-              <span className="universe-hud__panel universe-hud__panel--a" />
-              <span className="universe-hud__panel universe-hud__panel--b" />
-              <span className="universe-hud__panel universe-hud__panel--c" />
-              <span className="universe-hud__cue" />
-            </div>
-            <h1>{t.home.heroTitle}</h1>
-            <p>{t.home.heroSubtitle}</p>
-            <a href="/about">{t.home.heroCta}</a>
-          </section>
-        )}
-      />
-      <Localized
-        render={(t) => (
-          <section className="home-welcome">
-            <div className="home-welcome__inner holo">
+          <section className="home-welcome" id="sambutan">
+            <div className="home-welcome__inner holo" suppressHydrationWarning>
               <div className="home-welcome__photo">
-                {/* eslint-disable-next-line @next/next/no-img-element -- anonymous placeholder until the real photo exists */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP; the placeholder is used until the admin adds a photo */}
                 <img
-                  src="/home/welcome.svg"
+                  src={welcome?.photo?.url ?? "/home/welcome.svg"}
                   alt=""
                   aria-hidden="true"
-                  width={600}
-                  height={800}
+                  width={welcome?.photo?.width ?? 600}
+                  height={welcome?.photo?.height ?? 800}
                   loading="lazy"
                 />
               </div>
               <div className="home-welcome__text">
                 <h2>{t.home.welcomeHeading}</h2>
                 <div className="home-welcome__quote">
-                  {t.home.welcomeQuote.split("\n\n").map((paragraph) => (
+                  {(welcome?.text || t.home.welcomeQuote).split("\n\n").map((paragraph) => (
                     <p key={paragraph.slice(0, 40)}>{paragraph}</p>
                   ))}
                 </div>
-                <p className="home-welcome__name">{t.home.welcomeName}</p>
+                <p className="home-welcome__name">{welcome?.name || t.home.welcomeName}</p>
               </div>
             </div>
           </section>
-        )}
-      />
-      <Localized
-        render={(t) => (
-          <div className="ui-shell holo">
-            <p>{t.home.tagline}</p>
-            <section>
-              <h2>{t.home.purposeHeading}</h2>
-              <p>{t.home.purpose}</p>
-            </section>
-            <section>
-              <h2>{t.newsletter.label}</h2>
-              <NewsletterField t={t.newsletter} />
-            </section>
-          </div>
         )}
       />
       <Suspense fallback={<HomeEventsSkeleton />}>
@@ -182,15 +239,14 @@ export default function HomePage() {
       <Suspense fallback={<HomeCardsSkeleton />}>
         <LatestNews />
       </Suspense>
-      <section className="home-blank" aria-hidden="true" />
       <Suspense fallback={<LinesSkeleton lines={1} />}>
         <SponsorStrip />
       </Suspense>
-      <Localized render={(t) => <PpiSlider t={t.home.slider} />} />
+      <section className="home-blank" aria-hidden="true" />
       <Localized
         render={(t) => (
           <div className="ui-shell">
-            <section className="site-notice holo">
+            <section className="site-notice holo" suppressHydrationWarning>
               <h2>{t.home.googleHeading}</h2>
               <p>{t.home.google}</p>
               <a href="/privacy">{t.home.googleMore}</a>

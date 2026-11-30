@@ -15,7 +15,7 @@ sign-in, sign-up and password-reset pages are the exception: one centred column,
 uses one), the pill buttons — passkey, Google, and "Continue with email", which reveals the email
 form; the method this browser last signed in with gets a gold "Last used" badge, kept in
 `localStorage` by `src/lib/remembered-account.ts` — then Privacy and Terms links) on a dark theme (brand tokens redefined on `.auth-page`); the home page's country photos
-(`COUNTRIES` in `ppi-slider.tsx`) fade one into the next — on phones at the top with the logo and buttons
+(`COUNTRIES` in `src/lib/ppi-countries.ts`) fade one into the next — on phones at the top with the logo and buttons
 at the bottom, on wider screens in the left half with the sign-in box on the right — with no header or
 footer — `globals.css` hides both when the page contains `.auth-page`. Visitors
 read the site in Indonesian unless the `lang` cookie says `en` (kept for a year). Home
@@ -43,17 +43,9 @@ Do not set `background`/`color` on a button class: pick a tone with `--btn-bg` (
 new button class to the selector lists of that block. Filter pills, the account chip and menu items are not buttons
 in this sense and keep their own style.
 
-**PPI slider** (Home, `src/components/ppi-slider.tsx`): a full-screen section that PINS
-(`position: sticky`, one screen of page scroll per country) while the page scroll moves the 18
-country texts sideways over ONE still scenery photo. Each country is ONE block (no copies): the
-current one sits at 63% of the width, and as the next one slides in from the right it moves 37%
-left and fades to 45% (the faded "previous country" in the design), then out (on phones the
-blocks slide a full screen, one at a time). Each country holds still for the first 40% of its
-scroll step, then slides; the photo fades (ease-in-out) to the next country's only once
-that country's text is fully in view. The page scrolls on past the section after the last
-country; the invisible side arrows scroll the page one country back or forward. Each entry names its photo by `mapNo`
-(`public/home/{mapNo}.png`, the same files as the chapter logos), not by its position in the
-slider — the slider order (Selandia Baru, Australia, Malaysia, Singapura, …) is not the map order.
+**PPI slider**: removed from Home. `src/components/ppi-slider.tsx` now only holds `SlideContent`, the info
+card of the home globe's country steps (real chapter data). The home page (`main.universe--black`) sits on plain black.
+`COUNTRIES` in `src/lib/ppi-countries.ts` now only feeds the sign-in page photos.
 
 **News**: `/news` lists visible news as cards, newest first, filtered by the category pills
 (Semua · Umum · Akademik · Komunitas · Pengumuman · Internasional, over the news `category`
@@ -347,7 +339,9 @@ completeness test fail until both exist.
   is read in these components.
 - `/` never redirects and always contains the purpose statement and the Google data notice.
 - Content from the database (news, events) is shown in the language it was written in.
-- `LEGAL_VERSION` is the "last updated" date of Terms and Privacy: change it with the text.
+- `LEGAL_VERSION` is the "last updated" date of Terms and Privacy: change it with the text. Bumping it (= `PRIVACY_POLICY_VERSION`) makes every member agree again on the profile gate.
+
+- Terms (21 sections) and Privacy (15 sections, UU PDP 27/2022) describe what the platform really does: when a feature adds a data flow, a cookie, a provider (e-mail, WhatsApp, Zoom, AI, Drive) or a retention period, update the matching section in both languages. Retention figures in Privacy (12 months guest book, 2 days visit hashes, 30 min WhatsApp link code) come from `packages/db/docs/database.md`. Test: `tests/unit/web-i18n.test.ts` ("legal pages").
 - `<html lang>` stays `id` (the root layout is static).
 - The social icons link to the networks' home pages until the organisation's profile URLs are put in
   `SOCIAL` (`site-frame.tsx`).
@@ -376,7 +370,11 @@ by type, newest version first with older versions folded; the data is cached for
 ## Sponsors and sponsorship page
 
 The Home logo strip is the published sponsors of the active period (`sponsors`, by tier, then
-order); it renders nothing while there are none. `/sponsorship` (footer link) groups them by tier
+order), shown as an endless marquee on a black band just below the news row, under an "Our Partners" heading styled like the news one (`logo-marquee.tsx`, motion in
+`src/lib/marquee.ts`): it drifts right by itself, scrolling down sends it right and scrolling up
+left, faster the faster the page scrolls (still when reduced motion is on). The events row also has
+a parallax (`EventsParallax` in `scroll-motion.tsx`): the heading, the cards and each photo move at
+different speeds. The strip renders nothing while there are no sponsors. `/sponsorship` (footer link) groups them by tier
 and lists the period's past events with their final attendance ("-" until it is entered). Cached
 for minutes (`cacheTag("sponsors")`); a read failure on Home is logged as `home_sponsors_failed`.
 Managed on the admin Sponsors page. Code: `apps/web/src/server/sponsors.ts`.
@@ -433,11 +431,10 @@ gets a sign-in link. A "Find a mentor" button links the account form chosen in t
 
 `src/components/scroll-motion.tsx`, loaded on demand and only while `prefers-reduced-motion` is
 `no-preference` (`gsap.matchMedia`, so it follows the setting live; with reduced motion the page is
-the plain static one). **Home hero**: the background (`.home-hero::before`) shifts down by
-`--hero-bg-y` (0 → 30%) while the hero scrolls out, so it moves slower than the text. **About
-mission**: the MISI section is pinned and its items replace each other one by one (class
-`is-stacked` on `.site-about__missions`), then it is released. Only `transform` and `opacity`
-change; `ignoreMobileResize` keeps the phone address bar from re-measuring the page.
+the plain static one). **About mission**: the MISI section is pinned while a spotlight moves down
+its items one by one (the others dim; class `is-spotlit` on `.site-about__missions`), then it is
+released. Only `opacity` changes; `ignoreMobileResize` keeps the phone address bar from re-measuring
+the page.
 
 ## Universe theme (Home and About)
 
@@ -448,9 +445,50 @@ It draws a slowly turning spiral galaxy, a perspective grid floor and two orbit 
 The camera follows the mouse and flies in as the page scrolls; the pointer pushes stars aside and
 a click sends a shock ring. Elements with class `holo` are glass panels: the same component sets
 `--holo-rx/--holo-ry/--holo-mx/--holo-my` on the one under the mouse (tilt and glare), and CSS
-scroll-driven animations (`animation-timeline: view()`) let them rise in where supported. The
-hero has a decorative, `aria-hidden` HUD (`.universe-hud`). Inside `.universe` the shared tokens
+scroll-driven animations (`animation-timeline: view()`) let them rise in where supported. Inside `.universe` the shared tokens
 are redefined for a dark background, as `.auth-page` does. With `prefers-reduced-motion: reduce`
-the canvas draws one still frame and nothing tilts, floats or animates. The canvas stops while it
+the canvas draws one still frame and nothing tilts, floats or animates. Pages mark each `holo` element
+`suppressHydrationWarning`, because a panel streamed in late (Home's `Localized` ones) can already carry the tilt
+variables from a mouse move made before it hydrated. The canvas stops while it
 is off screen; glass blur is applied from 48rem up only. `.site-about__aspirasi` deliberately has
 no transform, filter or backdrop-filter, because GSAP pins the mission list inside it.
+
+## Globe stage (Home and About)
+
+`src/components/globe.tsx` draws a dotted 3D globe of Asia-Oceania on a `<canvas class="globe">`
+inside a framed stage, after the scroll-story sites it was modelled on (one 3D scene, very large
+light type, a list that lights up as you scroll). Land dots come from the country outlines in
+`@website/ui/map-countries` (loaded on demand, rasterised once into small masks, 160k points on the sphere, about the same number over the ocean as before,
+a black body with a lightly feathered edge and a soft two-layer white halo (4× and 2.5× the radius) around its rim, no other fill): Indonesia is
+gold, PPI countries white, other land rose. Gold arcs fly from Jakarta to every country of the
+active chapters: Home and About pass `activeChapters()` (the map page's list) to `<Globe codes>`, and
+`flightFor` / `stepsFor` (`src/lib/globe.ts`, tested in `tests/unit/globe.test.ts`) group them by
+region, so a new PPI appears on the globe by itself. The mouse can drag the globe round; it eases back when let go.
+
+- **Home** (`.home-flight`): the stage is sticky and the section is three quarters of a screen
+  per step of `STEPS` (`--flight-steps`): the hero, then each region that has a chapter (South East,
+  East, South and Middle Asia, Oceania, then "Others" for any other country) followed by each of its countries, then all of them. One
+  large region title shows at a time (`is-active`, labels `t.map.regions`), left-aligned at the same inset as
+  the cards (`--card-x` / `--card-y` on the stage); it leaves when the region's country cards arrive. On each country step the camera closes on it and its two cards glide up over
+  the scene, the photo slower than the info card. They alternate: info top left and photo bottom
+  right, then photo top left and info bottom right. The cards are solid black with a very soft white shadow (`--card-glow` on `.universe`, shared by every home card: these, the event and news rail cards and the `holo` panels). The info card is `SlideContent` from
+  `ppi-slider.tsx`, filled from the chapter (name, description, contact person and role, e-mail, phone, and only the
+  links it has); the photo is its scenery image (no scenery, no photo card). One card pair per country: the first chapter of that country. The canvas sets
+  `--flight-hero` / `--flight-list` and `data-chapter` (`hero`, `route`, `overview`) on the section
+  and `--card-t` / `--card-o` on each `.home-flight__cards[data-step]`. The hero text keeps the
+  `home-hero` class for the site-wide button look. A "Skip" chip (white border, transparent, an arrow at its right that loops downward; static with reduced motion; `.home-flight__skip`, `t.home.skip`) sits at the stage's bottom right, slides in from the right at the first country and back out at the last (hand-off) step (`skipRange` in `src/lib/globe.ts`; `data-skip` on the section, set by `globe.tsx`; always shown with reduced motion) and smooth-scrolls to the welcome message (`#sambutan`; `components/skip-link.tsx`, a plain jump with reduced motion). The welcome's photo, name and text come from the admin Public Page (`server/welcome.ts`, `cacheTag("welcome")`, minutes); while none is saved, or a field is empty, the dictionary text and `/home/welcome.svg` show (a read failure is logged as `home_welcome_failed`). The stage has no frame or fill: the globe floats in the
+  universe behind it. A last `orbit` step (after the overview) shrinks the globe onto the galaxy's core (the
+  white dots at the middle of the universe) and fades it into it: `universe.tsx` writes the core's screen
+  position to `src/lib/satellite.ts` every frame, `globe.tsx` flies to it (`handoff` in `src/lib/globe.ts`) and
+  writes back how far it got, so the universe then draws a small white dot there.
+  The whole universe (galaxy, grid, rings) is hidden from the first frame, so only the globe shows through the hero
+  and every region; it fades in (`orbitFade`, written to `satellite.universe`, applied as the universe canvas's
+  opacity) only once the overview is reached, over half of the last step. The hero globe sits low (`HERO.rise` 1.25, well under half
+  shows) and the hero title is centred in the stage. With reduced motion there is no hand-off and the universe stays visible.
+  Events and news below are unchanged.
+- **About** (`.site-about__stage`): the same globe, resting, under the page title; the banner
+  image moved into a panel (`.site-about__photo`) above the profile.
+
+With reduced motion the home section is plain content: every region title, then every country's
+two cards in a grid, over one still overview of the globe. The canvas stops while off screen. Poppins 300 (`--font-light`) is loaded
+for the large titles.

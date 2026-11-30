@@ -3027,6 +3027,32 @@ form.admin-toolbar::before {
   color: var(--color-white);
 }
 
+/* Chapter form images: the modal is always dark, so draw the dropzone and tile in light lines
+   (the shared dropzone/tile colours follow the page tokens and vanish on it). */
+.admin-image-field .admin-gallery-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-image-field .admin-dropzone {
+  border: 1.5px dashed var(--color-brand-50);
+  background: color-mix(in srgb, var(--color-brand-50) 8%, transparent);
+  color: var(--color-brand-50);
+}
+
+.admin-image-field .admin-dropzone__title,
+.admin-image-field .admin-dropzone .admin-card__subtitle {
+  color: var(--color-brand-50);
+}
+
+.admin-image-field .admin-gallery-tile {
+  border: 1px solid color-mix(in srgb, var(--color-brand-50) 45%, transparent);
+  background: color-mix(in srgb, var(--color-brand-50) 8%, transparent);
+}
+
+.admin-image-field .admin-gallery-tile__img {
+  object-fit: contain;
+}
+
 .admin-dark-page .admin-dropzone {
   min-height: 240px;
   margin-top: var(--space-4);

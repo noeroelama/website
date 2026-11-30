@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { makeGalaxy, project, repel, starCount, type Star } from "@/lib/universe";
+import { satellite } from "@/lib/satellite";
 
 const PULSE_MS = 1400;
 const LINK_PX = 110;
@@ -91,6 +92,9 @@ export function Universe() {
 
     function draw(now: number) {
       if (!ctx) return;
+      // the home globe keeps the whole universe hidden until the story reaches the end of the regions
+      const shown = String(satellite.universe);
+      if (ctx.canvas.style.opacity !== shown) ctx.canvas.style.opacity = shown;
       const calm = still.matches;
       const scrollable = document.documentElement.scrollHeight - innerHeight;
       const scroll = calm ? 0 : Math.min(1, scrollY / Math.max(1, scrollable));
@@ -107,6 +111,20 @@ export function Universe() {
       if (core) {
         glow(core.x, core.y, reach * 0.55, tones[2] ?? "", 0.22);
         glow(core.x, core.y, reach * 0.16, gold, 0.16);
+      }
+      // the home globe shrinks onto the galaxy's core; once it has, the core is a small white dot
+      const box = ctx.canvas.getBoundingClientRect();
+      Object.assign(satellite, {
+        on: Boolean(core),
+        x: (core?.x ?? 0) + box.left,
+        y: (core?.y ?? 0) + box.top,
+      });
+      if (core && satellite.handoff > 0) {
+        ctx.globalAlpha = satellite.handoff;
+        ctx.fillStyle = tones[3] ?? gold;
+        ctx.beginPath();
+        ctx.arc(core.x, core.y, 3, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       // perspective grid floor, drifting toward the viewer
@@ -204,7 +222,8 @@ export function Universe() {
       }
 
       for (const pulse of pulses) {
-        const age = now - pulse.t;
+        // rAF timestamps can predate a click's performance.now(), so age may be negative
+        const age = Math.max(0, now - pulse.t);
         ctx.globalAlpha = (1 - age / PULSE_MS) * 0.5;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -294,6 +313,9 @@ export function Universe() {
     start();
     return () => {
       stop();
+      satellite.on = false;
+      satellite.universe = 1;
+      canvas.style.removeProperty("opacity");
       untilt();
       resizer.disconnect();
       watcher.disconnect();

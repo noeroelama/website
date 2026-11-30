@@ -27,7 +27,12 @@ export interface ChapterItem {
   website: string | null;
   email: string | null;
   instagram: string | null;
+  facebook: string | null;
+  x: string | null;
+  youtube: string | null;
+  linkedin: string | null;
   socials: SocialLink[];
+  scenery: FeaturedImage | null;
   memberCount: number;
   conditions: string[];
   risk: ChapterRisk;
@@ -63,7 +68,12 @@ export function toChapterItem(c: Chapter): ChapterItem {
     website: c.website,
     email: c.email,
     instagram: c.instagram,
+    facebook: c.facebook,
+    x: c.x,
+    youtube: c.youtube,
+    linkedin: c.linkedin,
     socials: [...c.socials],
+    scenery: c.scenery,
     memberCount: c.memberCount,
     conditions: [...c.conditions],
     risk: c.risk,

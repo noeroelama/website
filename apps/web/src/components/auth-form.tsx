@@ -19,7 +19,7 @@ import {
   rememberSignInMethod,
   type SignInMethod,
 } from "@/lib/remembered-account";
-import { COUNTRIES } from "./ppi-slider";
+import { COUNTRIES } from "@/lib/ppi-countries";
 
 export const formClass = "ui-form";
 

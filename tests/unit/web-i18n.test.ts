@@ -42,7 +42,7 @@ describe("public site language (ID / EN)", () => {
       "footer.rights",
       "footer.terms",
       "footer.privacy",
-      "home.heroSubtitle",
+      "home.skip",
       "home.eventsHeading",
       "home.newsHeading",
       "home.eventsReadMore",
@@ -76,6 +76,55 @@ describe("public site language (ID / EN)", () => {
     ];
     for (const path of translated) {
       expect(at(DICTIONARIES.id, path), path).not.toBe(at(DICTIONARIES.en, path));
+    }
+  });
+});
+
+describe("legal pages (terms and privacy)", () => {
+  const pages = (lang: "id" | "en") => [DICTIONARIES[lang].terms, DICTIONARIES[lang].privacy];
+  const text = (page: { intro: string; sections: readonly { paragraphs: readonly string[] }[] }) =>
+    [page.intro, ...page.sections.flatMap((s) => s.paragraphs)].join("\n");
+
+  it("every section has a unique heading and unique paragraph openings (React keys)", () => {
+    for (const lang of LANGUAGES) {
+      for (const page of pages(lang)) {
+        const headings = page.sections.map((s) => s.heading);
+        expect(new Set(headings).size, `${lang} ${page.title}`).toBe(headings.length);
+        for (const section of page.sections) {
+          const keys = section.paragraphs.map((p) => p.slice(0, 40));
+          expect(new Set(keys).size, `${lang} ${section.heading}`).toBe(keys.length);
+        }
+      }
+    }
+  });
+
+  it("the privacy policy names every service that receives personal data", () => {
+    for (const lang of LANGUAGES) {
+      const privacy = text(DICTIONARIES[lang].privacy);
+      for (const name of [
+        "27",
+        "DomaiNesia",
+        "Google",
+        "reCAPTCHA",
+        "Resend",
+        "WhatsApp",
+        "Zoom",
+        "Anthropic",
+        "12",
+      ]) {
+        expect(privacy, `${lang} privacy mentions ${name}`).toContain(name);
+      }
+    }
+  });
+
+  it("the terms cover the member services the website offers", () => {
+    for (const lang of LANGUAGES) {
+      const terms = text(DICTIONARIES[lang].terms).toLowerCase();
+      for (const word of lang === "id"
+        ? ["acara", "donasi", "pendaftaran pengurus", "buletin", "peminjaman", "verifikasi"]
+        : ["event", "donation", "recruitment", "newsletter", "loan", "verification"]) {
+        expect(terms, `${lang} terms mention ${word}`).toContain(word);
+      }
     }
   });
 });

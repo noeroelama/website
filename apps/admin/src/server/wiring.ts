@@ -87,6 +87,7 @@ import { createInventoryFlowActions } from "./inventory-flows";
 import { createLoanActions } from "./loans";
 import { createOpportunityActions } from "./opportunities";
 import { createOpportunityApplicationActions } from "./opportunity-applications";
+import { createPublicPageActions } from "./public-page";
 import { createSponsorActions } from "./sponsors";
 import { createRecruitmentActions } from "./recruitment";
 import { createRoleActions } from "./roles";
@@ -231,6 +232,9 @@ export const orgDocumentActions = lazyEnv(() =>
   }),
 );
 
+export const publicPageActions = lazyEnv(() =>
+  createPublicPageActions({ publicPage: adminStores().publicPage }),
+);
 export const sponsorActions = lazyEnv(() =>
   createSponsorActions({ sponsors: adminStores().sponsors, now: () => new Date() }),
 );
@@ -1387,6 +1391,7 @@ export const adminReads = {
   listAlbums: () => adminStores().galleries.listForAdmin(),
   listOrgDocuments: () => adminStores().orgDocuments.listForAdmin(),
   listSponsors: () => adminStores().sponsors.listForAdmin(),
+  welcome: () => adminStores().publicPage.welcome(),
   listOpportunities: async () => {
     const rows = await adminStores().opportunities.listForAdmin();
     const [clicks, applicants] = await Promise.all([
