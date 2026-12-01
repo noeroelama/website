@@ -91,7 +91,7 @@ const id = {
     highlightKinds: { recruitment: "Oprec", form: "Formulir", event: "Acara" },
     closes: "tutup",
     starts: "mulai",
-    heroTitleTop: "PPI Dunia Kawasan",
+    heroTitleTop: "PPI Dunia",
     heroTitleBottom: "Asia Oseania",
     skip: "Lewati",
     eventsHeading: "Acara Sebelumnya",
@@ -1103,7 +1103,7 @@ const id = {
       {
         heading: "1. Definisi dan ruang lingkup",
         paragraphs: [
-          "“Kami” adalah PPIDK Asia-Oseania (Perhimpunan Pelajar Indonesia Dunia Kawasan Asia-Oseania), organisasi nirlaba yang menaungi perhimpunan pelajar Indonesia (PPI Negara) di kawasan Asia-Oseania. “Anda” adalah setiap orang yang mengakses atau menggunakan Layanan. “Pengurus” adalah anggota kepengurusan PPIDK Asia-Oseania atau PPI Negara yang sedang menjabat. “Anggota” adalah pemilik akun yang telah melengkapi profil.",
+          "“Kami” adalah PPIDK Asia-Oseania (PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA), organisasi nirlaba yang menaungi perhimpunan pelajar Indonesia (PPI Negara) di kawasan Asia-Oseania. “Anda” adalah setiap orang yang mengakses atau menggunakan Layanan. “Pengurus” adalah anggota kepengurusan PPIDK Asia-Oseania atau PPI Negara yang sedang menjabat. “Anggota” adalah pemilik akun yang telah melengkapi profil.",
           "Ketentuan ini berlaku untuk seluruh halaman dan fitur di situs ini. Toko daring yang tertaut di bagian bawah situs memakai akun yang sama, tetapi dapat memiliki ketentuan tambahan yang ditampilkan pada layanan tersebut.",
         ],
       },
@@ -1449,7 +1449,7 @@ const en: Dictionary = {
     highlightKinds: { recruitment: "Recruitment", form: "Form", event: "Event" },
     closes: "closes",
     starts: "starts",
-    heroTitleTop: "PPI Dunia Kawasan",
+    heroTitleTop: "PPI Dunia",
     heroTitleBottom: "Asia Oseania",
     skip: "Skip",
     eventsHeading: "Our Past Events",
