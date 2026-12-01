@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { Suspense, type CSSProperties } from "react";
 import { CardRail, RailMoreCard } from "@/components/card-rail";
 import { PastEventCards } from "@/components/event-cards";
@@ -185,7 +186,8 @@ async function LatestNews() {
   );
 }
 
-export default async function HomePage() {
+async function HomeContent() {
+  await connection(); // the chapters and welcome come from the DB at request time, never at build
   // the same chapters as the map page: a new PPI appears on the globe and gets its cards
   const [chapters, welcome] = await Promise.all([
     activeChapters().catch((error: unknown) => {
@@ -305,5 +307,13 @@ export default async function HomePage() {
         <SponsorStrip />
       </Suspense>
     </main>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<main className="universe universe--black" />}>
+      <HomeContent />
+    </Suspense>
   );
 }
