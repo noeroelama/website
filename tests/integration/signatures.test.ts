@@ -42,7 +42,10 @@ const own = () =>
 const upload = (owner: { uid: string; authTime: number } | null, bytes: Uint8Array, query = "") =>
   own().upload(
     owner,
-    new Request(`https://web.test/api/account/signature${query}`, { method: "POST", body: bytes }),
+    new Request(`https://web.test/api/account/signature${query}`, {
+      method: "POST",
+      body: bytes as unknown as ArrayBuffer,
+    }),
   );
 
 beforeEach(() => {

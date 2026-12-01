@@ -39,7 +39,11 @@ const uploads = () =>
     uuid: () => "abcdef0123456789",
   });
 const post = (body: Uint8Array | string, headers: Record<string, string> = {}) =>
-  new Request("https://admin.example/api/uploads/banner", { method: "POST", body, headers });
+  new Request("https://admin.example/api/uploads/banner", {
+    method: "POST",
+    body: body as unknown as ArrayBuffer,
+    headers,
+  });
 const asEditor = (preset: string, request: Request, principal = staff(["events.edit"])) =>
   uploads()(preset, request, () => Promise.resolve(principal), context);
 

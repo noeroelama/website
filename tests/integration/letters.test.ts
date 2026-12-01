@@ -872,7 +872,7 @@ describe("upload path (D3)", () => {
       id,
       new Request(`https://admin.test/api/letters/${id}/file?version=${version}`, {
         method: "POST",
-        body,
+        body: body as unknown as ArrayBuffer,
       }),
     );
   const numbered = async () => {
@@ -931,7 +931,7 @@ describe("upload path (D3)", () => {
       id,
       new Request(`https://admin.test/api/letters/${id}/file?version=${version}`, {
         method: "POST",
-        body: await pdfWith(SOP),
+        body: (await pdfWith(SOP)) as unknown as ArrayBuffer,
       }),
     );
     expect(signedOut.status).toBe(401);
@@ -1061,7 +1061,7 @@ describe("upload path v2 and manual letters (14.2)", () => {
       id,
       new Request(`https://admin.test/api/letters/${id}/file?version=${version}`, {
         method: "POST",
-        body,
+        body: body as unknown as ArrayBuffer,
       }),
     );
   const boxes = {

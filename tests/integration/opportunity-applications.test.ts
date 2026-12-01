@@ -105,7 +105,8 @@ const post = async (over: Record<string, unknown> = {}, who: Principal = global)
 const form = (letter: string | null, cv: Uint8Array | string | null = PDF) => {
   const data = new FormData();
   if (letter !== null) data.set("coverLetter", letter);
-  if (cv !== null) data.set("cv", new File([cv], "cv.pdf", { type: "application/pdf" }));
+  if (cv !== null)
+    data.set("cv", new File([cv as BlobPart], "cv.pdf", { type: "application/pdf" }));
   return new Request("https://web.example/api/opportunities/x/applications", {
     method: "POST",
     body: data,

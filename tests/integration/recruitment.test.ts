@@ -89,7 +89,7 @@ const upload = (
     null,
     new Request("https://web.test/api/recruitment/x/portfolio", {
       method: "POST",
-      body: bytes,
+      body: bytes as unknown as ArrayBuffer,
       headers: { "x-file-name": encodeURIComponent("Ari portfolio.pdf"), ...headers },
     }),
   );
