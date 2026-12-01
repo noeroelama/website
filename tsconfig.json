@@ -2,6 +2,7 @@
   "extends": "./packages/config/tsconfig/node.json",
   "compilerOptions": {
     "noEmit": true,
+    "lib": ["ES2023", "DOM"],
     "types": ["node"],
     "allowJs": true,
     "checkJs": true

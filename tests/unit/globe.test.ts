@@ -63,7 +63,7 @@ describe("globe maths for the home and about stage", () => {
   it("lifts a flight arc off the surface between its two ends", () => {
     const path = arc([106.8, -6.2], [139.7, 35.7], 24);
     expect(path).toHaveLength(25);
-    expect(path[0]).toMatchObject({ lon: expect.closeTo(106.8, 5), alt: 0 });
+    expect(path[0]).toMatchObject({ lon: expect.closeTo(106.8, 5) as number, alt: 0 });
     expect(path.at(-1)?.lat).toBeCloseTo(35.7, 5);
     expect(path.at(-1)?.alt).toBeCloseTo(0, 9);
     expect(path[12]?.alt).toBeGreaterThan(0.05);
