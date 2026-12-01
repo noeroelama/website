@@ -1,37 +1,168 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 type Link = readonly [href: string, text: string];
 
-export function SiteNav({ label, links }: { label: string; links: readonly Link[] }) {
+type Props = {
+  label: string;
+  menu: string;
+  more: string;
+  /** Always-visible links (inline while they fit). */
+  links: readonly Link[];
+  /** Links kept in the "More" dropdown. */
+  moreLinks: readonly Link[];
+  /** Highlighted link (the store), shown after `links`; first in the burger menu. */
+  store: Link | null;
+  /** Only in the burger menu: the logo already links home on wide screens. */
+  home: Link;
+};
+
+export function SiteNav(props: Props) {
   return (
-    <nav aria-label={label}>
-      <Suspense fallback={<NavList links={links} pathname="" />}>
-        <CurrentNavList links={links} />
-      </Suspense>
-    </nav>
+    <Suspense fallback={<NavMenu {...props} pathname="" />}>
+      <CurrentNavMenu {...props} />
+    </Suspense>
   );
 }
 
-function CurrentNavList({ links }: { links: readonly Link[] }) {
-  return <NavList links={links} pathname={usePathname()} />;
+function CurrentNavMenu(props: Props) {
+  return <NavMenu {...props} pathname={usePathname()} />;
 }
 
-function NavList({ links, pathname }: { links: readonly Link[]; pathname: string }) {
+/** Inline links + "More" while the links fit the space left by the logo and account; otherwise one burger menu. */
+function NavMenu({
+  label,
+  menu,
+  more,
+  links,
+  moreLinks,
+  store,
+  home,
+  pathname,
+}: Props & { pathname: string }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+
+  // The inline list keeps its natural width (hidden when collapsed), so it is measured in both modes.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const list = listRef.current;
+    if (!root || !list) return;
+    const measure = () => setCollapsed(list.offsetWidth > root.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      (collapsed ? burgerRef : moreRef).current?.focus();
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, collapsed]);
+
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const item = ([href, text]: Link) => (
+    <li key={href}>
+      <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>
+        {text}
+      </a>
+    </li>
+  );
+  const storeItem = store && (
+    <li>
+      <a className="site-header__store" href={store[0]}>
+        {store[1]}
+      </a>
+    </li>
+  );
+
   return (
-    <ul className="site-header__nav">
-      {links.map(([href, text]) => {
-        const current = pathname === href || pathname.startsWith(`${href}/`);
-        return (
-          <li key={href}>
-            <a href={href} aria-current={current ? "page" : undefined}>
-              {text}
-            </a>
+    <nav
+      ref={rootRef}
+      aria-label={label}
+      className="site-header__menu"
+      data-collapsed={collapsed || undefined}
+    >
+      <div className="site-header__row">
+        <ul ref={listRef} className="site-header__nav">
+          {links.map(item)}
+          {storeItem}
+          <li>
+            <button
+              ref={moreRef}
+              type="button"
+              className="site-header__more"
+              data-current={moreLinks.some(([href]) => isCurrent(href)) || undefined}
+              aria-expanded={open}
+              aria-controls={open ? panelId : undefined}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {more}
+              <svg
+                className="site-account-arrow"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </button>
           </li>
-        );
-      })}
-    </ul>
+        </ul>
+      </div>
+      {collapsed && (
+        <button
+          ref={burgerRef}
+          type="button"
+          className="site-header__burger"
+          aria-label={menu}
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <svg
+            className="site-account-arrow"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d={open ? "m4 4 8 8m0-8-8 8" : "M2.5 4.5h11m-11 3.5h11m-11 3.5h11"} />
+          </svg>
+        </button>
+      )}
+      {open && (
+        <div id={panelId} className="site-header__panel">
+          {collapsed && (
+            <ul>
+              {storeItem}
+              {item(home)}
+              {links.map(item)}
+            </ul>
+          )}
+          <ul>{moreLinks.map(item)}</ul>
+        </div>
+      )}
+    </nav>
   );
 }

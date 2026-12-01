@@ -22,6 +22,7 @@ const doc = (id: string, over: Partial<PublicOrgDocument>): PublicOrgDocument =>
   versionLabel: "",
   date: "2026-01-01",
   href: `/files/documents/${id}.pdf`,
+  size: 1000,
   ...over,
 });
 

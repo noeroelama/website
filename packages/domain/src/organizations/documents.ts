@@ -67,6 +67,8 @@ export interface PublicOrgDocument {
   readonly versionLabel: string;
   readonly date: string;
   readonly href: string;
+  /** Bytes of an uploaded PDF; null for an https link. */
+  readonly size: number | null;
 }
 
 export interface OrgDocumentSeries {

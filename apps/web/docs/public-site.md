@@ -3,7 +3,7 @@
 ## What it does
 
 Every public page has the same dark header and footer (Figma design). Header: logo (links home),
-About Us, Events, Gallery, News, Map; the current section is bold (`aria-current="page"`). The header is sticky: it hides on scroll down and returns on scroll up (`header-scroll.tsx`); on Home and About it floats over the universe and is transparent until the page scrolls. Footer:
+About Us, Events, Gallery, News, the highlighted E-Commerce link (only when `STORE_URL` is set) and a **More** dropdown (Map, Universities, Opportunities, Sponsors, Donate, Inventory). As soon as those do not fit next to the logo and account chip (measured, not a fixed breakpoint) they become one burger menu with every link, store first; the current section is bold (`aria-current="page"`). The header is sticky: it hides on scroll down and returns on scroll up (`header-scroll.tsx`); on Home and About it floats over the universe and is transparent until the page scrolls. Footer:
 logo, address and social icons (new tab); Explore (Home … Map, Universities, Opportunities); Our
 Community (five PPIs, linking to `/map`); Services (E-Commerce = `STORE_URL`, Sponsors, Donate,
 Inventory); copyright year, Organisation documents, Terms of Use, Privacy Policy. All labels come from the dictionaries, so they follow the page
@@ -253,50 +253,38 @@ design (icons only), so the row links to the network home pages until the
 real profiles are entered.
 The PRODUCTION chapters (cPanel) still need their `description` / `role` /
 `phone` / website / socials backfilled (PROD BACKLOG).
-**About Us**: the GALLERY DETAIL template's frame, REDESIGNED to look elegant
-(user: "Sekarang coba halaman ini di desain dengan sebagus mungkin versi kamu
-biar terlihat elegan untuk halaman profil") — a full-bleed HERO: the board
-photo (`public/about/banner.svg` 1920×336 "FOTO KEPENGURUSAN" is the
-placeholder; swap the file or the `ABOUT_BANNER` constant in
-`src/app/about/page.tsx`) at 27rem (21rem on phones) with a dark bottom-up
-gradient (`hero::after`) — with NO title over it, the page title was
-removed on request (user: "Tulisan Tentang Kami dan garis dibawah teks itu
-dihapus aja"); it still exists as a screen-reader-only h1 that keeps the
-`site-event__title` class the e2e spec asserts. Then the
-cream page in a narrow 48rem column with five sections — **Profil PPIDK
-Asia-Oseania** (2 paragraphs with a drop cap on the first,
-`--text-5xl` maroon, floated), **Kolaborasi ASIANIA** (3 paragraphs), **VISI**
-and **MISI** on ONE maroon CARD (`--color-panel`, 40×48px padding, `--radius-xl`,
-`--shadow-popover`; heading cream, text `--color-on-panel-muted`, gold
-A—K—S—I) and **Struktur Organisasi**. Section headings are 700
-`--text-3xl` with wide tracking and a short gold rule under each
-(`heading::after`); the prose blocks are separated by a hairline
-(`.site-about__section + .site-about__section`); the section right after the
-VISI/MISI card gets extra breathing room (`.site-about__aspirasi + .site-about__section`
-→ `--space-16` top, the user's "Jarak antara teks Struktur organisasi dan
-atasnya ditambah"); paragraphs, mission points
-and structure lines are justified (`text-align: justify`). Profil, Kolaborasi,
-VISI and MISI are STATIC dictionary texts (`about.profil*`, `kolaborasi*`,
-`visionDefault`, `missionDefault` — the user's editorial copy, id + en), NOT
-the period's vision/mission fields. The initial A—K—S—I of each MISI point is
-bigger and bold (`.`site-about__missions li::first-letter`), and the slogan
-up to the colon — "A—Accelerate Collaboration" etc. — is BOLD too (round 12:
-"teks Accelerate Collaboration, Knit Strategic Partnership, Spark Innovation,
-Inspire Impact dicetak tebal"; the component splits each item at the first
-colon into `<strong>`+ description). Body: Poppins
-16px. **Struktur Organisasi** shows the static organisation chart
-(`public/organization.png`) on the same maroon panel card as VISI/MISI; there are no
-per-unit public pages.
-  **Member councils**: About and Profile list the active chapters with their count; the
-  interactive Asia–Oceania dot map (`ChapterMap`) still exists for them. Rules:
-  `packages/domain/docs/organization.md`.
+**About AD/ART**: the last About section (above the footer, `--space-12` × 3 padding above and below) shows the newest
+published AD/ART (`statutes`, `publicOrgDocuments`) under a centred heading (`about.statutesHeading`, "Anggaran Dasar & Rumah Tangga") in an iframe inside a window
+(`.site-about__doc`: dark title bar with three dots and `<title>.pdf`, grey body, as wide as the home
+events content: `--measure-page` less the side padding, wider than the text column) so it is read in place. Only an uploaded PDF
+(`size` set) is framed; a link document or no document hides the section.
+`DocumentScroll` (`scroll-motion.tsx`, GSAP, off with reduced motion) tilts the window
+back and settles it flat while scrolling.
+
+**About Us** (redesigned round 2026-12, user: "make it interactive with parallax effect, pinned section and
+other scrolling effects", dark cinematic look chosen): one dark scroll story (`.site-about__story`, black/maroon,
+light Poppins display type, gold accents) that fades into the cream page above the AD/ART section, which is
+unchanged. Chapters, top to bottom: **hero** (full screen: the logo `/logo.webp`, the eyebrow
+`about.kolaborasiHeading`, the h1 `about.title`, a huge outline "ASIANIA", a maroon glow and a grid floor,
+"scroll to explore" cue `about.scrollCue`); **Profil** (the heading and the number of active chapters,
+`activeChapters()`, labelled `about.chaptersLabel`, sticky beside the two paragraphs from 64rem up, gold drop
+cap; no count when there are no chapters); a **ribbon** of chapter names in two rows (decorative,
+`aria-hidden`, names repeated to fill a row); **Kolaborasi** (title and three numbered cards); **VISI** (one
+large statement, one span per word); **MISI** (`.site-about__missions`: one card per A—K—S—I point, split at
+the first colon into the letter, the slogan in `<strong>` and the text, with "01 / 04" and a large outline
+letter); **Struktur** (the static chart `public/organization.png` on a black panel; it scrolls sideways
+below 52rem so the labels stay legible). Texts are the static dictionary ones (`about.*`, id + en). The old
+banner (`/about/banner.svg`, deleted with the placeholders) is no longer referenced.
+**Member councils**: About and Profile list the active chapters with their count; the
+interactive Asia–Oceania dot map (`ChapterMap`) still exists for them. Rules:
+`packages/domain/docs/organization.md`.
 
 ## Where it lives
 
 - Dictionaries: `src/i18n/dictionaries.ts` (`DICTIONARIES.id` / `.en`, `languageFrom`, `LEGAL_VERSION`).
 - Rendering helper: `src/i18n/localized.tsx` (`<Localized render={(t, language) => …} />`).
 - Frame: `src/components/site-frame.tsx` (header, footer, legal page; address, community list and
-  social profile URLs are constants at the top), `site-nav.tsx` (header links, current section).
+  social profile URLs are constants at the top), `site-nav.tsx` (header links, More dropdown, burger switch, current section).
   Logo: `public/logo.webp` (shield and name in one image; the admin app has the same file).
 - Header account (`src/components/site-account.tsx`): Log in chip, or photo/initials, short name
   and a menu (Profile, Account, Log out); streamed, never prerendered. While the session check
@@ -377,7 +365,10 @@ a parallax (`EventsParallax` in `scroll-motion.tsx`): the heading, the cards and
 different speeds. The strip renders nothing while there are no sponsors. `/sponsorship` (footer link) groups them by tier
 and lists the period's past events with their final attendance ("-" until it is entered). Cached
 for minutes (`cacheTag("sponsors")`); a read failure on Home is logged as `home_sponsors_failed`.
-Managed on the admin Sponsors page. Code: `apps/web/src/server/sponsors.ts`.
+Managed on the admin Sponsors page. Code: `apps/web/src/server/sponsors.ts`. Below the logo row is empty space where the black band fades to transparent (`.home-partners::after`).
+
+Above the partners (the logo strip), Home shows a band (no heading, as wide as the event cards): one white rounded card per published `statutes` document
+(newest version, from `publicOrgDocuments`): a large file icon, the title with a short description and "PDF · size" (or "Link") below it, and a Download button (the same `.card-rail__all` button as the events row) that opens the file in a new tab. The card itself is not a link and has no hover effect; older versions fold into an "Earlier versions" list. Hidden while none is published; a read failure is logged as `home_statutes_failed`.
 
 ## Donate
 
@@ -431,14 +422,21 @@ gets a sign-in link. A "Find a mentor" button links the account form chosen in t
 
 `src/components/scroll-motion.tsx`, loaded on demand and only while `prefers-reduced-motion` is
 `no-preference` (`gsap.matchMedia`, so it follows the setting live; with reduced motion the page is
-the plain static one). **About mission**: the MISI section is pinned while a spotlight moves down
-its items one by one (the others dim; class `is-spotlit` on `.site-about__missions`), then it is
-released. Only `opacity` changes; `ignoreMobileResize` keeps the phone address bar from re-measuring
+the plain static one). **About** (`AboutStory`, all set up in page order so each pin
+measures the pins above it): the hero is pinned while the title swells and blurs away, the outline word
+slides and the logo rises (on a fine pointer every `[data-depth]` layer also leans with the mouse); headings
+(`.site-about__reveal`) rise in, the profile paragraphs brighten as they pass and the chapter count counts up;
+the ribbon rows slide in opposite directions; Kolaborasi is pinned while its cards travel sideways
+(`is-sliding` on `.site-about__track` lays them in a row); VISI is pinned while its words light up one by one;
+MISI is pinned while its cards slide up over each other (`is-spotlit` on `.site-about__missions` stacks them;
+the covered card shrinks back); the chart opens from a small window; the AD/ART window tilts flat
+(`documentScroll`). With reduced motion none of the classes are added and every chapter is plain content.
+Transforms and opacity only; `ignoreMobileResize` keeps the phone address bar from re-measuring
 the page.
 
-## Universe theme (Home and About)
+## Universe theme (Home)
 
-Both pages render `src/components/universe.tsx` as the first child of `<main class="universe">`.
+Home renders `src/components/universe.tsx` as the first child of `<main class="universe">`. About has no universe: it is a plain page (no star canvas, no dark theme).
 It draws a slowly turning spiral galaxy, a perspective grid floor and two orbit rings on a sticky
 `<canvas>` behind the content (maths in `src/lib/universe.ts`, tested in
 `tests/unit/universe.test.ts`). Colours come from the brand tokens at run time, never hardcoded.
@@ -450,10 +448,9 @@ are redefined for a dark background, as `.auth-page` does. With `prefers-reduced
 the canvas draws one still frame and nothing tilts, floats or animates. Pages mark each `holo` element
 `suppressHydrationWarning`, because a panel streamed in late (Home's `Localized` ones) can already carry the tilt
 variables from a mouse move made before it hydrated. The canvas stops while it
-is off screen; glass blur is applied from 48rem up only. `.site-about__aspirasi` deliberately has
-no transform, filter or backdrop-filter, because GSAP pins the mission list inside it.
+is off screen; glass blur is applied from 48rem up only.
 
-## Globe stage (Home and About)
+## Globe stage (Home)
 
 `src/components/globe.tsx` draws a dotted 3D globe of Asia-Oceania on a `<canvas class="globe">`
 inside a framed stage, after the scroll-story sites it was modelled on (one 3D scene, very large
@@ -461,7 +458,7 @@ light type, a list that lights up as you scroll). Land dots come from the countr
 `@website/ui/map-countries` (loaded on demand, rasterised once into small masks, 160k points on the sphere, about the same number over the ocean as before,
 a black body with a lightly feathered edge and a soft two-layer white halo (4× and 2.5× the radius) around its rim, no other fill): Indonesia is
 gold, PPI countries white, other land rose. Gold arcs fly from Jakarta to every country of the
-active chapters: Home and About pass `activeChapters()` (the map page's list) to `<Globe codes>`, and
+active chapters: Home passes `activeChapters()` (the map page's list) to `<Globe codes>`, and
 `flightFor` / `stepsFor` (`src/lib/globe.ts`, tested in `tests/unit/globe.test.ts`) group them by
 region, so a new PPI appears on the globe by itself. The mouse can drag the globe round; it eases back when let go.
 
@@ -486,8 +483,7 @@ region, so a new PPI appears on the globe by itself. The mouse can drag the glob
   opacity) only once the overview is reached, over half of the last step. The hero globe sits low (`HERO.rise` 1.25, well under half
   shows) and the hero title is centred in the stage. With reduced motion there is no hand-off and the universe stays visible.
   Events and news below are unchanged.
-- **About** (`.site-about__stage`): the same globe, resting, under the page title; the banner
-  image moved into a panel (`.site-about__photo`) above the profile.
+- **About**: no globe; it opens on its own dark hero (see About Us).
 
 With reduced motion the home section is plain content: every region title, then every country's
 two cards in a grid, over one still overview of the globe. The canvas stops while off screen. Poppins 300 (`--font-light`) is loaded

@@ -37,14 +37,30 @@ export function SiteHeader({ t }: { t: Dictionary }) {
     ["/events", t.nav.events],
     ["/gallery", t.nav.gallery],
     ["/news", t.nav.news],
-    ["/map", t.nav.map],
   ] as const;
+  const moreLinks = [
+    ["/map", t.nav.map],
+    ["/universities", t.footer.universities],
+    ["/opportunities", t.footer.opportunities],
+    ["/sponsorship", t.footer.sponsorship],
+    ["/donate", t.footer.donate],
+    ["/inventory", t.footer.inventory],
+  ] as const;
+  const storeUrl = getAppUrls().STORE_URL;
   return (
     <header className="site-header">
       <HeaderScroll />
       <div className="site-frame__inner site-header__inner">
         <Logo t={t} />
-        <SiteNav label={t.nav.label} links={links} />
+        <SiteNav
+          label={t.nav.label}
+          menu={t.nav.menu}
+          more={t.nav.more}
+          links={links}
+          moreLinks={moreLinks}
+          store={storeUrl ? [storeUrl, t.footer.store] : null}
+          home={["/", t.nav.home]}
+        />
         <Suspense fallback={<AccountFallback t={t.account} />}>
           <HeaderAccount t={t} />
         </Suspense>

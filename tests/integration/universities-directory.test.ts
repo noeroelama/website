@@ -40,11 +40,7 @@ describe("University directory", () => {
     const store = createSqlUniversityStore(fake.db as unknown as Db);
 
     const directory = await buildUniversityDirectory(
-      [
-        { countryCode: "JP" },
-        { countryCode: "KR" },
-        { countryCode: "NZ" },
-      ],
+      [{ countryCode: "JP" }, { countryCode: "KR" }, { countryCode: "NZ" }],
       store,
     );
 

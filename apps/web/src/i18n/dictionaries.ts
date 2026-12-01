@@ -20,6 +20,8 @@ const id = {
   siteName: "PPIDK Asia-Oseania",
   nav: {
     label: "Navigasi utama",
+    menu: "Menu",
+    more: "Lainnya",
     home: "Beranda",
     news: "Berita",
     events: "Acara",
@@ -85,10 +87,6 @@ const id = {
     purposeHeading: "Tentang situs ini",
     purpose:
       "Situs ini memuat berita, acara, galeri, dan peta PPI Negara di kawasan Asia-Oseania. Anggota dapat membuat akun untuk mendaftar acara dan mengelola profilnya; pengurus memakai akun yang sama untuk mengelola konten.",
-    googleHeading: "Pemberitahuan data Google",
-    google:
-      "Bila kamu masuk dengan Google, kami hanya menerima ID akun, alamat email, nama, dan foto profilmu (izin openid, email, profile). Data itu dipakai untuk membuat dan mengamankan akunmu, tidak pernah dijual, dan tidak dibagikan kepada pengiklan. Kami tidak meminta akses ke Gmail, Drive, Kalender, atau layanan Google lain.",
-    googleMore: "Baca Kebijakan Privasi",
     highlights: "Sedang berlangsung",
     highlightKinds: { recruitment: "Oprec", form: "Formulir", event: "Acara" },
     closes: "tutup",
@@ -112,6 +110,10 @@ const id = {
     welcomeRole: "Sekretaris Jenderal PPIDK Asia-Oseania",
     sponsorLabel: "Sponsor",
     partnersHeading: "Mitra Kami",
+    statutesDescription:
+      "AD/ART merupakan dokumen fundamental organisasi yang memuat Anggaran Dasar (AD) dan Anggaran Rumah Tangga (ART) — landasan hukum dan operasional PPIDK Asia-Oseania.",
+    statutesDownload: "Unduh",
+    statutesLink: "Tautan",
     slider: {
       previous: "PPI sebelumnya",
       next: "PPI berikutnya",
@@ -1086,6 +1088,9 @@ const id = {
       "I—Inspire Impact: Mengoptimalkan ruang digital, diplomasi, pengabdian, dan pengembangan kapasitas sebagai instrumen utama dalam memperkuat citra dan kontribusi diaspora Indonesia.",
     ],
     structureHeading: "Struktur organisasi",
+    statutesHeading: "Anggaran Dasar & Rumah Tangga",
+    chaptersLabel: "PPI Negara",
+    scrollCue: "Gulir untuk menjelajah",
     structure:
       "Kepengurusan disusun per periode. Visi, misi, dan susunan pengurus periode berjalan ditampilkan di sini setelah ditetapkan.",
   },
@@ -1373,6 +1378,8 @@ const en: Dictionary = {
   siteName: "PPIDK Asia-Oseania",
   nav: {
     label: "Main navigation",
+    menu: "Menu",
+    more: "More",
     home: "Home",
     news: "News",
     events: "Events",
@@ -1438,10 +1445,6 @@ const en: Dictionary = {
     purposeHeading: "About this website",
     purpose:
       "This website publishes news, events, galleries and the map of the PPI associations in Asia-Oceania. Members can create an account to register for events and manage their profile; officers use the same account to manage content.",
-    googleHeading: "Google data notice",
-    google:
-      "If you sign in with Google, we only receive your account ID, e-mail address, name and profile picture (openid, email, profile scopes). We use them to create and protect your account, never sell them and never share them with advertisers. We do not request access to Gmail, Drive, Calendar or any other Google service.",
-    googleMore: "Read the Privacy Policy",
     highlights: "Happening now",
     highlightKinds: { recruitment: "Recruitment", form: "Form", event: "Event" },
     closes: "closes",
@@ -1465,6 +1468,10 @@ const en: Dictionary = {
     welcomeRole: "Secretary General, PPIDK Asia-Oceania",
     sponsorLabel: "Sponsors",
     partnersHeading: "Our Partners",
+    statutesDescription:
+      "The AD/ART is the organisation's fundamental document, holding the Articles of Association (AD) and the Bylaws (ART) — the legal and operational foundation of PPIDK Asia-Oseania.",
+    statutesDownload: "Download",
+    statutesLink: "Link",
     slider: {
       previous: "Previous PPI",
       next: "Next PPI",
@@ -2439,6 +2446,9 @@ const en: Dictionary = {
       "I—Inspire Impact: making the most of digital spaces, diplomacy, service and capacity building as the main instruments for strengthening the image and contribution of the Indonesian diaspora.",
     ],
     structureHeading: "Organisation structure",
+    statutesHeading: "Articles of Association & Bylaws",
+    chaptersLabel: "national associations",
+    scrollCue: "Scroll to explore",
     structure:
       "The board is formed per period. The vision, mission and board of the current period appear here once they are set.",
   },

@@ -6,8 +6,7 @@ test("web home responds with security headers", async ({ request }) => {
   expect(response.headers()["x-content-type-options"]).toBe("nosniff");
   expect(response.headers()["x-powered-by"]).toBeUndefined();
   const html = await response.text();
-  expect(html).toContain("Pemberitahuan data Google");
-  expect(html).toContain('href="/privacy"');
+  expect(html).not.toContain("Pemberitahuan data Google");
 });
 
 test("public pages are available without signing in", async ({ request }) => {
@@ -113,17 +112,19 @@ test("header sticks to the top, hides on scroll down and returns on scroll up", 
   await expect(page.locator("html")).not.toHaveAttribute("data-header-hidden");
 });
 
-test("header is transparent at the top of Home and About only", async ({ page }) => {
+test("header is transparent at the top of Home only", async ({ page }) => {
   const transparent = "rgba(0, 0, 0, 0)";
-  for (const path of ["/", "/about"]) {
+  for (const path of ["/"]) {
     await page.goto(path);
     const header = page.locator(".site-header");
     await expect(header, path).toHaveCSS("background-color", transparent);
     await page.mouse.wheel(0, 300);
     await expect(header, path).not.toHaveCSS("background-color", transparent);
   }
-  await page.goto("/privacy");
-  await expect(page.locator(".site-header")).not.toHaveCSS("background-color", transparent);
+  for (const path of ["/about", "/privacy"]) {
+    await page.goto(path);
+    await expect(page.locator(".site-header"), path).not.toHaveCSS("background-color", transparent);
+  }
 });
 
 test("page content is at least as tall as the screen", async ({ page }) => {
@@ -134,28 +135,30 @@ test("page content is at least as tall as the screen", async ({ page }) => {
   expect(main).toBeGreaterThanOrEqual(page.viewportSize()?.height ?? 0);
 });
 
-test.describe("About mission scroll effect", () => {
-  test("pins the missions and lights them one by one by default", async ({ page }) => {
+test.describe("About scroll story", () => {
+  test("stacks the missions and slides the kolaborasi cards by default", async ({ page }) => {
     await page.goto("/about");
     await expect(page.locator(".site-about__missions")).toHaveClass(/is-spotlit/);
+    await expect(page.locator(".site-about__track")).toHaveClass(/is-sliding/);
   });
 
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
-    test("keeps the plain mission list", async ({ page }) => {
+    test("keeps the plain mission list and kolaborasi cards", async ({ page }) => {
       await page.goto("/about");
       await expect(page.locator(".site-about__missions li").first()).toBeVisible();
       await expect(page.locator(".site-about__missions")).not.toHaveClass(/is-spotlit/);
+      await expect(page.locator(".site-about__track")).not.toHaveClass(/is-sliding/);
     });
   });
 });
 
-test.describe("Universe backdrop on home and about", () => {
+test.describe("Universe backdrop on home", () => {
   // the canvas width attribute is set by the component once it has measured the screen
   const drawn = /^[1-9]\d*$/;
 
-  for (const path of ["/", "/about"]) {
+  for (const path of ["/"]) {
     test(`${path} draws the particle field behind the content`, async ({ page }) => {
       await page.goto(path);
       const canvas = page.locator("canvas.universe__cosmos");
@@ -184,7 +187,7 @@ test.describe("Universe backdrop on home and about", () => {
   });
 });
 
-test.describe("Globe stage on home and about", () => {
+test.describe("Globe stage on home", () => {
   const drawn = /^[1-9]\d*$/;
 
   test("home shows one region at a time, then the cards of its countries", async ({ page }) => {
@@ -252,11 +255,6 @@ test.describe("Globe stage on home and about", () => {
     await expect(page.locator("#sambutan")).toBeInViewport();
   });
 
-  test("about opens on the globe", async ({ page }) => {
-    await page.goto("/about");
-    await expect(page.locator(".site-about canvas.globe")).toHaveAttribute("width", drawn);
-  });
-
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
@@ -268,4 +266,28 @@ test.describe("Globe stage on home and about", () => {
       await expect(page.locator(".home-flight__cards").last()).toBeVisible();
     });
   });
+});
+
+test("header links fit in a row with a More dropdown, then collapse into a burger menu", async ({
+  page,
+}) => {
+  const header = page.locator(".site-header");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/privacy");
+  await expect(header.locator('a[href="/about"]')).toBeVisible();
+  await expect(header.locator(".site-header__burger")).toHaveCount(0);
+  await header.locator(".site-header__more").click();
+  await expect(header.locator('.site-header__panel a[href="/donate"]')).toBeVisible();
+  await expect(header.locator('.site-header__panel a[href="/about"]')).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(header.locator('a[href="/about"]')).toBeHidden();
+  await header.locator(".site-header__burger").click();
+  for (const href of ["/", "/about", "/map", "/donate", "/inventory"]) {
+    await expect(header.locator(`.site-header__panel a[href="${href}"]`)).toBeVisible();
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });

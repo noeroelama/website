@@ -24,37 +24,201 @@ function useScrollMotion(setup: (gsap: typeof Gsap) => void | (() => void)) {
   }, [setup]);
 }
 
-/** The mission section stays pinned while a spotlight moves down its items one by one, then it is released. */
+/** About hero: pinned while the title swells away and the layers part; on a mouse, each layer leans with the pointer by its data-depth. */
+function aboutHero(gsap: typeof Gsap) {
+  const hero = document.querySelector<HTMLElement>(".site-about__hero");
+  if (!hero) return;
+  const q = gsap.utils.selector(hero);
+  gsap
+    .timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { trigger: hero, start: "top top", end: "+=80%", pin: true, scrub: 0.4 },
+    })
+    .to(q(".site-about__title"), { scale: 1.5, opacity: 0, filter: "blur(12px)" }, 0)
+    .to(q(".site-about__hero-word"), { xPercent: -30 }, 0)
+    .to(q(".site-about__hero-logo, .site-about__eyebrow"), { yPercent: -120, opacity: 0 }, 0)
+    .to(q(".site-about__hero-glow"), { scale: 1.8, opacity: 0.3 }, 0)
+    .to(q(".site-about__cue"), { opacity: 0, duration: 0.2 }, 0);
+
+  if (!window.matchMedia("(pointer: fine)").matches) return;
+  const layers = q("[data-depth]").map((el) => ({
+    depth: Number((el as HTMLElement).dataset["depth"]),
+    x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3" }),
+    y: gsap.quickTo(el, "y", { duration: 0.9, ease: "power3" }),
+  }));
+  const lean = (event: PointerEvent) => {
+    const nx = event.clientX / window.innerWidth - 0.5;
+    const ny = event.clientY / window.innerHeight - 0.5;
+    layers.forEach((layer) => {
+      layer.x(nx * layer.depth);
+      layer.y(ny * layer.depth);
+    });
+  };
+  hero.addEventListener("pointermove", lean);
+  return () => hero.removeEventListener("pointermove", lean);
+}
+
+/** Headings rise in once; the profile paragraphs brighten as they pass; the chapter count counts up. */
+function aboutReveal(gsap: typeof Gsap) {
+  gsap.utils.toArray<HTMLElement>(".site-about__reveal").forEach((el) => {
+    gsap.from(el, {
+      y: 60,
+      opacity: 0,
+      duration: 1,
+      ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 85%" },
+    });
+  });
+  gsap.utils.toArray<HTMLElement>(".site-about__profil-text p").forEach((p) => {
+    gsap.fromTo(
+      p,
+      { opacity: 0.15, y: 40 },
+      {
+        opacity: 1,
+        y: 0,
+        ease: "none",
+        scrollTrigger: { trigger: p, start: "top 85%", end: "top 45%", scrub: 0.4 },
+      },
+    );
+  });
+  const count = document.querySelector<HTMLElement>(".site-about__count-number");
+  if (!count) return;
+  const total = count.textContent ?? "";
+  const tally = { value: 0 };
+  gsap.to(tally, {
+    value: Number(total),
+    duration: 1.6,
+    ease: "power2.out",
+    onStart: () => void (count.textContent = "0"),
+    onUpdate: () => void (count.textContent = String(Math.round(tally.value))),
+    scrollTrigger: { trigger: count, start: "top 85%" },
+  });
+  return () => void (count.textContent = total);
+}
+
+/** Two rows of chapter names slide in opposite directions with the scroll. */
+function aboutRibbon(gsap: typeof Gsap) {
+  const ribbon = document.querySelector<HTMLElement>(".site-about__ribbon");
+  if (!ribbon) return;
+  gsap.utils.toArray<HTMLElement>(".site-about__ribbon-row", ribbon).forEach((row, i) => {
+    const [from, to] = i % 2 === 0 ? [0, -35] : [-35, 0];
+    gsap.fromTo(
+      row,
+      { xPercent: from },
+      {
+        xPercent: to,
+        ease: "none",
+        scrollTrigger: { trigger: ribbon, start: "top bottom", end: "bottom top", scrub: 0.4 },
+      },
+    );
+  });
+}
+
+/** Kolaborasi is pinned while its cards travel sideways; the outline word behind drifts the other way. */
+function aboutKolaborasi(gsap: typeof Gsap) {
+  const track = document.querySelector<HTMLElement>(".site-about__track");
+  const section = track?.closest<HTMLElement>(".site-about__kolaborasi");
+  if (!track || !section) return;
+  track.classList.add("is-sliding");
+  const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+  gsap
+    .timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: () => `+=${distance()}`,
+        pin: true,
+        scrub: 0.5,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    })
+    .to(track, { x: () => -distance() }, 0)
+    .fromTo(section.querySelector(".site-about__outline"), { xPercent: 0 }, { xPercent: 25 }, 0);
+  return () => track.classList.remove("is-sliding");
+}
+
+/** VISI is pinned while its words light up one by one. */
+function aboutVision(gsap: typeof Gsap) {
+  const section = document.querySelector<HTMLElement>(".site-about__vision");
+  const words = section ? gsap.utils.toArray<HTMLElement>(".site-about__vision-word", section) : [];
+  if (!section || words.length === 0) return;
+  gsap.fromTo(
+    words,
+    { opacity: 0.15 },
+    {
+      opacity: 1,
+      stagger: 1,
+      ease: "none",
+      scrollTrigger: { trigger: section, start: "top top", end: "+=150%", pin: true, scrub: 0.3 },
+    },
+  );
+}
+
+/** MISI is pinned while its cards slide up one over the other; the covered card shrinks back. */
 function missionPin(gsap: typeof Gsap) {
-  const list = document.querySelector<HTMLElement>(".site-about__aspirasi .site-about__missions");
-  const section = list?.closest<HTMLElement>(".site-about__section");
+  const list = document.querySelector<HTMLElement>(".site-about__missions");
+  const section = list?.closest<HTMLElement>(".site-about__mission");
   const items = list ? gsap.utils.toArray<HTMLElement>(list.children) : [];
   if (!list || !section || items.length < 2) return;
 
   list.classList.add("is-spotlit");
-  gsap.set(items.slice(1), { opacity: 0.28 });
   const steps = gsap.timeline({
-    defaults: { ease: "none", duration: 0.5 },
+    defaults: { ease: "none", duration: 1 },
     scrollTrigger: {
       trigger: section,
-      start: "center center",
-      end: `+=${items.length * 50}%`,
+      start: "top top",
+      end: `+=${items.length * 60}%`,
       pin: true,
-      scrub: 0.3,
+      scrub: 0.4,
       anticipatePin: 1,
       invalidateOnRefresh: true,
     },
   });
   items.forEach((item, i) => {
     if (i === 0) return;
-    steps.to(items[i - 1] ?? item, { opacity: 0.28 }, i - 0.5).to(item, { opacity: 1 }, i - 0.5);
+    steps
+      .fromTo(item, { y: () => window.innerHeight }, { y: 0 }, i - 1) // starts below the screen
+      .to(items[i - 1] ?? item, { scale: 0.9, opacity: 0.3 }, i - 1);
   });
-  steps.set({}, {}, items.length); // the last item holds before the section is released
+  steps.set({}, {}, items.length); // the last card holds before the section is released
   return () => list.classList.remove("is-spotlit");
 }
 
-export function MissionPin() {
-  useScrollMotion(missionPin);
+/** The organisation chart opens from a small window to full size as it scrolls in. */
+function aboutStructure(gsap: typeof Gsap) {
+  const chart = document.querySelector<HTMLElement>(".site-about__chart");
+  if (!chart) return;
+  gsap.fromTo(
+    chart,
+    { clipPath: "inset(16% 24% round 1.5rem)", scale: 0.92 },
+    {
+      clipPath: "inset(0% 0% round 0rem)",
+      scale: 1,
+      ease: "none",
+      scrollTrigger: { trigger: chart, start: "top 90%", end: "top 30%", scrub: 0.4 },
+    },
+  );
+}
+
+/** About in page order, so every pin is measured after the pins above it. */
+function aboutStory(gsap: typeof Gsap) {
+  const cleanups = [
+    aboutHero(gsap),
+    aboutReveal(gsap),
+    aboutRibbon(gsap),
+    aboutKolaborasi(gsap),
+    aboutVision(gsap),
+    missionPin(gsap),
+    aboutStructure(gsap),
+    documentScroll(gsap),
+  ];
+  return () => cleanups.forEach((cleanup) => typeof cleanup === "function" && cleanup());
+}
+
+export function AboutStory() {
+  useScrollMotion(aboutStory);
   return null;
 }
 
@@ -86,4 +250,18 @@ function eventsParallax(gsap: typeof Gsap) {
 export function EventsParallax() {
   useScrollMotion(eventsParallax);
   return null;
+}
+
+/** The ad document starts tilted back and a little oversized, and settles flat as it scrolls into view. */
+function documentScroll(gsap: typeof Gsap) {
+  const section = document.querySelector<HTMLElement>(".site-about__ad");
+  const doc = section?.querySelector<HTMLElement>(".site-about__doc");
+  if (!section || !doc) return;
+  const scrub = { trigger: section, start: "top bottom", end: "center center", scrub: 0.4 };
+  const phone = window.matchMedia("(max-width: 48rem)").matches;
+  gsap.fromTo(
+    doc,
+    { rotationX: 30, scale: phone ? 0.7 : 1.05 },
+    { rotationX: 0, scale: phone ? 0.9 : 1, ease: "none", scrollTrigger: scrub },
+  );
 }

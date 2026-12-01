@@ -81,6 +81,7 @@ export function createSqlOrgDocumentReader(db: Database) {
           title: d.title,
           versionLabel: d.versionLabel,
           date: d.date,
+          size: d.file?.size ?? null,
           href: d.file ? `/files/${d.file.path}` : (d.link as string),
         }));
     },

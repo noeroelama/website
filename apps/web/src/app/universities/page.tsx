@@ -67,7 +67,8 @@ async function Directory({ searchParams }: Pick<PageProps<"/universities">, "sea
         {shown.map((c) => (
           <section key={c.countryCode}>
             <h2>
-              <a href={`/map?country=${c.countryCode}`}>{c.name}</a> <small>({c.campuses.length})</small>
+              <a href={`/map?country=${c.countryCode}`}>{c.name}</a>{" "}
+              <small>({c.campuses.length})</small>
             </h2>
             <ul>
               {c.campuses.map((u) => (

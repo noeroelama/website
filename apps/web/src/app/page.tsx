@@ -5,6 +5,7 @@ import { PastEventCards } from "@/components/event-cards";
 import { NewsRailCards } from "@/components/news-cards";
 import { SlideContent } from "@/components/ppi-slider";
 import { Globe } from "@/components/globe";
+import { groupOrgDocuments } from "@website/domain/organizations";
 import { LogoMarquee } from "@/components/logo-marquee";
 import { EventsParallax } from "@/components/scroll-motion";
 import { SkipLink } from "@/components/skip-link";
@@ -17,6 +18,7 @@ import { flightFor, stepsFor } from "@/lib/globe";
 import { activeChapters } from "@/server/chapters";
 import { publicEvents } from "@/server/events";
 import { publicNews } from "@/server/news";
+import { publicOrgDocuments } from "@/server/org-documents";
 import { publicSponsors } from "@/server/sponsors";
 import { publicWelcome } from "@/server/welcome";
 import { logger } from "@/server/session";
@@ -41,24 +43,81 @@ async function SponsorStrip() {
           {Array.from({ length: Math.ceil(10 / sponsors.length) }).flatMap((_, copy) =>
             sponsors.map((s) => (
               <li key={`${s.id}-${copy}`} className="home-logos__item">
-                <a href="/sponsorship">
-                  {s.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP
-                    <img
-                      className="home-logos__mark"
-                      src={s.logo.thumbUrl}
-                      alt={s.name}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="home-logos__mark home-logos__mark--text">{s.name}</span>
-                  )}
-                </a>
+                {s.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP
+                  <img
+                    className="home-logos__mark"
+                    src={s.logo.thumbUrl}
+                    alt={s.name}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="home-logos__mark home-logos__mark--text">{s.name}</span>
+                )}
               </li>
             )),
           )}
         </LogoMarquee>
       </section>
+    </div>
+  );
+}
+
+/** The newest published AD/ART (statutes) files as download buttons; nothing is shown while there are none. */
+async function StatutesDownload() {
+  const language = languageFrom((await cookies()).get(LANG_COOKIE)?.value);
+  const { home: t, documents } = DICTIONARIES[language];
+  const series = groupOrgDocuments(
+    await publicOrgDocuments().catch((error: unknown) => {
+      logger().error("home_statutes_failed", { error: String(error) });
+      return [];
+    }),
+  ).get("statutes");
+  if (!series) return null;
+  return (
+    <div className="home-partners home-statutes">
+      <ul className="home-statutes__list">
+        {series.map((s) => (
+          <li key={s.title} className="home-statutes__card">
+            <div className="home-statutes__row">
+              <svg className="home-statutes__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5M9 13h6M9 17h6" />
+              </svg>
+              <div className="home-statutes__text">
+                <h3>{s.title}</h3>
+                <p className="home-statutes__desc">{t.statutesDescription}</p>
+                <p>
+                  {s.latest.size === null
+                    ? t.statutesLink
+                    : `PDF · ${(s.latest.size / 1_048_576).toFixed(1)} MB`}
+                </p>
+              </div>
+              <a
+                className="card-rail__all"
+                href={s.latest.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.statutesDownload}
+              </a>
+            </div>
+            {s.older.length > 0 ? (
+              <details className="home-statutes__older">
+                <summary>{documents.older}</summary>
+                <ul>
+                  {s.older.map((d) => (
+                    <li key={d.id}>
+                      <a href={d.href} target="_blank" rel="noopener noreferrer">
+                        {[d.versionLabel, d.date].filter(Boolean).join(" · ")}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -240,20 +299,11 @@ export default async function HomePage() {
         <LatestNews />
       </Suspense>
       <Suspense fallback={<LinesSkeleton lines={1} />}>
+        <StatutesDownload />
+      </Suspense>
+      <Suspense fallback={<LinesSkeleton lines={1} />}>
         <SponsorStrip />
       </Suspense>
-      <section className="home-blank" aria-hidden="true" />
-      <Localized
-        render={(t) => (
-          <div className="ui-shell">
-            <section className="site-notice holo" suppressHydrationWarning>
-              <h2>{t.home.googleHeading}</h2>
-              <p>{t.home.google}</p>
-              <a href="/privacy">{t.home.googleMore}</a>
-            </section>
-          </div>
-        )}
-      />
     </main>
   );
 }

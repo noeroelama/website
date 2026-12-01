@@ -76,42 +76,9 @@ body > main {
 }
 .site-header__inner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
   padding-block: var(--space-2);
-}
-
-.site-header__inner > nav {
-  order: 1;
-  width: 100%;
-}
-
-@media (min-width: 64rem) {
-  .site-header__inner > nav {
-    order: 0;
-    width: auto;
-    margin-left: auto;
-  }
-}
-
-.site-account,
-.site-header .site-account-chip {
-  margin-left: auto;
-}
-
-@media (min-width: 64rem) {
-  .site-header__inner > nav {
-    order: 0;
-    width: auto;
-    margin-left: auto;
-  }
-
-  .site-account,
-  .site-header .site-account-chip {
-    margin-left: 0;
-  }
 }
 
 .site-account {
@@ -210,15 +177,142 @@ body > main {
   font-size: var(--text-xs);
 }
 
+/* The nav takes the space between logo and account; SiteNav switches to the burger as soon as
+   the inline list (its natural width, kept even when hidden) is wider than that space. */
+.site-header__menu {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.site-header__row {
+  position: relative;
+  min-width: 0;
+  overflow-x: clip;
+}
+
 .site-header__nav {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-4);
+  width: max-content;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--text-xs);
   line-height: var(--leading-sm);
+  white-space: nowrap;
+}
+
+.site-header__menu[data-collapsed] .site-header__nav {
+  position: absolute;
+  visibility: hidden;
+}
+
+.site-header__more,
+.site-header__burger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-panel);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-header__more:hover,
+.site-header__more[aria-expanded="true"],
+.site-header__more[data-current] {
+  color: var(--color-white);
+}
+
+.site-header__more[data-current] {
+  font-weight: var(--font-bold);
+}
+
+.site-header__burger {
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+.site-header__burger:hover,
+.site-header__burger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  color: var(--color-white);
+}
+
+.site-header__burger .site-account-arrow {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.site-header__panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 10;
+  min-width: 14rem;
+  max-width: calc(100vw - 2 * var(--space-6));
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.site-header__panel ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header__panel ul + ul {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.site-header .site-header__panel a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.site-header .site-header__panel a:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.site-header .site-header__panel a[aria-current="page"] {
+  font-weight: var(--font-bold);
+}
+
+/* The store is the one highlighted link, in the row and in the burger menu. */
+.site-header a.site-header__store {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-highlight);
+  color: var(--color-black);
+  font-weight: var(--font-semibold);
+  text-align: center;
+}
+
+.site-header a.site-header__store:hover {
+  background: color-mix(in srgb, var(--color-highlight) 85%, var(--color-white));
+  color: var(--color-black);
+  text-decoration: none;
 }
 
 .site-header__nav a[aria-current="page"] {
@@ -1737,11 +1831,6 @@ body > main {
   line-height: var(--leading-lg);
 }
 
-.home-blank {
-  min-height: 37.75rem;
-  background: var(--color-bg);
-}
-
 .home-logos {
   background: var(--color-black);
 }
@@ -1904,18 +1993,7 @@ img.home-logos__mark {
   max-width: 48rem;
 }
 
-.site-about__section + .site-about__section {
-  margin-top: var(--space-10);
-  padding-top: var(--space-10);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.site-about__aspirasi + .site-about__section {
-  margin-top: var(--space-16);
-  padding-top: var(--space-10);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
+/* Used by the AD/ART heading below the story. */
 .site-about__heading {
   margin: 0;
   color: var(--color-frame);
@@ -1935,95 +2013,541 @@ img.home-logos__mark {
   background: var(--color-gold);
 }
 
-.site-about__text,
-.site-about__missions {
-  margin: var(--space-4) 0 0;
-  color: var(--color-frame);
-  font-family: var(--font-poppins);
-  font-size: var(--text-base);
-  line-height: var(--leading-base);
-  text-align: justify;
-}
-
-.site-about__lead::first-letter {
-  float: left;
-  margin-right: var(--space-2);
+/* About scroll story: a dark, cinematic run of full-screen chapters (hero, profile, chapter ribbon,
+   kolaborasi, visi, misi, structure). The motion is in AboutStory (scroll-motion.tsx); without it
+   (reduced motion) every chapter is plain, readable content in the same look. The story fades into
+   the cream page before the AD/ART section. */
+.site-about__story {
+  --story-ink: var(--color-brand-50);
+  --story-muted: color-mix(in srgb, var(--color-brand-50) 64%, transparent);
+  --story-line: color-mix(in srgb, var(--color-white) 12%, transparent);
+  --story-gold-line: color-mix(in srgb, var(--color-gold) 45%, transparent);
+  --story-gutter: clamp(var(--space-5), 5vw, var(--space-16));
+  /* the story's display scale, on top of the shared tokens */
+  --story-size-outline: clamp(6rem, 26vw, 26rem);
+  --story-size-hero: clamp(3.5rem, 13vw, 11rem);
+  --story-size-title: clamp(3rem, 9vw, 8rem);
+  --story-size-count: clamp(6rem, 18vw, 14rem);
+  --story-track-tight: -0.04em;
+  --story-track-wide: 0.25em;
+  --story-leading-prose: 1.7;
+  overflow-x: clip; /* clip, not hidden: pinning and sticky still work */
+  background:
+    radial-gradient(
+      ellipse 80% 40% at 80% 38%,
+      color-mix(in srgb, var(--color-brand-600) 18%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      var(--color-black),
+      var(--color-brand-950) 30%,
+      var(--color-black) 62%,
+      var(--color-brand-950)
+    );
+  color: var(--story-ink);
   font-family: var(--font-sans);
-  font-size: var(--text-5xl);
-  line-height: var(--leading-2xl);
-  color: var(--color-primary);
-  font-weight: var(--font-bold);
 }
 
-.site-about__missions {
-  padding-left: var(--space-5);
-  border-left: 1px solid var(--color-panel-line);
-}
-
-.site-about__missions li + li {
-  margin-top: var(--space-3);
-}
-
-.site-about__missions li {
-  text-align: justify;
-}
-
-.site-about__missions li::first-letter {
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-}
-
-.site-about__missions strong {
-  font-weight: var(--font-bold);
-}
-
-.site-about__aspirasi {
-  margin-top: var(--space-12);
-  padding: var(--space-10) var(--space-12);
-  border: 1px solid var(--color-panel-line);
-  border-radius: var(--radius-xl);
-  background: var(--color-panel);
-  box-shadow: var(--shadow-popover);
-}
-
-.site-about__aspirasi .site-about__section + .site-about__section {
-  border-top: none;
-  margin-top: var(--space-10);
-  padding-top: var(--space-10);
-}
-
-.site-about__aspirasi .site-about__heading {
-  color: var(--color-on-panel);
-}
-
-.site-about__aspirasi .site-about__text,
-.site-about__aspirasi .site-about__missions {
-  color: var(--color-on-panel-muted);
-}
-
-.site-about__aspirasi .site-about__missions li::first-letter {
-  color: var(--color-gold);
-}
-
-.site-about__structure-img {
+/* the dark story fades into the cream page (AD/ART, footer) */
+.site-about__story::after {
+  content: "";
   display: block;
-  width: 100%;
-  height: auto;
+  height: 16rem;
+  background: linear-gradient(transparent, var(--color-bg));
 }
 
-.site-about__structure-frame {
-  margin-top: var(--space-3);
-  padding: var(--space-10) var(--space-12);
-  border: 1px solid var(--color-panel-line);
-  border-radius: var(--radius-xl);
-  background: var(--color-panel);
-  box-shadow: var(--shadow-popover);
+.site-about__eyebrow {
+  margin: 0;
+  color: var(--color-gold);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--story-track-wide);
+  text-transform: uppercase;
+}
+
+/* Hero */
+.site-about__hero {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  min-height: 100svh;
+  padding: var(--space-16) var(--story-gutter);
+  overflow: hidden;
+  text-align: center;
+  isolation: isolate;
+}
+
+/* a faint grid floor that fades out towards the edges */
+.site-about__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(var(--story-line) 1px, transparent 1px) 0 0 / 4rem 4rem,
+    linear-gradient(90deg, var(--story-line) 1px, transparent 1px) 0 0 / 4rem 4rem;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, var(--color-black), transparent);
+}
+
+.site-about__hero-glow {
+  position: absolute;
+  inset: 20% 15%;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-brand-600) 55%, transparent),
+    transparent 65%
+  );
+  filter: blur(40px);
+}
+
+.site-about__hero-word {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  margin: 0;
+  translate: -50% -50%;
+  color: transparent;
+  font-size: var(--story-size-outline);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-5xl);
+  letter-spacing: var(--story-track-tight);
+  white-space: nowrap;
+  -webkit-text-stroke: 1px var(--story-gold-line);
+  pointer-events: none;
+}
+
+.site-about__hero-logo {
+  display: block;
+  width: min(26rem, 78vw);
+  height: auto;
+  filter: drop-shadow(
+    0 0 var(--space-8) color-mix(in srgb, var(--color-brand-600) 55%, transparent)
+  );
+}
+
+.site-about__title {
+  margin: 0;
+  color: var(--story-ink);
+  font-size: var(--story-size-hero);
+  font-weight: var(--font-light);
+  line-height: var(--leading-5xl);
+  letter-spacing: var(--story-track-tight);
+  text-wrap: balance;
+}
+
+.site-about__cue {
+  position: absolute;
+  bottom: var(--space-8);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  translate: -50% 0;
+  color: var(--story-muted);
+  font-size: var(--text-xs);
+  letter-spacing: var(--story-track-wide);
+  text-transform: uppercase;
+}
+
+.site-about__cue::after {
+  content: "";
+  width: 1px;
+  height: var(--space-12);
+  background: linear-gradient(var(--color-gold), transparent);
+}
+
+/* Profil: the heading and the chapter count stay beside the text while it scrolls */
+.site-about__profil {
+  display: grid;
+  gap: var(--space-10);
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: calc(var(--space-16) * 2) var(--story-gutter);
+}
+
+.site-about__profil-side {
+  align-self: start;
+}
+
+.site-about__count {
+  display: grid;
+  margin: var(--space-6) 0 0;
+}
+
+.site-about__count-number {
+  color: var(--story-ink);
+  font-size: var(--story-size-count);
+  font-weight: var(--font-light);
+  line-height: var(--leading-5xl);
+  letter-spacing: var(--story-track-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-about__count-label {
+  color: var(--story-muted);
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.site-about__profil-text p {
+  margin: 0;
+  color: var(--story-ink);
+  font-size: clamp(var(--text-lg), 1.6vw, var(--text-2xl));
+  font-weight: var(--font-light);
+  line-height: var(--story-leading-prose);
+}
+
+.site-about__profil-text p + p {
+  margin-top: var(--space-10);
+}
+
+.site-about__profil-text p:first-child::first-letter {
+  float: left;
+  margin: 0.1em var(--space-3) 0 0;
+  color: var(--color-gold);
+  font-size: calc(var(--text-6xl) * 1.2);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-5xl);
+}
+
+@media (min-width: 64rem) {
+  .site-about__profil {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-16);
+  }
+
+  .site-about__profil-side {
+    position: sticky;
+    top: var(--space-16);
+  }
+}
+
+/* Ribbon of chapter names */
+.site-about__ribbon {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-10);
+  overflow: hidden;
+  border-block: 1px solid var(--story-line);
+}
+
+.site-about__ribbon-row {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  color: var(--story-ink);
+  font-size: clamp(var(--text-3xl), 6vw, var(--text-6xl));
+  font-weight: var(--font-light);
+  line-height: var(--leading-3xl);
+  white-space: nowrap;
+}
+
+.site-about__ribbon-row:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--story-muted);
+}
+
+.site-about__ribbon-row span::after {
+  content: "✦";
+  margin-inline: var(--space-6);
+  color: var(--color-gold);
+  font-size: var(--text-xl);
+  vertical-align: middle;
+  -webkit-text-stroke: 0;
+}
+
+/* Kolaborasi: stacked cards; AboutStory adds `is-sliding` to lay them in a row that travels sideways */
+.site-about__kolaborasi {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding-block: calc(var(--space-16) * 1.5);
   overflow: hidden;
 }
 
-.site-about__structure-frame .site-about__structure-img {
-  margin: 0 calc(-1 * var(--space-12));
-  width: calc(100% + 2 * var(--space-12));
+.site-about__outline {
+  position: absolute;
+  bottom: var(--space-6);
+  left: 0;
+  margin: 0;
+  color: transparent;
+  font-size: var(--story-size-outline);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-5xl);
+  white-space: nowrap;
+  -webkit-text-stroke: 1px var(--story-line);
+  pointer-events: none;
+}
+
+.site-about__track {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding-inline: var(--story-gutter);
+}
+
+.site-about__track.is-sliding {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-6), 4vw, var(--space-16));
+  width: max-content;
+}
+
+.site-about__track-title {
+  margin: 0;
+  color: var(--story-ink);
+  font-size: var(--story-size-title);
+  font-weight: var(--font-light);
+  line-height: var(--leading-5xl);
+  letter-spacing: var(--story-track-tight);
+}
+
+.is-sliding .site-about__track-title {
+  width: min(80vw, 40rem);
+}
+
+.site-about__card {
+  position: relative;
+  padding: clamp(var(--space-6), 3vw, var(--space-12));
+  border: 1px solid var(--story-line);
+  border-radius: calc(var(--radius-xl) * 2);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-brand-800) 75%, transparent),
+    color-mix(in srgb, var(--color-black) 70%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 10%, transparent),
+    0 var(--space-6) var(--space-16) color-mix(in srgb, var(--color-black) 50%, transparent);
+}
+
+.is-sliding .site-about__card {
+  flex: none;
+  width: min(84vw, 34rem);
+}
+
+.site-about__card-number {
+  display: block;
+  margin-bottom: var(--space-6);
+  color: var(--color-gold);
+  font-size: var(--text-5xl);
+  font-weight: var(--font-light);
+  line-height: var(--leading-5xl);
+}
+
+.site-about__card p {
+  margin: 0;
+  color: var(--story-muted);
+  font-size: var(--text-lg);
+  line-height: var(--story-leading-prose);
+}
+
+/* Visi: one big statement; AboutStory lights the words one by one */
+.site-about__vision {
+  display: grid;
+  align-content: center;
+  gap: var(--space-8);
+  min-height: 100svh;
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: var(--space-16) var(--story-gutter);
+}
+
+.site-about__vision-text {
+  margin: 0;
+  color: var(--story-ink);
+  font-size: clamp(var(--text-3xl), 4.6vw, 4.5rem);
+  font-weight: var(--font-light);
+  line-height: var(--leading-3xl);
+  letter-spacing: var(--story-track-tight);
+}
+
+/* Misi: a list of cards; AboutStory adds `is-spotlit` to stack them in one place and slide each over the last */
+.site-about__mission {
+  display: grid;
+  overflow: clip; /* the cards waiting below the screen */
+  align-content: center;
+  gap: var(--space-8);
+  min-height: 100svh;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: var(--space-16) var(--story-gutter);
+}
+
+.site-about__missions {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-about__missions.is-spotlit > li {
+  grid-area: 1 / 1;
+  transform-origin: 50% 0;
+}
+
+.site-about__missions li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: clamp(var(--space-6), 4vw, var(--space-12));
+  padding-right: clamp(var(--space-6), 22vw, 16rem);
+  overflow: hidden;
+  border: 1px solid var(--story-gold-line);
+  border-radius: calc(var(--radius-xl) * 2);
+  background: linear-gradient(150deg, var(--color-brand-800), var(--color-brand-950) 70%);
+  box-shadow: 0 calc(var(--space-6) * -1) var(--space-16)
+    color-mix(in srgb, var(--color-black) 60%, transparent);
+}
+
+.site-about__mission-letter {
+  position: absolute;
+  top: 50%;
+  right: clamp(var(--space-4), 4vw, var(--space-12));
+  translate: 0 -50%;
+  color: transparent;
+  font-size: var(--story-size-hero);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-5xl);
+  -webkit-text-stroke: 2px var(--color-gold);
+  opacity: 0.85;
+}
+
+.site-about__mission-step {
+  color: var(--story-muted);
+  font-size: var(--text-sm);
+  letter-spacing: var(--story-track-wide);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-about__missions strong {
+  color: var(--color-gold);
+  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-5xl));
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-3xl);
+}
+
+.site-about__mission-body {
+  color: var(--story-muted);
+  font-size: var(--text-lg);
+  line-height: var(--story-leading-prose);
+}
+
+@media (max-width: 48rem) {
+  .site-about__missions li {
+    padding-right: clamp(var(--space-6), 4vw, var(--space-12));
+  }
+
+  .site-about__mission-letter {
+    top: var(--space-4);
+    translate: none;
+    font-size: var(--story-size-title);
+    opacity: 0.4;
+  }
+}
+
+/* Struktur: the chart opens out of a small window (AboutStory); phones swipe across it */
+.site-about__structure {
+  display: grid;
+  gap: var(--space-10);
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: calc(var(--space-16) * 2) var(--story-gutter) calc(var(--space-16) * 3);
+}
+
+.site-about__chart {
+  overflow-x: auto;
+  padding: clamp(var(--space-6), 4vw, var(--space-16));
+  border: 1px solid var(--story-line);
+  border-radius: calc(var(--radius-xl) * 2);
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--color-brand-600) 30%, transparent),
+      transparent 70%
+    ),
+    var(--color-black);
+}
+
+.site-about__chart img {
+  display: block;
+  width: 100%;
+  min-width: 52rem; /* the labels stay legible; narrower screens scroll sideways */
+  height: auto;
+}
+
+/* The AD/ART PDF in a window (title bar with three dots and the file name), read in place and tilted by documentScroll in scroll-motion.tsx. */
+.site-about__ad {
+  padding-block: calc(var(--space-12) * 3);
+  perspective: 1000px;
+}
+
+.site-about__ad .site-about__heading {
+  margin-bottom: var(--space-8);
+  text-align: center;
+}
+
+.site-about__ad .site-about__heading::after {
+  margin-inline: auto;
+}
+
+.site-about__doc {
+  --doc-width: min(
+    100vw - 2 * var(--space-6),
+    var(--measure-page) - 2 * var(--space-6)
+  ); /* as wide as the home events content */
+  width: var(--doc-width);
+  margin-left: calc(50% - var(--doc-width) / 2);
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: #dedede; /* the viewer's grey behind the pages */
+  box-shadow: var(--shadow-popover);
+}
+
+.site-about__doc-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: #111827;
+  color: #9ca3af;
+  font-size: var(--text-base);
+}
+
+.site-about__doc-bar i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: #ff6b6b;
+}
+
+.site-about__doc-bar i:nth-child(2) {
+  background: #fdc700;
+}
+
+.site-about__doc-bar i:nth-child(3) {
+  margin-right: var(--space-3);
+  background: #4ade80;
+}
+
+.site-about__doc iframe {
+  display: block;
+  width: 100%;
+  height: min(85svh, 56rem);
+  border: 0;
 }
 
 /* Universe theme for Home and About: the particle canvas (components/universe.tsx) stays behind
@@ -2153,14 +2677,12 @@ img.home-logos__mark {
 
 /* The globe stage (components/globe.tsx): a scene of its own, as on the home flight and the About
    hero. The canvas fills it; the text and the country cards float over it. */
-.home-flight,
-.site-about__stage {
+.home-flight {
   --stage-gap: var(--space-3);
   position: relative;
 }
 
-.home-flight__stage,
-.site-about__stage {
+.home-flight__stage {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-xl);
@@ -2207,8 +2729,7 @@ img.home-logos__mark {
 }
 
 .home-flight__hero,
-.home-flight__route,
-.site-about__title {
+.home-flight__route {
   position: relative;
   pointer-events: none;
 }
@@ -2300,7 +2821,6 @@ img.home-logos__mark {
 }
 
 .home-flight__hero h1,
-.site-about__title,
 .home-flight__region {
   max-width: 16ch;
   margin: 0;
@@ -2390,7 +2910,6 @@ img.home-logos__mark {
 
 @media (min-width: 48rem) {
   .home-flight__hero h1,
-  .site-about__title,
   .home-flight__region {
     font-size: calc(var(--text-6xl) * 1.3);
   }
@@ -2524,8 +3043,7 @@ img.home-logos__mark {
     left: var(--card-x);
   }
 
-  .home-flight__hero h1,
-  .site-about__title {
+  .home-flight__hero h1 {
     animation: globe-arrive 1.4s var(--ease-out) both;
   }
 }
@@ -2558,31 +3076,6 @@ img.home-logos__mark {
   }
 }
 
-.site-about__stage {
-  display: grid;
-  align-content: start;
-  margin: var(--space-3);
-  min-height: min(calc(100svh - 2 * var(--space-3)), 46rem);
-  padding: calc(var(--space-16) * 1.5) var(--space-5) var(--space-6);
-}
-
-.site-about__title {
-  justify-self: center;
-  text-align: center;
-}
-
-.universe .site-about__photo {
-  overflow: hidden;
-  margin-bottom: var(--space-10);
-}
-
-.site-about__photo img {
-  display: block;
-  width: 100%;
-  height: 20rem;
-  object-fit: cover;
-}
-
 /* Glass blur only where there is a GPU budget for it: it re-blurs the moving canvas each frame. */
 @media (min-width: 48rem) {
   .universe .holo {
@@ -2598,8 +3091,7 @@ img.home-logos__mark {
   color: var(--color-brand-400);
 }
 
-.universe .home-card h3,
-.universe .site-about__heading {
+.universe .home-card h3 {
   color: var(--color-text);
 }
 
@@ -2640,9 +3132,127 @@ img.home-logos__mark {
   padding-block: var(--space-12) 0;
 }
 
+/* Below the logo row the black band fades to transparent over the next section. */
+.home-partners:not(.home-statutes) {
+  position: relative;
+  margin-bottom: calc(
+    var(--space-16) * 3
+  ); /* room for the fade below, so it never reaches the footer */
+}
+
+.home-partners:not(.home-statutes)::after {
+  content: "";
+  position: absolute; /* outside the black band, or its own background would hide the fade */
+  inset: 100% 0 auto;
+  pointer-events: none;
+  height: calc(var(--space-16) * 2);
+  background: linear-gradient(
+    var(--color-black),
+    color-mix(in srgb, var(--color-black) 70%, transparent) 25%,
+    color-mix(in srgb, var(--color-black) 30%, transparent) 55%,
+    color-mix(in srgb, var(--color-black) 8%, transparent) 80%,
+    transparent
+  ); /* eased stops so the fade has no visible edge */
+}
+
 .home-partners .card-rail__head {
   justify-content: center;
   margin-bottom: var(--space-16);
+}
+
+.home-statutes {
+  padding-block: calc(var(--space-16) * 2) var(--space-12);
+}
+
+.home-statutes__list {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: 0 var(--space-6);
+  list-style: none;
+}
+
+/* A white rounded card: file icon, title with description and type · size, then the download button. */
+.home-statutes__card {
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.home-statutes__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.home-statutes__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-statutes__text h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.home-statutes__text p {
+  margin: var(--space-1) 0 0;
+  color: color-mix(in srgb, var(--color-black) 60%, transparent);
+  font-size: 0.875rem;
+}
+
+.home-statutes__text .home-statutes__desc {
+  margin-block: var(--space-2);
+  font-size: 1rem;
+}
+
+.home-statutes__icon {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  fill: none;
+  stroke: var(--color-brand-600);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-statutes__older {
+  padding: 0 var(--space-6) var(--space-4);
+  font-size: 0.875rem;
+}
+
+.home-statutes__older summary {
+  cursor: pointer;
+}
+
+.home-statutes__older ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+
+@media (max-width: 40rem) {
+  .home-statutes__row {
+    flex-wrap: wrap;
+  }
+
+  .home-statutes__text {
+    flex-basis: calc(100% - 6rem);
+  }
+
+  .home-statutes__row .card-rail__all {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Flipped: black with white text at rest, the sweep turns it white with black text. */
+.home-statutes .card-rail__all {
+  --btn-bg: var(--color-black);
+  --btn-fg: var(--color-white);
+  --btn-line: var(--color-black);
 }
 
 /* Home: Our Past Events, a sideways row of photo cards (arrows page it one card at a time). */
@@ -2797,7 +3407,7 @@ img.home-logos__mark {
 .home-events__inner {
   max-width: var(--measure-page);
   margin-inline: auto;
-  padding: calc(var(--space-12) * 3) var(--space-6) calc(var(--space-12) * 4);
+  padding: calc(var(--space-12) * 4) var(--space-6) calc(var(--space-12) * 5);
 }
 
 .home-events h2 {
@@ -3019,44 +3629,7 @@ img.home-logos__mark {
   background: var(--color-black);
 }
 
-.universe
-  :is(.site-about__section, .site-about__aspirasi)
-  + :is(.site-about__section, .site-about__aspirasi) {
-  margin-top: var(--space-10);
-  border-top: none;
-}
-
-.universe .site-about__section.holo {
-  padding: var(--space-10);
-}
-
-.universe :is(.site-about__text, .site-about__missions) {
-  color: var(--color-text-muted);
-}
-
-.universe .site-about__lead::first-letter {
-  color: var(--color-brand-400);
-}
-
-.universe .site-about__heading::after {
-  box-shadow: 0 0 var(--space-3) var(--color-brand-400);
-}
-
-/* No transform, filter or backdrop here: GSAP pins the mission list inside (position: fixed). */
-.universe .site-about__aspirasi {
-  border-color: var(--holo-line);
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--color-brand-800) 60%, transparent),
-    color-mix(in srgb, var(--color-brand-950) 80%, transparent)
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-white) 12%, transparent),
-    0 0 var(--space-16) var(--holo-glow);
-}
-
 @media (max-width: 48rem) {
-  .universe .site-about__section.holo,
   .universe .home-welcome__inner {
     padding: var(--space-6) var(--space-5);
   }
