@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import type { gsap as Gsap } from "gsap";
+import { HISTORY_GAP, HISTORY_START, historyCard } from "@/lib/history-card";
 
 /** GSAP only runs while the visitor has not asked for reduced motion; it follows the setting live. */
 function useScrollMotion(setup: (gsap: typeof Gsap) => void | (() => void)) {
@@ -36,7 +37,6 @@ function aboutHero(gsap: typeof Gsap) {
     })
     .to(q(".site-about__title"), { scale: 1.5, opacity: 0, filter: "blur(12px)" }, 0)
     .to(q(".site-about__hero-word"), { xPercent: -30 }, 0)
-    .to(q(".site-about__hero-logo, .site-about__eyebrow"), { yPercent: -120, opacity: 0 }, 0)
     .to(q(".site-about__hero-glow"), { scale: 1.8, opacity: 0.3 }, 0)
     .to(q(".site-about__cue"), { opacity: 0, duration: 0.2 }, 0);
 
@@ -94,24 +94,6 @@ function aboutReveal(gsap: typeof Gsap) {
     scrollTrigger: { trigger: count, start: "top 85%" },
   });
   return () => void (count.textContent = total);
-}
-
-/** Two rows of chapter names slide in opposite directions with the scroll. */
-function aboutRibbon(gsap: typeof Gsap) {
-  const ribbon = document.querySelector<HTMLElement>(".site-about__ribbon");
-  if (!ribbon) return;
-  gsap.utils.toArray<HTMLElement>(".site-about__ribbon-row", ribbon).forEach((row, i) => {
-    const [from, to] = i % 2 === 0 ? [0, -35] : [-35, 0];
-    gsap.fromTo(
-      row,
-      { xPercent: from },
-      {
-        xPercent: to,
-        ease: "none",
-        scrollTrigger: { trigger: ribbon, start: "top bottom", end: "bottom top", scrub: 0.4 },
-      },
-    );
-  });
 }
 
 /** Kolaborasi is pinned while its cards travel sideways; the outline word behind drifts the other way. */
@@ -202,16 +184,86 @@ function aboutStructure(gsap: typeof Gsap) {
   );
 }
 
+const HISTORY_SPEED = 2.98; // distance the camera moves per unit of scroll
+
+/**
+ * History is a pinned fly-through, as on the reference site: the camera moves forward through the pictures, which sit evenly spaced in
+ * depth, alternately left and right of the middle, always level with the middle of the screen. Each one grows (its size is 1 / distance)
+ * and drifts outward with its size until it passes the screen's edge. The year of the picture that is up front lights up.
+ */
+function aboutHistory(gsap: typeof Gsap) {
+  const list = document.querySelector<HTMLElement>(".site-about__periods");
+  const section = list?.closest<HTMLElement>(".site-about__history");
+  const periods = list ? gsap.utils.toArray<HTMLElement>(list.children) : [];
+  if (!list || !section || periods.length < 2) return;
+
+  list.classList.add("is-stepping");
+  const cards = periods.flatMap((period, i) => {
+    const shot = period.querySelector<HTMLElement>(".site-about__period-shot");
+    const year = period.querySelector<HTMLElement>(".site-about__period-year");
+    return shot && year ? [{ shot, year, side: i % 2 === 0 ? -1 : 1, i }] : [];
+  });
+  cards.forEach(({ shot, i }) => {
+    gsap.set(shot, { xPercent: -50, yPercent: -50, zIndex: -(i + 1) }); // nearer = earlier = in front
+  });
+  const total = (HISTORY_START + (cards.length - 1) * HISTORY_GAP - 0.9) / HISTORY_SPEED + 0.2;
+
+  const render = (travelled: number) => {
+    const screen = window.innerWidth;
+    const zoom = screen < 768 ? 1.4 : 1;
+    cards.forEach(({ shot, year, side, i }) => {
+      const card = historyCard(HISTORY_START + i * HISTORY_GAP - HISTORY_SPEED * travelled, zoom);
+      if (card.gone) {
+        gsap.set(shot, { autoAlpha: 0, scale: 0.001 }); // out of sight: no pixels and no overflow
+      } else {
+        gsap.set(shot, {
+          autoAlpha: card.opacity,
+          x: side * card.centre * screen,
+          scale: (card.size * screen) / shot.offsetWidth,
+        });
+      }
+      // the first year starts lit and the last one stays lit
+      const rise = i === 0 ? 1 : card.rise;
+      const fall = i === cards.length - 1 ? 1 : card.fall;
+      gsap.set(year, { opacity: 0.4 + 0.6 * Math.min(rise, fall) });
+    });
+  };
+
+  const camera = { travelled: 0 };
+  render(0);
+  gsap.to(camera, {
+    travelled: total,
+    ease: "none",
+    onUpdate: () => render(camera.travelled),
+    scrollTrigger: {
+      trigger: section,
+      start: "top top",
+      end: `+=${total * 60}%`,
+      pin: true,
+      scrub: 0.5,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+    },
+  });
+  return () => list.classList.remove("is-stepping");
+}
+
+/** The About hero on another page: the pinned title and the pointer parallax, nothing else. */
+export function PageHeroMotion() {
+  useScrollMotion(aboutHero);
+  return null;
+}
+
 /** About in page order, so every pin is measured after the pins above it. */
 function aboutStory(gsap: typeof Gsap) {
   const cleanups = [
     aboutHero(gsap),
     aboutReveal(gsap),
-    aboutRibbon(gsap),
     aboutKolaborasi(gsap),
     aboutVision(gsap),
     missionPin(gsap),
     aboutStructure(gsap),
+    aboutHistory(gsap),
     documentScroll(gsap),
   ];
   return () => cleanups.forEach((cleanup) => typeof cleanup === "function" && cleanup());

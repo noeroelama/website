@@ -42,7 +42,7 @@ const stored = {
   signers: [
     {
       name: "Rina",
-      desk: "Sekretaris Jenderal PPIDK Asia-Oseania",
+      desk: "Sekretaris Jenderal PPIDK Asia dan Oseania",
       position: null,
       period: "2026/2027",
       at,
@@ -148,7 +148,7 @@ describe("public verification of letters (D7)", () => {
     fake.docs.delete("periods/p1");
     expect(await verification().view("8F3KM-QRTVW", null)).toMatchObject({
       content: "shown",
-      unitName: "PPIDK Asia-Oseania",
+      unitName: "PPIDK Asia dan Oseania",
       periodName: null,
     });
   });

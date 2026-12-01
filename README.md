@@ -1,8 +1,8 @@
 <div align="center">
 
-# PPIDK Asia-Oseania Website
+# PPIDK Asia dan Oseania Website
 
-The official web platform of PPIDK Asia-Oseania: public website, member accounts,
+The official web platform of PPIDK Asia dan Oseania: public website, member accounts,
 administration, online store and a public API — in one TypeScript monorepo.
 
 [![CI](https://github.com/ppidk-asiania/website/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/ppidk-asiania/website/actions/workflows/ci.yml)

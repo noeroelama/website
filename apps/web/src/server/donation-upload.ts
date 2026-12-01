@@ -82,9 +82,9 @@ export function createDonationUpload(deps: DonationUploadDeps) {
         {
           channel: "email",
           to: owner.email,
-          subject: "Donasi diterima / Donation received",
-          text: "Terima kasih. Donasimu menunggu pemeriksaan; kami akan memberi kabar.\n\nThank you. Your donation is waiting to be checked; we will let you know.",
-          html: "<p>Terima kasih. Donasimu menunggu pemeriksaan; kami akan memberi kabar.</p><p>Thank you. Your donation is waiting to be checked; we will let you know.</p>",
+          subject: "Dukungan diterima / Support received",
+          text: "Terima kasih. Dukunganmu menunggu pemeriksaan; kami akan memberi kabar.\n\nThank you. Your support is waiting to be checked; we will let you know.",
+          html: "<p>Terima kasih. Dukunganmu menunggu pemeriksaan; kami akan memberi kabar.</p><p>Thank you. Your support is waiting to be checked; we will let you know.</p>",
         },
         `donation:${id}:received`,
       );

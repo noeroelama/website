@@ -92,7 +92,8 @@ export function createSqlPageViewStore(db: Database) {
             kind: t.kind,
             period: t.period,
             page: t.page,
-            views: old.views + 1,
+            // One view per visitor per page per day: a reload or revisit adds nothing.
+            views: old.views + (fresh ? 1 : 0),
             visits: old.visits + (fresh ? 1 : 0),
             mobile: old.mobile + (fresh && hit.mobile ? 1 : 0),
             referrers:

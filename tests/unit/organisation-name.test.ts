@@ -16,7 +16,9 @@ function sourceFiles(dir: string): string[] {
 
 describe("official organisation name", () => {
   it("has the Indonesian long name from the decision", () => {
-    expect(ORGANISATION_NAME.id).toBe("PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA");
+    expect(ORGANISATION_NAME.id).toBe(
+      "PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA",
+    );
   });
 
   it("keeps the old spelling out of apps, packages and docs (docs/history excepted)", () => {

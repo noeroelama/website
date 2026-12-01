@@ -170,7 +170,7 @@ export function toIcs(
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//PPIDK Asia-Oseania//Calendar//EN",
+    "PRODID:-//PPIDK Asia dan Oseania//Calendar//EN",
     "CALSCALE:GREGORIAN",
     `X-WR-CALNAME:${escapeText(options.name)}`,
   ];

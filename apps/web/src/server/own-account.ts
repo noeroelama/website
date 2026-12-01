@@ -121,7 +121,7 @@ export function createOwnAccount(deps: OwnAccountDeps) {
         codeHash: deps.hash(me.uid, code),
         expiresAt,
       });
-      const text = `Kode verifikasi e-mail PPIDK Asia-Oseania: ${code}\nBerlaku 15 menit.\n\nYour PPIDK Asia-Oseania e-mail verification code: ${code}\nIt is valid for 15 minutes. If you did not ask for it, ignore this e-mail.`;
+      const text = `Kode verifikasi e-mail PPIDK Asia dan Oseania: ${code}\nBerlaku 15 menit.\n\nYour PPIDK Asia dan Oseania e-mail verification code: ${code}\nIt is valid for 15 minutes. If you did not ask for it, ignore this e-mail.`;
       await deps.send(
         {
           channel: "email",

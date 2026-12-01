@@ -7,6 +7,7 @@ import { NewsRailCards } from "@/components/news-cards";
 import { SlideContent } from "@/components/ppi-slider";
 import { Globe } from "@/components/globe";
 import { groupOrgDocuments } from "@website/domain/organizations";
+import { isRecruitmentOpen } from "@website/domain/recruitment";
 import { LogoMarquee } from "@/components/logo-marquee";
 import { EventsParallax } from "@/components/scroll-motion";
 import { SkipLink } from "@/components/skip-link";
@@ -20,6 +21,7 @@ import { activeChapters } from "@/server/chapters";
 import { publicEvents } from "@/server/events";
 import { publicNews } from "@/server/news";
 import { publicOrgDocuments } from "@/server/org-documents";
+import { publishedRecruitments } from "@/server/recruitment-wiring";
 import { publicSponsors } from "@/server/sponsors";
 import { publicWelcome } from "@/server/welcome";
 import { logger } from "@/server/session";
@@ -60,6 +62,40 @@ async function SponsorStrip() {
           )}
         </LogoMarquee>
       </section>
+    </div>
+  );
+}
+
+/** A card inviting visitors to register while any recruitment is open (/recruitment goes straight to the only open one); nothing is shown otherwise. */
+async function RecruitmentCallout() {
+  const language = languageFrom((await cookies()).get(LANG_COOKIE)?.value);
+  const t = DICTIONARIES[language].home;
+  const now = new Date();
+  const open = await publishedRecruitments()
+    .then((list) => list.some((r) => isRecruitmentOpen(r, now)))
+    .catch((error: unknown) => {
+      logger().error("home_recruitment_failed", { error: String(error) });
+      return false;
+    });
+  if (!open) return null;
+  return (
+    <div className="home-partners home-statutes">
+      <div className="home-statutes__list">
+        <div className="home-statutes__card">
+          <div className="home-statutes__row">
+            <svg className="home-statutes__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76ZM9 12l2 2 4-4" />
+            </svg>
+            <div className="home-statutes__text">
+              <h3>{t.recruitmentHeading}</h3>
+              <p className="home-statutes__desc">{t.recruitmentText}</p>
+            </div>
+            <a className="card-rail__all" href="/recruitment">
+              {t.recruitmentRegister}
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -299,6 +335,9 @@ async function HomeContent() {
       </Suspense>
       <Suspense fallback={<HomeCardsSkeleton />}>
         <LatestNews />
+      </Suspense>
+      <Suspense fallback={null}>
+        <RecruitmentCallout />
       </Suspense>
       <Suspense fallback={<LinesSkeleton lines={1} />}>
         <StatutesDownload />

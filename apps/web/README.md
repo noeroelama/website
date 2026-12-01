@@ -1,6 +1,6 @@
 # web
 
-Public website of PPIDK Asia-Oseania and the member self-service area.
+Public website of PPIDK Asia dan Oseania and the member self-service area.
 
 ## Responsibilities
 

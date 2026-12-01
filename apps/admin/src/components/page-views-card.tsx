@@ -90,7 +90,7 @@ export function PageViewsCard(props: {
             {period.kind}
           </span>
           <span>{period.axis}</span>
-          <span>Views = page loads · UTC</span>
+          <span>Views = visitors per day · UTC</span>
         </div>
       </CardBody>
     </Card>

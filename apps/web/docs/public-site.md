@@ -3,10 +3,10 @@
 ## What it does
 
 Every public page has the same dark header and footer (Figma design). Header: logo (links home),
-About Us, Events, Gallery, News, the highlighted E-Commerce link (only when `STORE_URL` is set) and a **More** dropdown (Map, Universities, Opportunities, Sponsors, Donate, Inventory). As soon as those do not fit next to the logo and account chip (measured, not a fixed breakpoint) they become one burger menu with every link, store first; the current section is bold (`aria-current="page"`). The header is sticky: it hides on scroll down and returns on scroll up (`header-scroll.tsx`); on Home and About it floats over the universe and is transparent until the page scrolls. Footer:
+About Us, Events, Gallery, News, the highlighted E-Commerce link (only when `STORE_URL` is set) and a **More** dropdown (Map, Universities, Opportunities, Sponsors, Support Us, Inventory). As soon as those do not fit next to the logo and account chip (measured, not a fixed breakpoint) they become one burger menu with every link, store first; the current section is bold (`aria-current="page"`). The header is sticky: it hides on scroll down and returns on scroll up (`header-scroll.tsx`); on Home and About it floats over the universe and is transparent until the page scrolls. Footer:
 logo, address and social icons (new tab); Explore (Home … Map, Universities, Opportunities); Our
 Community (five PPIs, linking to `/map`); Services (E-Commerce = `STORE_URL`, Sponsors, Donate,
-Inventory); copyright year, Organisation documents, Terms of Use, Privacy Policy. All labels come from the dictionaries, so they follow the page
+Inventory); copyright year, Organisation documents, Terms of Use, Privacy Policy. The four blocks sit in one row from 64rem; below that each takes a full row (never two side by side). On phones (up to 48rem) the footer type, logo, headings and social icons are larger. All labels come from the dictionaries, so they follow the page
 language. The header has no language switch; on the right it streams a **Log in** chip for
 signed-out visitors, or the signed-in member's account menu (Dashboard — only for people who can open the admin app, linking to `ADMIN_URL` —
 Profile, Account, Log out). The
@@ -18,7 +18,7 @@ form; the method this browser last signed in with gets a gold "Last used" badge,
 (`COUNTRIES` in `src/lib/ppi-countries.ts`) fade one into the next — on phones at the top with the logo and buttons
 at the bottom, on wider screens in the left half with the sign-in box on the right — with no header or
 footer — `globals.css` hides both when the page contains `.auth-page`. Visitors
-read the site in Indonesian unless the `lang` cookie says `en` (kept for a year). Home
+read the site in English unless the `lang` cookie says `id` (kept for a year); `<html lang>` is `en`. Home
 keeps the purpose statement, the newsletter sign-up and the Google data notice (Google's OAuth
 review fetches "/" as a guest) around the design sections; About, Terms and Privacy are
 static pages. Home also lists the 6 latest news as a sideways row of tall photo cards on the dark universe (hidden while there is no news). Like Our Past Events its heading row has a "View News" button (to `/news`) beside the arrows, and its cards show the category tag, title, date and "Read more"; only the look differs (black band, tall cards). The "happening now" highlights panel is no longer shown on Home.
@@ -264,17 +264,30 @@ back and settles it flat while scrolling.
 **About Us** (redesigned round 2026-12, user: "make it interactive with parallax effect, pinned section and
 other scrolling effects", dark cinematic look chosen): one dark scroll story (`.site-about__story`, black/maroon,
 light Poppins display type, gold accents) that fades into the cream page above the AD/ART section, which is
-unchanged. Chapters, top to bottom: **hero** (full screen: the logo `/logo.webp`, the eyebrow
-`about.kolaborasiHeading`, the h1 `about.title`, a huge outline "ASIANIA", a maroon glow and a grid floor,
+unchanged. Chapters, top to bottom: **hero** (full screen: only the bold h1 `about.title`, centred, over a huge outline "ASIANIA", a maroon glow and a grid floor,
 "scroll to explore" cue `about.scrollCue`); **Profil** (the heading and the number of active chapters,
 `activeChapters()`, labelled `about.chaptersLabel`, sticky beside the two paragraphs from 64rem up, gold drop
-cap; no count when there are no chapters); a **ribbon** of chapter names in two rows (decorative,
-`aria-hidden`, names repeated to fill a row); **Kolaborasi** (title and three numbered cards); **VISI** (one
+cap; no count when there are no chapters); **PPI Country** (`about.countriesHeading` + `about.countriesRegion` pinned (sticky) on the left from 64rem up, the logos of `activeChapters()` on the right, one per row, alternately at the left and right edge of their column on a white tile; a chapter without a logo is skipped and the section is hidden when none has one); **Kolaborasi** (title and three numbered cards); **VISI** (one
 large statement, one span per word); **MISI** (`.site-about__missions`: one card per A—K—S—I point, split at
 the first colon into the letter, the slogan in `<strong>` and the text, with "01 / 04" and a large outline
 letter); **Struktur** (the static chart `public/organization.png` on a black panel; it scrolls sideways
-below 52rem so the labels stay legible). Texts are the static dictionary ones (`about.*`, id + en). The old
+below 52rem so the labels stay legible); **Sejarah / History** (last chapter, below Struktur: `about.history`, one
+`{ year, caption, image }` per period, the year is the title; a pinned fly-through copied from a reference site, `aboutHistory` in
+`scroll-motion.tsx`, geometry in `src/lib/history-card.ts` (`historyCard`, tested against three measured reference frames in
+`tests/unit/history-cards.test.ts`). `AboutStory` adds `is-stepping` to `.site-about__periods`, the years stack at the top and the year of the
+picture up front is lit. The camera moves forward through the pictures, which sit evenly spaced in depth (`HISTORY_GAP`), alternately left and right,
+always level with the middle of the screen. A picture's width is 1 / its distance (share of the screen width), its middle is about one width out from the
+middle of the screen, it fades in from far away (first position: small and faint, inner edge about 5% of the width left of the middle) and is gone once
+its inner edge has passed the screen's edge, so at some scroll positions two are on one side and one on the other. The label (`caption`, mono, white) is a tab
+above the picture's inner top corner. Pictures are 16:10 (`object-fit: cover`), earlier ones in front. The section is full width with `overflow-x: clip`,
+so its clip edge is the screen's edge. Use 16:10 photos at least 2000 px wide (they are enlarged to about the screen width). Reduced motion keeps a plain
+list of year + picture. **The four periods are placeholders** ("20XX/20XX", `public/about/history-1…4.svg`): replace year, caption and picture per
+period in both languages; keep one distinct `image` per period). Texts are the static dictionary ones (`about.*`, id + en). The old
 banner (`/about/banner.svg`, deleted with the placeholders) is no longer referenced.
+**About hero and the News look on the list pages**: Events, Gallery, News, Universities, Opportunities, Sponsors, Donate ("Support Us") and Inventory open with the same hero as About (`PageHero` in `components/page-hero.tsx`: the `.site-about__hero` markup and CSS, pinned title and pointer parallax via `PageHeroMotion`; the cue text is `about.scrollCue`). It holds the page's only h1 (the title the page had before), and the pages have no sub heading under it. The hero fades into the page's black with an eased, oklab gradient (`.site-about__story::after`: 16rem on these pages, 24rem on About, which fades into cream). Every one of these pages is `main.site-lists.site-lists--news.site-lists--dark`: black page, filter bar with no card (`.site-lists__bar`: dropdowns and category chips sit directly on the black page; no divider line, "Category:" label or result count; it is a `next/form` and the chips are `next/link`, both with `scroll={false}`, so applying a filter swaps the list in place without a reload or a scroll jump), borderless cards (`.site-cards`). `.site-lists--dark` turns the shared colour tokens dark inside, so plain text, links, forms and tables need no extra style, and turns them light again inside the filter bar. Events, Gallery, Universities and Opportunities use the News filter bar markup, Opportunities and Inventory list their items as cards; Sponsors and Donate keep their own structure (partner logos sit on white tiles). About keeps its own copy of the hero markup inside the story.
+
+**Content area while a page loads**: the root layout wraps `{children}` in `<Suspense fallback={<main aria-busy="true" />}>`, so the shell always has a content area, and `body > main` has `min-height: calc(100dvh - var(--footer-height))` (`--footer-height` is measured by `FooterHeight`, in the footer), so the footer stays at the bottom of the screen instead of jumping up when the content streams in. Pages keep their own Suspense/skeletons for lists; Universities has its Suspense inside `main` (it used to wrap the whole page, so nothing showed until it loaded). **Universities** lists 25 universities per page (`lib/university-query.ts`, `SitePager`; a country that straddles a page break shows on both pages with its full count; filters keep their query in the page links).
+
 **Member councils**: About and Profile list the active chapters with their count; the
 interactive Asia–Oceania dot map (`ChapterMap`) still exists for them. Rules:
 `packages/domain/docs/organization.md`.
@@ -302,7 +315,8 @@ interactive Asia–Oceania dot map (`ChapterMap`) still exists for them. Rules:
 - Page views: `src/components/page-view-tracker.tsx` (in the root layout; calls the server action
   `src/app/page-view-action.ts` on every path change), `src/server/page-views.ts` (`pageViewHit`:
   path check, bot filter, device, external referrer host, visitor = HMAC of UTC day + IP + user
-  agent with `LINK_SIGNING_SECRET`; the IP is never stored). Shown to superadmins on the admin Dashboard.
+  agent with `LINK_SIGNING_SECRET`; the IP is never stored). A visitor counts one view per page
+  per day (repeat loads are ignored), so views are unique daily visitors. Shown to superadmins on the admin Dashboard.
   Tests: `tests/integration/page-views.test.ts`.
 - Tests: `tests/unit/web-i18n.test.ts`, `tests/unit/web-news.test.ts`,
   `tests/unit/web-events.test.ts`, `tests/integration/web-registration.test.ts`,
@@ -370,6 +384,8 @@ Managed on the admin Sponsors page. Code: `apps/web/src/server/sponsors.ts`. Bel
 Above the partners (the logo strip), Home shows a band (no heading, as wide as the event cards): one white rounded card per published `statutes` document
 (newest version, from `publicOrgDocuments`): a large file icon, the title with a short description and "PDF · size" (or "Link") below it, and a Download button (the same `.card-rail__all` button as the events row) that opens the file in a new tab. The card itself is not a link and has no hover effect; older versions fold into an "Earlier versions" list. Hidden while none is published; a read failure is logged as `home_statutes_failed`.
 
+Above the statutes card, while at least one recruitment is open (`isRecruitmentOpen` over `publishedRecruitments`), Home shows the same white card with a badge icon, "Recruitment Is Open" (`home.recruitmentHeading`/`recruitmentText`) and a "Register Now" button to `/recruitment`, which goes straight to the only open recruitment or lists several. Two cards in a row share one gap (`.home-statutes + .home-statutes`). Hidden while none is open; a read failure is logged as `home_recruitment_failed`.
+
 ## Donate
 
 `/donate` (footer link): a signed-in member sees the published donation channels with their
@@ -423,10 +439,10 @@ gets a sign-in link. A "Find a mentor" button links the account form chosen in t
 `src/components/scroll-motion.tsx`, loaded on demand and only while `prefers-reduced-motion` is
 `no-preference` (`gsap.matchMedia`, so it follows the setting live; with reduced motion the page is
 the plain static one). **About** (`AboutStory`, all set up in page order so each pin
-measures the pins above it): the hero is pinned while the title swells and blurs away, the outline word
-slides and the logo rises (on a fine pointer every `[data-depth]` layer also leans with the mouse); headings
+measures the pins above it): the hero is pinned while the title swells and blurs away and the outline word
+slides (on a fine pointer every `[data-depth]` layer also leans with the mouse); headings
 (`.site-about__reveal`) rise in, the profile paragraphs brighten as they pass and the chapter count counts up;
-the ribbon rows slide in opposite directions; Kolaborasi is pinned while its cards travel sideways
+Kolaborasi is pinned while its cards travel sideways
 (`is-sliding` on `.site-about__track` lays them in a row); VISI is pinned while its words light up one by one;
 MISI is pinned while its cards slide up over each other (`is-spotlit` on `.site-about__missions` stacks them;
 the covered card shrinks back); the chart opens from a small window; the AD/ART window tilts flat
@@ -473,7 +489,7 @@ region, so a new PPI appears on the globe by itself. The mouse can drag the glob
   links it has); the photo is its scenery image (no scenery, no photo card). One card pair per country: the first chapter of that country. The canvas sets
   `--flight-hero` / `--flight-list` and `data-chapter` (`hero`, `route`, `overview`) on the section
   and `--card-t` / `--card-o` on each `.home-flight__cards[data-step]`. The hero text keeps the
-  `home-hero` class for the site-wide button look. A "Skip" chip (white border, transparent, an arrow at its right that loops downward; static with reduced motion; `.home-flight__skip`, `t.home.skip`) sits at the stage's bottom right, slides in from the right at the first country and back out at the last (hand-off) step (`skipRange` in `src/lib/globe.ts`; `data-skip` on the section, set by `globe.tsx`; always shown with reduced motion) and smooth-scrolls to the welcome message (`#sambutan`; `components/skip-link.tsx`, a plain jump with reduced motion). The welcome's photo, name and text come from the admin Public Page (`server/welcome.ts`, `cacheTag("welcome")`, minutes); while none is saved, or a field is empty, the dictionary text and `/home/welcome.svg` show (a read failure is logged as `home_welcome_failed`). The stage has no frame or fill: the globe floats in the
+  `home-hero` class for the site-wide button look. A "Skip" chip (white border, transparent, an arrow at its right that loops downward; static with reduced motion; `.home-flight__skip`, `t.home.skip`) sits at the stage's bottom right, slides in from the right at the first country and back out at the last (hand-off) step (`skipRange` in `src/lib/globe.ts`; `data-skip` on the section, set by `globe.tsx`; always shown with reduced motion) and smooth-scrolls to the welcome message (`#sambutan`; `components/skip-link.tsx`, a plain jump with reduced motion). The welcome's photo, name and text come from the admin Public Page (`server/welcome.ts`, `cacheTag("welcome")`, minutes); while none is saved, or a field is empty, the dictionary text and `/home/welcome.svg` show (a read failure is logged as `home_welcome_failed`). The welcome (`.home-welcome`) is pulled up 40svh (`--welcome-lift`) under the end of the stage (motion allowed only), so its `.holo` rise-in starts as the globe becomes the dot; `5 × --space-16` of space below it separates it from the events band. The stage has no frame or fill: the globe floats in the
   universe behind it. A last `orbit` step (after the overview) shrinks the globe onto the galaxy's core (the
   white dots at the middle of the universe) and fades it into it: `universe.tsx` writes the core's screen
   position to `src/lib/satellite.ts` every frame, `globe.tsx` flies to it (`handoff` in `src/lib/globe.ts`) and

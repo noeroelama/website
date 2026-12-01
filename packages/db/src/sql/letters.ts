@@ -684,7 +684,7 @@ export function createSqlVerificationReader(db: Database) {
           ? toCertificate(sheet.id, sheet.data() as Record<string, unknown>)
           : null,
         type: toLetterType(type.id, type.data() as Record<string, unknown>),
-        unitName: (unit.get("name") as string | undefined) ?? "PPIDK Asia-Oseania",
+        unitName: (unit.get("name") as string | undefined) ?? "PPIDK Asia dan Oseania",
         periodName: (period.get("name") as string | undefined) ?? null,
       };
     },
@@ -767,7 +767,8 @@ export function createSqlLetterArchive(db: Database) {
         subject: l.subject,
         typeId: l.typeId,
         typeName: typeName.get(l.typeId) as string,
-        unitName: (units.get(l.orgUnitId)?.["name"] as string | undefined) ?? "PPIDK Asia-Oseania",
+        unitName:
+          (units.get(l.orgUnitId)?.["name"] as string | undefined) ?? "PPIDK Asia dan Oseania",
         issuedAt: l.issuedAt as Date,
       }));
     },

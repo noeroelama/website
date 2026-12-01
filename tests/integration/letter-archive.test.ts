@@ -111,7 +111,7 @@ describe("public letter archive (14.3)", () => {
     expect((await archive().list(pass.token, query))?.entries[0]).toMatchObject({
       subject: "Panitia 9",
       number: "",
-      unitName: "PPIDK Asia-Oseania",
+      unitName: "PPIDK Asia dan Oseania",
     });
   });
 

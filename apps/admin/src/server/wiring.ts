@@ -128,7 +128,7 @@ export const accountActions = lazyEnv(() =>
 function inviteMessage(to: string, roleName: string, webUrl: string): Message {
   const login = `${webUrl}/login`;
   const body =
-    `Anda diundang ke admin PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA sebagai ${roleName}. Masuk dengan ` +
+    `Anda diundang ke admin PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA sebagai ${roleName}. Masuk dengan ` +
     `alamat e-mail ini (Google atau e-mail dan kata sandi). / You are invited to the ` +
     `Overseas Indonesian Students’ Association Alliance for Asia-Oceania Region admin as ${roleName}. Sign in with this e-mail address (Google or ` +
     `e-mail and password).`;
@@ -139,7 +139,7 @@ function inviteMessage(to: string, roleName: string, webUrl: string): Message {
   return {
     channel: "email",
     to,
-    subject: "Undangan admin PPIDK Asia-Oseania / PPIDK Asia-Oseania admin invitation",
+    subject: "Undangan admin PPIDK Asia dan Oseania / PPIDK Asia dan Oseania admin invitation",
     text: `${body}\n\n${login}\n\n${staff}`,
     html: `<p>${body}</p><p><a href="${login}">Masuk / Sign in</a></p><p>${staff}</p>`,
   };

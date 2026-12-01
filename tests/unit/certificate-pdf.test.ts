@@ -4,7 +4,7 @@ import { pdfText, qrPng, renderCertificatePdf, type CertificatePdfInput } from "
 
 const base: CertificatePdfInput = {
   parentName: "Perhimpunan Pelajar Indonesia Dunia",
-  mainName: "PPIDK Asia-Oseania",
+  mainName: "PPIDK Asia dan Oseania",
   emblem: null,
   number: "007.037/SERT/LKMM/SEKJEN/XI/2026",
   holderName: "Arif Nurwahid, S.Kom.",
@@ -13,13 +13,13 @@ const base: CertificatePdfInput = {
   placeAndDate: "Tokyo, 2 November 2026",
   desks: [
     {
-      label: "Koordinator PPIDK Asia-Oseania",
+      label: "Koordinator PPIDK Asia dan Oseania",
       name: "Budi",
       signedOn: "2 November 2026",
       signature: null,
     },
     {
-      label: "Sekretaris Jenderal PPIDK Asia-Oseania",
+      label: "Sekretaris Jenderal PPIDK Asia dan Oseania",
       name: "Rina",
       signedOn: "2 November 2026",
       signature: null,

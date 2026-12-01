@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { AboutStory } from "@/components/scroll-motion";
 import { groupOrgDocuments } from "@website/domain/organizations";
 import { DICTIONARIES, LANG_COOKIE, languageFrom } from "@/i18n/dictionaries";
@@ -36,13 +36,9 @@ async function AboutContent() {
   // the newest uploaded AD/ART PDF is shown on the page; an https-link document cannot be framed
   const statutes = groupOrgDocuments(documents).get("statutes")?.[0];
   const adArt = typeof statutes?.latest.size === "number" ? statutes.latest : null;
-  // the ribbon repeats the names so a short list still fills a row while it slides
-  const names = chapters.map((c) => c.name);
-  const ribbon = Array.from(
-    { length: Math.max(names.length, 24) },
-    (_, i) => names[i % names.length],
-  );
   const pad = (n: number) => String(n).padStart(2, "0");
+  // a chapter without an uploaded logo is left out of the logo column
+  const logos = chapters.flatMap(({ slug, name, logo }) => (logo ? [{ slug, name, logo }] : []));
 
   return (
     <>
@@ -53,11 +49,6 @@ async function AboutContent() {
           <div className="site-about__hero-glow" aria-hidden="true" />
           <p className="site-about__hero-word" aria-hidden="true" data-depth="-30">
             ASIANIA
-          </p>
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo asset, sized by CSS */}
-          <img className="site-about__hero-logo" src="/logo.webp" alt="" data-depth="24" />
-          <p className="site-about__eyebrow" data-depth="12">
-            {t.about.kolaborasiHeading}
           </p>
           <h1 className="site-about__title" data-depth="40">
             {t.about.title}
@@ -82,16 +73,27 @@ async function AboutContent() {
           </div>
         </section>
 
-        {names.length > 0 ? (
-          <div className="site-about__ribbon" aria-hidden="true">
-            {[0, 1].map((row) => (
-              <p className="site-about__ribbon-row" key={row}>
-                {(row === 0 ? ribbon : [...ribbon].reverse()).map((name, i) => (
-                  <span key={`${name}-${i}`}>{name}</span>
-                ))}
-              </p>
-            ))}
-          </div>
+        {logos.length > 0 ? (
+          <section className="site-about__countries">
+            <div className="site-about__countries-side">
+              <h2 className="site-about__countries-title">{t.about.countriesHeading}</h2>
+              <p className="site-about__countries-region">{t.about.countriesRegion}</p>
+            </div>
+            <ul className="site-about__logos">
+              {logos.map(({ slug, name, logo }, i) => (
+                <li key={slug} style={{ "--row": Math.floor(i / 2) } as CSSProperties}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Storage thumbnail (WebP); dims come from the DB row */}
+                  <img
+                    src={logo.thumbUrl}
+                    alt={name}
+                    width={logo.width}
+                    height={logo.height}
+                    loading="lazy"
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
 
         <section className="site-about__kolaborasi">
@@ -147,6 +149,22 @@ async function AboutContent() {
             {/* eslint-disable-next-line @next/next/no-img-element -- organization chart asset, sized by CSS */}
             <img src="/organization.png" alt={t.about.structureHeading} loading="lazy" />
           </div>
+        </section>
+
+        <section className="site-about__history">
+          <h2 className="site-about__eyebrow">{t.about.historyHeading}</h2>
+          <ol className="site-about__periods">
+            {t.about.history.map((period) => (
+              <li className="site-about__period" key={period.image}>
+                <h3 className="site-about__period-year">{period.year}</h3>
+                <figure className="site-about__period-shot">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- period picture, sized by CSS */}
+                  <img src={period.image} alt="" width={1280} height={800} loading="lazy" />
+                  <figcaption>{period.caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ol>
         </section>
       </div>
 

@@ -7,6 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { LEGAL_VERSION } from "@/i18n/dictionaries";
 import { getAppUrls } from "@/server/env";
 import { getSignedInUser, users } from "@/server/session";
+import { FooterHeight } from "./footer-height";
 import { HeaderScroll } from "./header-scroll";
 import { AccountFallback, LoginChip, SiteAccount } from "./site-account";
 import { SocialLinks } from "./social-links";
@@ -107,6 +108,7 @@ export function SiteFooter({ t }: { t: Dictionary }) {
   const storeUrl = getAppUrls().STORE_URL;
   return (
     <footer className="site-footer">
+      <FooterHeight />
       <div className="site-frame__inner site-footer__main">
         <div className="site-footer__brand">
           <Logo t={t} />

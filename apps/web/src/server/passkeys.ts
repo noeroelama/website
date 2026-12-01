@@ -15,7 +15,7 @@ export const passkeyRoutes = lazyEnv(() => {
   return createPasskeyRoutes({
     store: passkeyStore(),
     identity: identity(),
-    rpName: "PPIDK Asia-Oseania",
+    rpName: "PPIDK Asia dan Oseania",
     origin: env.WEB_URL,
     providerCount: async (uid) => (await accountAdmin().signInMethods(uid)).providers.length,
     startSession: (uid) => sessionRoutes().start(uid, "passkey"),

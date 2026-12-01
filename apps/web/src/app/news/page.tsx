@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Form from "next/form";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { NEWS_CATEGORIES } from "@website/domain/content";
+import { PageHero } from "@/components/page-hero";
 import { NewsCards } from "@/components/news-cards";
 import { FieldIcon } from "@/components/site-field-icon";
 import { SitePager } from "@/components/site-pager";
@@ -16,16 +19,9 @@ export const metadata: Metadata = { title: "News" };
 
 export default function NewsPage({ searchParams }: PageProps<"/news">) {
   return (
-    <main className="site-lists site-lists--news">
+    <main className="site-lists site-lists--news site-lists--dark">
+      <Localized render={(t) => <PageHero title={t.pages.news} cue={t.about.scrollCue} />} />
       <div className="site-lists__inner">
-        <Localized
-          render={(t) => (
-            <>
-              <h1 className="site-lists__title">{t.pages.news}</h1>
-              <p className="site-lists__tagline">{t.news.tagline}</p>
-            </>
-          )}
-        />
         <Suspense fallback={<CardsSkeleton bar />}>
           <NewsList searchParams={searchParams} />
         </Suspense>
@@ -39,12 +35,12 @@ async function NewsList({ searchParams }: Pick<PageProps<"/news">, "searchParams
   const language = languageFrom((await cookies()).get(LANG_COOKIE)?.value);
   const t = DICTIONARIES[language];
   const all = await publicNews();
-  const { items, count, page, pages } = pageOfNews(all, query);
+  const { items, page, pages } = pageOfNews(all, query);
   const filtered =
     query.category !== null || query.tag !== null || query.q !== null || query.time !== null;
   return (
     <>
-      <form className="site-lists__bar" action="/news" method="get">
+      <Form className="site-lists__bar" action="/news" scroll={false} key={JSON.stringify(query)}>
         <div className="site-lists__fields">
           <label className="site-lists__field">
             <span className="site-lists__field-label">
@@ -92,33 +88,28 @@ async function NewsList({ searchParams }: Pick<PageProps<"/news">, "searchParams
             {t.news.search}
           </button>
         </div>
-        <hr className="site-lists__bar-divider" />
         <div className="site-lists__pills">
-          <span className="site-lists__pills-label">{t.news.category}:</span>
           {[null, ...NEWS_CATEGORIES].map((category) => {
             const active = (query.category ?? null) === category;
             return (
-              <a
+              <Link
                 className="site-lists__pill"
                 aria-current={active ? "true" : undefined}
                 href={newsHref({ ...query, category: active ? null : category, page: 1 }, 1)}
+                scroll={false}
                 key={category ?? "all"}
               >
                 {category === null ? t.news.allCategories : t.news.categories[category]}
-              </a>
+              </Link>
             );
           })}
-          <span className="site-lists__count">
-            <FieldIcon name="count" className="site-lists__count-icon" />
-            {t.news.showing.replace("{n}", String(count))}
-          </span>
           {filtered && (
-            <a href="/news" className="site-lists__bar-clear">
+            <Link href="/news" className="site-lists__bar-clear" scroll={false}>
               {t.news.clear}
-            </a>
+            </Link>
           )}
         </div>
-      </form>
+      </Form>
 
       {items.length === 0 ? (
         <p className="site-muted">{t.news.empty}</p>

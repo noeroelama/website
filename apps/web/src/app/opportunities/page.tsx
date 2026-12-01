@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import { cookies } from "next/headers";
 import {
   filterBoard,
   OPPORTUNITY_TYPES,
   type OpportunityType,
 } from "@website/domain/opportunities";
+import { PageHero } from "@/components/page-hero";
+import { FieldIcon } from "@/components/site-field-icon";
 import { NewsCards } from "@/components/news-cards";
 import { SubmitOnChangeSelect } from "@/components/submit-on-change-select";
 import { DICTIONARIES, LANG_COOKIE, languageFrom } from "@/i18n/dictionaries";
@@ -35,58 +38,86 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
   const labels = t.opportunities;
 
   return (
-    <main className="ui-shell">
-      <h1 className="ui-shell-title">{labels.title}</h1>
-      <p>{labels.intro}</p>
-      <form action="/opportunities" method="get">
-        <label>
-          {labels.type}{" "}
-          <SubmitOnChangeSelect className="ui-input" name="type" defaultValue={type ?? ""}>
-            <option value="">{labels.allTypes}</option>
-            {OPPORTUNITY_TYPES.map((v) => (
-              <option key={v} value={v}>
-                {labels.types[v]}
-              </option>
-            ))}
-          </SubmitOnChangeSelect>
-        </label>{" "}
-        <label>
-          {labels.country}{" "}
-          <SubmitOnChangeSelect className="ui-input" name="country" defaultValue={country ?? ""}>
-            <option value="">{labels.allCountries}</option>
-            {countries.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </SubmitOnChangeSelect>
-        </label>
-      </form>
-      {mentorship ? (
+    <main className="site-lists site-lists--news site-lists--dark">
+      <PageHero title={labels.title} cue={t.about.scrollCue} />
+      <div className="site-lists__inner">
+        <Form
+          className="site-lists__bar"
+          action="/opportunities"
+          scroll={false}
+          key={`${type ?? ""}|${country ?? ""}`}
+        >
+          <div className="site-lists__fields">
+            <label className="site-lists__field">
+              <span className="site-lists__field-label">
+                <FieldIcon name="tag" className="site-lists__field-label-icon" />
+                {labels.type}
+              </span>
+              <span className="site-lists__field-controls">
+                <span className="site-lists__box">
+                  <FieldIcon name="tag" className="site-lists__box-icon" />
+                  <SubmitOnChangeSelect className="ui-input" name="type" defaultValue={type ?? ""}>
+                    <option value="">{labels.allTypes}</option>
+                    {OPPORTUNITY_TYPES.map((v) => (
+                      <option key={v} value={v}>
+                        {labels.types[v]}
+                      </option>
+                    ))}
+                  </SubmitOnChangeSelect>
+                </span>
+              </span>
+            </label>
+            <label className="site-lists__field">
+              <span className="site-lists__field-label">
+                <FieldIcon name="region" className="site-lists__field-label-icon" />
+                {labels.country}
+              </span>
+              <span className="site-lists__field-controls">
+                <span className="site-lists__box">
+                  <FieldIcon name="region" className="site-lists__box-icon" />
+                  <SubmitOnChangeSelect
+                    className="ui-input"
+                    name="country"
+                    defaultValue={country ?? ""}
+                  >
+                    <option value="">{labels.allCountries}</option>
+                    {countries.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </SubmitOnChangeSelect>
+                </span>
+              </span>
+            </label>
+          </div>
+        </Form>
+        {mentorship ? (
+          <p>
+            <a className="ui-button" href={mentorship}>
+              {labels.mentorship}
+            </a>
+          </p>
+        ) : null}
+        <OpportunityList
+          items={items}
+          labels={labels}
+          empty={labels.empty}
+          signedIn={user !== null}
+          applied={applied}
+        />
         <p>
-          <a className="ui-button" href={mentorship}>
-            {labels.mentorship}
-          </a>
+          <a href="/opportunities/archive">{labels.archiveLink}</a>
         </p>
-      ) : null}
-      <OpportunityList
-        items={items}
-        labels={labels}
-        empty={labels.empty}
-        signedIn={user !== null}
-        applied={applied}
-      />
-      <p>
-        <a href="/opportunities/archive">{labels.archiveLink}</a>
-      </p>
-      <section aria-labelledby="career-guides">
-        <h2 id="career-guides">{labels.guides}</h2>
-        {guides.length === 0 ? (
-          <p className="site-muted">{labels.noGuides}</p>
-        ) : (
-          <NewsCards items={guides} t={t} />
-        )}
-      </section>
+        <section aria-labelledby="career-guides">
+          <h2 id="career-guides">{labels.guides}</h2>
+          {guides.length === 0 ? (
+            <p className="site-muted">{labels.noGuides}</p>
+          ) : (
+            <NewsCards items={guides} t={t} />
+          )}
+        </section>
+      </div>
     </main>
   );
 }

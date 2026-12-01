@@ -15,13 +15,13 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: { default: "PPIDK Asia-Oseania", template: "%s · PPIDK Asia-Oseania" },
-  description: "PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA",
+  title: { default: "PPIDK Asia dan Oseania", template: "%s · PPIDK Asia dan Oseania" },
+  description: "PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={poppins.variable}>
+    <html lang="en" className={poppins.variable}>
       <body>
         <PageViewTracker />
         <Suspense fallback={null}>
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <PageScrollbar />
         <SmoothScroll />
         <Localized render={(t) => <SiteHeader t={t} />} />
-        {children}
+        <Suspense fallback={<main aria-busy="true" />}>{children}</Suspense>
         <Localized render={(t) => <SiteFooter t={t} />} />
       </body>
     </html>

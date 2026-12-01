@@ -59,7 +59,7 @@ function setup(
   const routes = createPasskeyRoutes({
     store,
     identity,
-    rpName: "PPIDK Asia-Oseania",
+    rpName: "PPIDK Asia dan Oseania",
     origin: ORIGIN,
     providerCount: () => Promise.resolve(options.providers ?? 1),
     startSession: (uid) => Promise.resolve(startSession(uid)),

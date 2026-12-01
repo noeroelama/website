@@ -127,7 +127,7 @@ function reportPdf(
   return renderTablePdf({
     title: "Laporan Kas / Cash report",
     lines: [
-      `PPIDK Asia-Oseania · ${period}`,
+      `PPIDK Asia dan Oseania · ${period}`,
       `${from ?? "start"} – ${to ?? "today"} · made ${now.toISOString().slice(0, 16).replace("T", " ")} UTC`,
     ],
     columns: [

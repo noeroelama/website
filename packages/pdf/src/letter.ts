@@ -108,7 +108,7 @@ const fullWidthHeight = (image: PDFImage | null) =>
 export async function renderLetterPdf(input: LetterPdfInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(input.number ? `${input.number} — ${input.subject}` : input.subject);
-  doc.setCreator("PPIDK Asia-Oseania");
+  doc.setCreator("PPIDK Asia dan Oseania");
   const fonts = await embedTimes(doc);
   const art = input.letterhead;
   const [header, footer, watermark, emblem] = await Promise.all([

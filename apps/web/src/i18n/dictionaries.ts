@@ -6,7 +6,7 @@ export type Language = (typeof LANGUAGES)[number];
 export const LANG_COOKIE = "lang";
 
 export function languageFrom(cookieValue: string | undefined): Language {
-  return cookieValue === "en" ? "en" : "id";
+  return cookieValue === "id" ? "id" : "en";
 }
 
 export const LEGAL_VERSION = PRIVACY_POLICY_VERSION;
@@ -17,7 +17,7 @@ interface Section {
 }
 
 const id = {
-  siteName: "PPIDK Asia-Oseania",
+  siteName: "PPIDK Asia dan Oseania",
   nav: {
     label: "Navigasi utama",
     menu: "Menu",
@@ -48,7 +48,7 @@ const id = {
       form: "Formulir",
       opportunity: "Peluang",
       loan: "Peminjaman",
-      donation: "Donasi",
+      donation: "Dukungan",
     },
     sent: "Terkirim",
     donationStates: {
@@ -74,16 +74,16 @@ const id = {
     terms: "Syarat dan Ketentuan",
     documents: "Dokumen Organisasi",
     sponsorship: "Sponsor",
-    donate: "Donasi",
+    donate: "Dukung Kami",
     inventory: "Inventaris",
     opportunities: "Peluang",
     universities: "Universitas",
     privacy: "Kebijakan Privasi",
   },
   home: {
-    title: "PPIDK Asia-Oseania",
+    title: "PPIDK Asia dan Oseania",
     tagline:
-      "PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA — rumah bersama PPI Negara di kawasan Asia dan Oseania.",
+      "PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA — rumah bersama PPI Negara di kawasan Asia dan Oseania.",
     purposeHeading: "Tentang situs ini",
     purpose:
       "Situs ini memuat berita, acara, galeri, dan peta PPI Negara di kawasan Asia-Oseania. Anggota dapat membuat akun untuk mendaftar acara dan mengelola profilnya; pengurus memakai akun yang sama untuk mengelola konten.",
@@ -107,13 +107,17 @@ const id = {
     welcomeQuote:
       "“Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\n\nSed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.”",
     welcomeName: "Lorem Ipsum",
-    welcomeRole: "Sekretaris Jenderal PPIDK Asia-Oseania",
+    welcomeRole: "Sekretaris Jenderal PPIDK Asia dan Oseania",
     sponsorLabel: "Sponsor",
     partnersHeading: "Mitra Kami",
     statutesDescription:
-      "AD/ART merupakan dokumen fundamental organisasi yang memuat Anggaran Dasar (AD) dan Anggaran Rumah Tangga (ART) — landasan hukum dan operasional PPIDK Asia-Oseania.",
+      "AD/ART merupakan dokumen fundamental organisasi yang memuat Anggaran Dasar (AD) dan Anggaran Rumah Tangga (ART) — landasan hukum dan operasional PPIDK Asia dan Oseania.",
     statutesDownload: "Unduh",
     statutesLink: "Tautan",
+    recruitmentHeading: "Pendaftaran Pengurus Dibuka",
+    recruitmentText:
+      "Jadilah bagian dari PPIDK Asia dan Oseania. Daftar sekarang dan ikuti setiap tahap seleksi secara daring.",
+    recruitmentRegister: "Daftar Sekarang",
     slider: {
       previous: "PPI sebelumnya",
       next: "PPI berikutnya",
@@ -133,7 +137,6 @@ const id = {
     latest: "Berita terbaru",
     by: "Oleh",
     allCategories: "Semua",
-    category: "Kategori",
     filter: "Terapkan",
     tagged: "Tag",
     clear: "Hapus filter",
@@ -146,7 +149,6 @@ const id = {
     all: "Lihat semua berita",
     search: "Cari Berita",
     searchPlaceholder: "Cari judul berita…",
-    showing: "Menampilkan {n} berita",
     backToArticles: "Kembali ke Blog & Artikel",
     recentNews: "Berita Terkini",
     tagline:
@@ -164,7 +166,6 @@ const id = {
     upcoming: "Akan datang",
     past: "Sudah lewat",
     allTypes: "Semua",
-    category: "Kategori",
     other: "Lainnya",
     period: "Rentang Waktu",
     allPeriods: "Semua rentang waktu",
@@ -186,7 +187,6 @@ const id = {
     allRegions: "Seluruh Asiania",
     search: "Cari Kegiatan",
     searchPlaceholder: "Cari nama event…",
-    showing: "Menampilkan {n} kegiatan",
     tagline:
       "Menghubungkan warga Indonesia di Asia & Oseania lewat kolaborasi, budaya, dan komunitas.",
     from: "Dari",
@@ -312,7 +312,8 @@ const id = {
       phone: "Telepon",
       instagram: "Instagram",
     },
-    intro: "PPI Negara anggota PPIDK Asia-Oseania. Pilih titik di peta untuk melihat kontaknya.",
+    intro:
+      "PPI Negara anggota PPIDK Asia dan Oseania. Pilih titik di peta untuk melihat kontaknya.",
     count: "PPI Negara",
     label: "Peta PPI Negara di kawasan Asia-Oseania",
     contact: "Narahubung",
@@ -364,7 +365,7 @@ const id = {
   },
   recruitment: {
     title: "Rekrutmen Pengurus",
-    intro: "Open recruitment (Oprec) pengurus PPIDK Asia-Oseania.",
+    intro: "Open recruitment (Oprec) pengurus PPIDK Asia dan Oseania.",
     empty: "Belum ada rekrutmen yang dibuka.",
     open: "Dibuka",
     upcoming: "Segera dibuka",
@@ -499,7 +500,7 @@ const id = {
   verification: {
     title: "Verifikasi Dokumen",
     intro:
-      "Periksa keaslian surat terbitan PPIDK Asia-Oseania: ketik kode verifikasi yang tercetak di bawah kode QR lembarnya.",
+      "Periksa keaslian surat terbitan PPIDK Asia dan Oseania: ketik kode verifikasi yang tercetak di bawah kode QR lembarnya.",
     codeLabel: "Kode verifikasi",
     check: "Periksa",
     badCode: "Kode terdiri dari dua kelompok lima karakter, mis. 8F3KM-QRTVW.",
@@ -507,7 +508,7 @@ const id = {
     notFoundTitle: "Dokumen tidak ditemukan.",
     notFound:
       "Periksa kembali penulisan kodenya. Bila sudah benar, dokumen itu bukan terbitan kami; laporkan ke sekretariat.",
-    valid: "Surat ini asli dan terdaftar pada arsip PPIDK Asia-Oseania.",
+    valid: "Surat ini asli dan terdaftar pada arsip PPIDK Asia dan Oseania.",
     cancelled: "Surat ini sudah dibatalkan dan tidak berlaku lagi sejak",
     cancelReason: "Alasan pembatalan",
     details: "Rincian surat",
@@ -538,7 +539,7 @@ const id = {
     archiveDamaged:
       "Berkas arsip dokumen ini tidak bisa kami berikan: berkas yang tersimpan tidak cocok dengan sidik yang dicatat saat terbit. Hubungi sekretariat.",
     failed: "Gagal memeriksa. Coba lagi sebentar lagi.",
-    certificateValid: "Sertifikat ini asli dan terdaftar pada arsip PPIDK Asia-Oseania.",
+    certificateValid: "Sertifikat ini asli dan terdaftar pada arsip PPIDK Asia dan Oseania.",
     certificateCancelled: "Sertifikat ini sudah dibatalkan dan tidak berlaku lagi sejak",
     certificateDetails: "Rincian sertifikat",
     certificateNumber: "Nomor sertifikat",
@@ -570,11 +571,12 @@ const id = {
     search: "Cari kampus atau kota",
     searchButton: "Cari",
     empty: "Tidak ada kampus yang cocok.",
+    pagination: "Navigasi halaman",
   },
   sponsorship: {
     title: "Sponsor dan Kemitraan",
     intro:
-      "PPIDK Asia-Oseania menjangkau pelajar Indonesia di Asia dan Oseania lewat acara, komunitas, dan media. Bekerja samalah dengan kami.",
+      "PPIDK Asia dan Oseania menjangkau pelajar Indonesia di Asia dan Oseania lewat acara, komunitas, dan media. Bekerja samalah dengan kami.",
     workWithUs:
       "Ingin menjadi sponsor atau mitra? Hubungi sekretariat kami lewat kontak di bagian bawah halaman.",
     empty: "Belum ada sponsor yang ditampilkan untuk periode ini.",
@@ -587,19 +589,19 @@ const id = {
     unknown: "–",
   },
   donate: {
-    title: "Donasi",
+    title: "Dukung Kami",
     intro:
-      "Dukung kegiatan PPIDK Asia-Oseania. Kirim donasimu ke salah satu saluran di bawah, lalu unggah bukti transfernya. Bendahara akan memeriksanya.",
-    signIn: "Masuk untuk berdonasi",
-    noChannels: "Belum ada saluran donasi.",
+      "Dukung kegiatan PPIDK Asia dan Oseania. Kirim dukunganmu ke salah satu saluran di bawah, lalu unggah bukti transfernya. Bendahara akan memeriksanya.",
+    signIn: "Masuk untuk mendukung kami",
+    noChannels: "Belum ada saluran dukungan.",
     channel: "Saluran",
     amount: "Jumlah",
     message: "Pesan (opsional)",
     showName: "Tampilkan namaku di daftar pendukung",
     proof: "Bukti transfer (gambar atau PDF, maksimal 5 MB)",
-    send: "Kirim donasi",
-    sent: "Donasimu sudah kami terima dan menunggu pemeriksaan. Kami akan memberi kabar.",
-    failed: "Donasi belum terkirim. Periksa jumlah dan berkasnya, lalu coba lagi.",
+    send: "Kirim dukungan",
+    sent: "Dukunganmu sudah kami terima dan menunggu pemeriksaan. Kami akan memberi kabar.",
+    failed: "Dukungan belum terkirim. Periksa jumlah dan berkasnya, lalu coba lagi.",
     uploading: "Mengunggah…",
     supporters: "Pendukung kami",
     supportersEmpty: "Belum ada pendukung yang tercatat.",
@@ -608,7 +610,7 @@ const id = {
   opportunities: {
     title: "Peluang",
     intro:
-      "Magang, pekerjaan, kerja sukarela, dan beasiswa yang dibagikan oleh PPIDK Asia-Oseania dan mitranya.",
+      "Magang, pekerjaan, kerja sukarela, dan beasiswa yang dibagikan oleh PPIDK Asia dan Oseania dan mitranya.",
     empty: "Belum ada peluang yang dibuka.",
     emptyArchive: "Belum ada peluang di arsip.",
     type: "Jenis",
@@ -727,7 +729,7 @@ const id = {
   letterArchive: {
     title: "Arsip Surat",
     intro:
-      "Daftar surat PPIDK Asia-Oseania yang sudah terbit dan boleh dilihat umum. Isi tamu terlebih dahulu; daftar terbuka selama satu jam.",
+      "Daftar surat PPIDK Asia dan Oseania yang sudah terbit dan boleh dilihat umum. Isi tamu terlebih dahulu; daftar terbuka selama satu jam.",
     guestIntro:
       "Isi buku tamu untuk membuka arsip. Nama, e-mail dan asal institusimu disimpan selama 12 bulan, hanya terbaca oleh sekretariat, lalu dihapus.",
     nameLabel: "Nama",
@@ -868,9 +870,9 @@ const id = {
     invalid: "Masukkan alamat e-mail yang valid.",
     captchaFailed: "Verifikasi gagal. Muat ulang halaman lalu coba lagi.",
     failed: "Langganan gagal. Coba lagi sebentar lagi.",
-    mailSubject: "Konfirmasi langganan buletin PPIDK Asia-Oseania",
+    mailSubject: "Konfirmasi langganan buletin PPIDK Asia dan Oseania",
     mailBody:
-      "Klik tautan di bawah untuk mengonfirmasi langganan buletin PPIDK Asia-Oseania. Tautan berlaku 48 jam.",
+      "Klik tautan di bawah untuk mengonfirmasi langganan buletin PPIDK Asia dan Oseania. Tautan berlaku 48 jam.",
     mailButton: "Konfirmasi langganan",
     mailIgnore: "Bila kamu tidak mendaftar, abaikan e-mail ini.",
     confirmTitle: "Konfirmasi langganan",
@@ -1066,30 +1068,56 @@ const id = {
   },
   about: {
     title: "Tentang kami",
-    profilHeading: "PROFIL PPIDK ASIA-OSEANIA",
+    profilHeading: "PROFIL PPIDK ASIA DAN OSEANIA",
     profilParagraphs: [
-      "PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA (PPIDK Asia-Oseania) merupakan bagian dari Perhimpunan Pelajar Indonesia Dunia yang berfungsi sebagai wadah koordinasi, komunikasi, dan kolaborasi bagi organisasi Perhimpunan Pelajar Indonesia di negara-negara kawasan Asia-Oseania. PPIDK Asia-Oseania hadir untuk memperkuat sinergi antarpelajar Indonesia yang sedang menempuh pendidikan di berbagai negara dalam kawasan tersebut.",
-      "Kawasan Asia-Oseania merupakan salah satu kawasan dengan jumlah pelajar Indonesia yang besar dan tersebar di berbagai negara. Keragaman latar belakang akademik, budaya, bahasa, serta pengalaman internasional menjadi potensi penting yang terus dihimpun dan dikembangkan oleh PPIDK Asia-Oseania. Melalui berbagai program pendidikan, pengembangan kapasitas, kajian, kebudayaan, media, kewirausahaan, serta hubungan antarlembaga, PPIDK Asia-Oseania berupaya menghadirkan kontribusi nyata bagi pelajar Indonesia dan pembangunan bangsa. PPIDK Asia-Oseania saat ini menaungi 16 PPI Negara. Setiap PPI Negara menjadi wadah bagi pelajar Indonesia untuk memperoleh dukungan akademik dan nonakademik, membangun jejaring, mempererat persaudaraan, serta memperkuat identitas kebangsaan selama menempuh pendidikan di luar negeri.",
+      "PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA (PPIDK Asia dan Oseania) merupakan bagian dari Perhimpunan Pelajar Indonesia Dunia yang berfungsi sebagai wadah koordinasi, komunikasi, dan kolaborasi bagi organisasi Perhimpunan Pelajar Indonesia di negara-negara kawasan Asia-Oseania. PPIDK Asia dan Oseania hadir untuk memperkuat sinergi antarpelajar Indonesia yang sedang menempuh pendidikan di berbagai negara dalam kawasan tersebut.",
+      "Kawasan Asia-Oseania merupakan salah satu kawasan dengan jumlah pelajar Indonesia yang besar dan tersebar di berbagai negara. Keragaman latar belakang akademik, budaya, bahasa, serta pengalaman internasional menjadi potensi penting yang terus dihimpun dan dikembangkan oleh PPIDK Asia dan Oseania. Melalui berbagai program pendidikan, pengembangan kapasitas, kajian, kebudayaan, media, kewirausahaan, serta hubungan antarlembaga, PPIDK Asia dan Oseania berupaya menghadirkan kontribusi nyata bagi pelajar Indonesia dan pembangunan bangsa. PPIDK Asia dan Oseania saat ini menaungi 16 PPI Negara. Setiap PPI Negara menjadi wadah bagi pelajar Indonesia untuk memperoleh dukungan akademik dan nonakademik, membangun jejaring, mempererat persaudaraan, serta memperkuat identitas kebangsaan selama menempuh pendidikan di luar negeri.",
     ],
     kolaborasiHeading: "Kolaborasi ASIANIA",
     kolaborasiParagraphs: [
       'Nama "Kolaborasi" dipilih sebagai identitas kerja. Ia merepresentasikan cara kabinet ini memandang peran PPIDK Asiania: sebagai simpul penghubung antara PPI Dunia dan PPI negara, dan sebaliknya, serta antar-PPI negara di seluruh kawasan Asia-Oseania, kawasan dengan keunikan, keragaman negara, latar belakang akademik, kompetensi, dan perspektif yang luas.',
       'Nama "Asiania" menegaskan identitas kolektif kawasan, bahwa keunikan dan keragaman bukanlah penghalang untuk berjalan bersama, melainkan justru sumber kekuatan, sepan-jang seluruh elemen terhubung oleh tujuan yang sama.',
-      "Kolaborasi Asiania bukan sekadar nama yang dipilih untuk mengisi struktur administratif kepengurusan. Nama ini lahir dari sebuah keyakinan mendasar: bahwa PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA (PPIDK Asiania) bukanlah forum koordinasi semata, melainkan sebuah ekosistem, tempat gagasan bertemu kesempatan, pengalaman bertemu dengan kolaborasi, dan diaspora Indonesia tumbuh menjadi kekuatan yang memberi dampak.",
+      "Kolaborasi Asiania bukan sekadar nama yang dipilih untuk mengisi struktur administratif kepengurusan. Nama ini lahir dari sebuah keyakinan mendasar: bahwa PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA (PPIDK Asiania) bukanlah forum koordinasi semata, melainkan sebuah ekosistem, tempat gagasan bertemu kesempatan, pengalaman bertemu dengan kolaborasi, dan diaspora Indonesia tumbuh menjadi kekuatan yang memberi dampak.",
     ],
     visionHeading: "VISI",
     visionDefault:
-      "Mewujudkan PPIDK Asia-Oseania sebagai katalisator inklusif dan progresif yang mempererat sinergi diaspora Indonesia melalui inovasi digital dan kolaborasi strategis yang berdampak nyata.",
+      "Mewujudkan PPIDK Asia dan Oseania sebagai katalisator inklusif dan progresif yang mempererat sinergi diaspora Indonesia melalui inovasi digital dan kolaborasi strategis yang berdampak nyata.",
     missionHeading: "MISI",
     missionDefault: [
-      "A—Accelerate Collaboration: Mewujudkan jejaring kolaborasi yang kuat, sistematis, dan berkesinambungan antar-PPI Negara di kawasan Asia-Oseania sebagai ruang pertukaran gagasan, pengalaman, dan potensi sebagai identitas gerakan bersama PPIDK Asia-Oseania melalui semangat #kolaborASIANIA.",
-      "K—Knit Strategic Partnership: Memperkuat peran PPIDK Asia-Oseania sebagai penghubung strategis antara PPI Negara, PPI Dunia, dan diaspora Indonesia di tingkat regional maupun global.",
+      "A—Accelerate Collaboration: Mewujudkan jejaring kolaborasi yang kuat, sistematis, dan berkesinambungan antar-PPI Negara di kawasan Asia-Oseania sebagai ruang pertukaran gagasan, pengalaman, dan potensi sebagai identitas gerakan bersama PPIDK Asia dan Oseania melalui semangat #kolaborASIANIA.",
+      "K—Knit Strategic Partnership: Memperkuat peran PPIDK Asia dan Oseania sebagai penghubung strategis antara PPI Negara, PPI Dunia, dan diaspora Indonesia di tingkat regional maupun global.",
       "S—Spark Innovation: Menghadirkan program-program yang bersifat solutif, inovatif, dan aplikatif untuk memperluas manfaat organisasi bagi diaspora, masyarakat Indonesia, serta jejaring internasional.",
       "I—Inspire Impact: Mengoptimalkan ruang digital, diplomasi, pengabdian, dan pengembangan kapasitas sebagai instrumen utama dalam memperkuat citra dan kontribusi diaspora Indonesia.",
     ],
     structureHeading: "Struktur organisasi",
+    // Placeholder periods: replace year, caption and the picture in public/about with the real archive.
+    historyHeading: "SEJARAH",
+    history: [
+      {
+        year: "20XX/20XX",
+        caption: "PERIODE 1",
+        image: "/about/history-1.svg",
+      },
+      {
+        year: "20XX/20XX",
+        caption: "PERIODE 2",
+        image: "/about/history-2.svg",
+      },
+      {
+        year: "20XX/20XX",
+        caption: "PERIODE 3",
+        image: "/about/history-3.svg",
+      },
+      {
+        year: "20XX/20XX",
+        caption: "PERIODE 4",
+        image: "/about/history-4.svg",
+      },
+    ],
     statutesHeading: "Anggaran Dasar & Rumah Tangga",
     chaptersLabel: "PPI Negara",
+    countriesHeading: "PPI Negara",
+    countriesRegion: "di Asia dan Oseania",
     scrollCue: "Gulir untuk menjelajah",
     structure:
       "Kepengurusan disusun per periode. Visi, misi, dan susunan pengurus periode berjalan ditampilkan di sini setelah ditetapkan.",
@@ -1098,19 +1126,19 @@ const id = {
     title: "Syarat dan Ketentuan",
     updated: "Terakhir diperbarui",
     intro:
-      "Syarat dan Ketentuan ini mengatur akses dan penggunaan situs web serta layanan digital PPIDK Asia-Oseania, termasuk akun anggota, pendaftaran acara, pendaftaran pengurus, formulir, buletin, donasi, peminjaman inventaris, arsip surat, serta verifikasi dokumen dan sertifikat (“Layanan”). Dengan membuat akun atau menggunakan Layanan, Anda menyatakan telah membaca, memahami, dan menyetujui ketentuan ini beserta Kebijakan Privasi kami. Bila Anda tidak setuju, mohon tidak menggunakan Layanan.",
+      "Syarat dan Ketentuan ini mengatur akses dan penggunaan situs web serta layanan digital PPIDK Asia dan Oseania, termasuk akun anggota, pendaftaran acara, pendaftaran pengurus, formulir, buletin, donasi, peminjaman inventaris, arsip surat, serta verifikasi dokumen dan sertifikat (“Layanan”). Dengan membuat akun atau menggunakan Layanan, Anda menyatakan telah membaca, memahami, dan menyetujui ketentuan ini beserta Kebijakan Privasi kami. Bila Anda tidak setuju, mohon tidak menggunakan Layanan.",
     sections: [
       {
         heading: "1. Definisi dan ruang lingkup",
         paragraphs: [
-          "“Kami” adalah PPIDK Asia-Oseania (PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA), organisasi nirlaba yang menaungi perhimpunan pelajar Indonesia (PPI Negara) di kawasan Asia-Oseania. “Anda” adalah setiap orang yang mengakses atau menggunakan Layanan. “Pengurus” adalah anggota kepengurusan PPIDK Asia-Oseania atau PPI Negara yang sedang menjabat. “Anggota” adalah pemilik akun yang telah melengkapi profil.",
+          "“Kami” adalah PPIDK Asia dan Oseania (PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA), organisasi nirlaba yang menaungi perhimpunan pelajar Indonesia (PPI Negara) di kawasan Asia-Oseania. “Anda” adalah setiap orang yang mengakses atau menggunakan Layanan. “Pengurus” adalah anggota kepengurusan PPIDK Asia dan Oseania atau PPI Negara yang sedang menjabat. “Anggota” adalah pemilik akun yang telah melengkapi profil.",
           "Ketentuan ini berlaku untuk seluruh halaman dan fitur di situs ini. Toko daring yang tertaut di bagian bawah situs memakai akun yang sama, tetapi dapat memiliki ketentuan tambahan yang ditampilkan pada layanan tersebut.",
         ],
       },
       {
         heading: "2. Kelayakan dan usia",
         paragraphs: [
-          "Siapa pun boleh membaca halaman publik tanpa akun. Akun ditujukan bagi pelajar dan mahasiswa Indonesia di kawasan Asia-Oseania, pengurus PPIDK Asia-Oseania dan PPI Negara, serta pihak yang kami undang untuk keperluan tertentu. Anda harus berusia sekurang-kurangnya 15 tahun untuk membuat akun. Kami berhak menolak, menangguhkan, atau menutup akun yang tidak memenuhi persyaratan tersebut.",
+          "Siapa pun boleh membaca halaman publik tanpa akun. Akun ditujukan bagi pelajar dan mahasiswa Indonesia di kawasan Asia-Oseania, pengurus PPIDK Asia dan Oseania dan PPI Negara, serta pihak yang kami undang untuk keperluan tertentu. Anda harus berusia sekurang-kurangnya 15 tahun untuk membuat akun. Kami berhak menolak, menangguhkan, atau menutup akun yang tidak memenuhi persyaratan tersebut.",
         ],
       },
       {
@@ -1189,7 +1217,7 @@ const id = {
       {
         heading: "14. Hak kekayaan intelektual",
         paragraphs: [
-          "Berita, foto, logo, desain, perangkat lunak, dan materi lain di situs ini dimiliki PPIDK Asia-Oseania atau pemberi lisensinya dan dilindungi hukum. Anda boleh membaca, membagikan tautan, dan mengutip secukupnya dengan menyebut sumber untuk keperluan nonkomersial. Penggunaan lain, termasuk pemakaian nama, logo, atau foto kegiatan, memerlukan izin tertulis dari kami. Logo mitra dan sponsor adalah milik masing-masing pemiliknya.",
+          "Berita, foto, logo, desain, perangkat lunak, dan materi lain di situs ini dimiliki PPIDK Asia dan Oseania atau pemberi lisensinya dan dilindungi hukum. Anda boleh membaca, membagikan tautan, dan mengutip secukupnya dengan menyebut sumber untuk keperluan nonkomersial. Penggunaan lain, termasuk pemakaian nama, logo, atau foto kegiatan, memerlukan izin tertulis dari kami. Logo mitra dan sponsor adalah milik masing-masing pemiliknya.",
         ],
       },
       {
@@ -1231,7 +1259,7 @@ const id = {
       {
         heading: "21. Kontak",
         paragraphs: [
-          "Pertanyaan, keluhan, atau laporan penyalahgunaan dapat disampaikan melalui kanal resmi PPIDK Asia-Oseania yang tercantum di bagian bawah situs ini.",
+          "Pertanyaan, keluhan, atau laporan penyalahgunaan dapat disampaikan melalui kanal resmi PPIDK Asia dan Oseania yang tercantum di bagian bawah situs ini.",
         ],
       },
     ] satisfies Section[],
@@ -1240,12 +1268,12 @@ const id = {
     title: "Kebijakan Privasi",
     updated: "Terakhir diperbarui",
     intro:
-      "Kebijakan Privasi ini menjelaskan bagaimana PPIDK Asia-Oseania (“kami”) mengumpulkan, menggunakan, membagikan, menyimpan, dan melindungi data pribadi Anda saat memakai situs web dan layanan digital kami, serta hak Anda atas data tersebut. Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi dan peraturan terkait. Situs ini dikelola secara nirlaba: tidak ada iklan, dan data Anda tidak pernah diperjualbelikan.",
+      "Kebijakan Privasi ini menjelaskan bagaimana PPIDK Asia dan Oseania (“kami”) mengumpulkan, menggunakan, membagikan, menyimpan, dan melindungi data pribadi Anda saat memakai situs web dan layanan digital kami, serta hak Anda atas data tersebut. Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi dan peraturan terkait. Situs ini dikelola secara nirlaba: tidak ada iklan, dan data Anda tidak pernah diperjualbelikan.",
     sections: [
       {
         heading: "1. Pengendali data dan ruang lingkup",
         paragraphs: [
-          "Pengendali data pribadi adalah PPIDK Asia-Oseania. Kebijakan ini berlaku untuk situs web ini dan seluruh layanan yang memakai akun yang sama: profil anggota, pendaftaran acara dan presensi, pendaftaran pengurus, formulir publik, buletin, donasi, peminjaman inventaris, arsip surat, pengambilan dan verifikasi sertifikat, serta layanan WhatsApp kami.",
+          "Pengendali data pribadi adalah PPIDK Asia dan Oseania. Kebijakan ini berlaku untuk situs web ini dan seluruh layanan yang memakai akun yang sama: profil anggota, pendaftaran acara dan presensi, pendaftaran pengurus, formulir publik, buletin, donasi, peminjaman inventaris, arsip surat, pengambilan dan verifikasi sertifikat, serta layanan WhatsApp kami.",
           "Toko daring yang tertaut di situs ini memakai akun yang sama, sedangkan data pesanan dan pembayarannya diproses sesuai informasi yang ditampilkan saat pemesanan. Situs dan layanan pihak ketiga yang tertaut dari situs ini memiliki kebijakan privasinya sendiri.",
         ],
       },
@@ -1330,7 +1358,7 @@ const id = {
         heading: "12. Hak Anda",
         paragraphs: [
           "Berdasarkan Undang-Undang Pelindungan Data Pribadi, Anda berhak memperoleh informasi tentang pemrosesan data Anda; mengakses dan memperoleh salinan data; memperbarui atau memperbaiki data; meminta penghapusan atau pemusnahan data; menarik persetujuan; membatasi pemrosesan; mengajukan keberatan atas keputusan yang semata-mata berdasarkan pemrosesan otomatis; memperoleh data dalam format yang lazim dipakai; dan menuntut ganti rugi atas pelanggaran pemrosesan data pribadi Anda.",
-          "Sebagian besar hak dapat Anda jalankan sendiri: ubah data di pengaturan profil dan akun, tutup akun, berhenti berlangganan buletin lewat tautan di email, dan cabut akses Google kapan saja di pengaturan akun Google Anda. Untuk permintaan lain, hubungi kami melalui kanal resmi PPIDK Asia-Oseania. Kami dapat meminta bukti identitas dan akan menanggapi dalam waktu wajar sesuai ketentuan hukum. Anda juga berhak mengajukan pengaduan kepada kami atau kepada otoritas pelindungan data pribadi yang berwenang.",
+          "Sebagian besar hak dapat Anda jalankan sendiri: ubah data di pengaturan profil dan akun, tutup akun, berhenti berlangganan buletin lewat tautan di email, dan cabut akses Google kapan saja di pengaturan akun Google Anda. Untuk permintaan lain, hubungi kami melalui kanal resmi PPIDK Asia dan Oseania. Kami dapat meminta bukti identitas dan akan menanggapi dalam waktu wajar sesuai ketentuan hukum. Anda juga berhak mengajukan pengaduan kepada kami atau kepada otoritas pelindungan data pribadi yang berwenang.",
         ],
       },
       {
@@ -1348,7 +1376,7 @@ const id = {
       {
         heading: "15. Kontak",
         paragraphs: [
-          "Pertanyaan, permintaan penggunaan hak, atau pengaduan terkait data pribadi dapat disampaikan melalui kanal resmi PPIDK Asia-Oseania yang tercantum di bagian bawah situs ini.",
+          "Pertanyaan, permintaan penggunaan hak, atau pengaduan terkait data pribadi dapat disampaikan melalui kanal resmi PPIDK Asia dan Oseania yang tercantum di bagian bawah situs ini.",
         ],
       },
     ] satisfies Section[],
@@ -1375,7 +1403,7 @@ const id = {
 export type Dictionary = typeof id;
 
 const en: Dictionary = {
-  siteName: "PPIDK Asia-Oseania",
+  siteName: "PPIDK Asia dan Oseania",
   nav: {
     label: "Main navigation",
     menu: "Menu",
@@ -1406,7 +1434,7 @@ const en: Dictionary = {
       form: "Form",
       opportunity: "Opportunity",
       loan: "Loan",
-      donation: "Donation",
+      donation: "Support",
     },
     sent: "Sent",
     donationStates: {
@@ -1432,14 +1460,14 @@ const en: Dictionary = {
     terms: "Terms of Use",
     documents: "Organisation documents",
     sponsorship: "Sponsors",
-    donate: "Donate",
+    donate: "Support Us",
     inventory: "Inventory",
     opportunities: "Opportunities",
     universities: "Universities",
     privacy: "Privacy Policy",
   },
   home: {
-    title: "PPIDK Asia-Oseania",
+    title: "PPIDK Asia dan Oseania",
     tagline:
       "The Indonesian Students' Association in Asia-Oceania — home of the national Indonesian student associations (PPI) across Asia and Oceania.",
     purposeHeading: "About this website",
@@ -1469,9 +1497,13 @@ const en: Dictionary = {
     sponsorLabel: "Sponsors",
     partnersHeading: "Our Partners",
     statutesDescription:
-      "The AD/ART is the organisation's fundamental document, holding the Articles of Association (AD) and the Bylaws (ART) — the legal and operational foundation of PPIDK Asia-Oseania.",
+      "The AD/ART is the organisation's fundamental document, holding the Articles of Association (AD) and the Bylaws (ART) — the legal and operational foundation of PPIDK Asia dan Oseania.",
     statutesDownload: "Download",
     statutesLink: "Link",
+    recruitmentHeading: "Recruitment Is Open",
+    recruitmentText:
+      "Become part of PPIDK Asia dan Oseania. Register now and follow every step of the selection online.",
+    recruitmentRegister: "Register Now",
     slider: {
       previous: "Previous PPI",
       next: "Next PPI",
@@ -1491,7 +1523,6 @@ const en: Dictionary = {
     latest: "Latest news",
     by: "By",
     allCategories: "All",
-    category: "Category",
     filter: "Apply",
     tagged: "Tag",
     clear: "Clear filters",
@@ -1504,7 +1535,6 @@ const en: Dictionary = {
     all: "See all news",
     search: "Search news",
     searchPlaceholder: "Search news titles…",
-    showing: "Showing {n} news",
     backToArticles: "Back to Blog & Articles",
     recentNews: "Recent News",
     tagline:
@@ -1522,7 +1552,6 @@ const en: Dictionary = {
     upcoming: "Upcoming",
     past: "Past",
     allTypes: "All",
-    category: "Category",
     other: "Others",
     period: "Date Range",
     allPeriods: "Any date range",
@@ -1544,7 +1573,6 @@ const en: Dictionary = {
     allRegions: "All regions",
     search: "Search",
     searchPlaceholder: "Search activities…",
-    showing: "Showing {n} activities",
     tagline:
       "Connecting Indonesians across Asia & Oceania through collaboration, culture, and community.",
     from: "From",
@@ -1670,7 +1698,7 @@ const en: Dictionary = {
       instagram: "Instagram",
     },
     intro:
-      "The national associations (PPI) in PPIDK Asia-Oseania. Select a point on the map to see their contacts.",
+      "The national associations (PPI) in PPIDK Asia dan Oseania. Select a point on the map to see their contacts.",
     count: "national associations",
     label: "Map of the PPI national associations in Asia-Oceania",
     contact: "Contact person",
@@ -1857,7 +1885,7 @@ const en: Dictionary = {
   verification: {
     title: "Document Verification",
     intro:
-      "Check that a letter was issued by PPIDK Asia-Oseania: type the verification code printed under the QR code on the letter.",
+      "Check that a letter was issued by PPIDK Asia dan Oseania: type the verification code printed under the QR code on the letter.",
     codeLabel: "Verification code",
     check: "Check",
     badCode: "A code is two groups of five characters, e.g. 8F3KM-QRTVW.",
@@ -1865,7 +1893,7 @@ const en: Dictionary = {
     notFoundTitle: "Document not found.",
     notFound:
       "Check how the code is written. If it is right, the document was not issued by us; please report it to the secretariat.",
-    valid: "This letter is authentic and registered in the PPIDK Asia-Oseania archive.",
+    valid: "This letter is authentic and registered in the PPIDK Asia dan Oseania archive.",
     cancelled: "This letter was cancelled and is no longer valid since",
     cancelReason: "Reason",
     details: "Letter details",
@@ -1896,7 +1924,7 @@ const en: Dictionary = {
     archiveDamaged:
       "We cannot give out this document's archived file: the stored file no longer matches the fingerprint recorded at issue. Please contact the secretariat.",
     failed: "Could not check. Try again in a moment.",
-    certificateValid: "This certificate is genuine and on record at PPIDK Asia-Oseania.",
+    certificateValid: "This certificate is genuine and on record at PPIDK Asia dan Oseania.",
     certificateCancelled: "This certificate was cancelled and is no longer valid since",
     certificateDetails: "Certificate details",
     certificateNumber: "Certificate number",
@@ -1928,11 +1956,12 @@ const en: Dictionary = {
     search: "Search campus or city",
     searchButton: "Search",
     empty: "No campus matches.",
+    pagination: "Page navigation",
   },
   sponsorship: {
-    title: "Sponsors and partners",
+    title: "Sponsors & Partner",
     intro:
-      "PPIDK Asia-Oseania reaches Indonesian students across Asia and Oceania through events, communities and media. Work with us.",
+      "PPIDK Asia dan Oseania reaches Indonesian students across Asia and Oceania through events, communities and media. Work with us.",
     workWithUs:
       "Want to sponsor or partner with us? Reach our secretariat through the contact details at the bottom of the page.",
     empty: "No sponsors are shown for this period yet.",
@@ -1945,19 +1974,19 @@ const en: Dictionary = {
     unknown: "–",
   },
   donate: {
-    title: "Donate",
+    title: "Support Us",
     intro:
-      "Support the work of PPIDK Asia-Oceania. Send your donation to one of the channels below, then upload the proof of transfer. The treasurer will check it.",
-    signIn: "Sign in to donate",
-    noChannels: "There are no donation channels yet.",
+      "Support the work of PPIDK Asia-Oceania. Send your support to one of the channels below, then upload the proof of transfer. The treasurer will check it.",
+    signIn: "Sign in to support us",
+    noChannels: "There are no support channels yet.",
     channel: "Channel",
     amount: "Amount",
     message: "Message (optional)",
     showName: "Show my name in the list of supporters",
     proof: "Proof of transfer (image or PDF, up to 5 MB)",
-    send: "Send donation",
-    sent: "We received your donation and it is waiting to be checked. We will let you know.",
-    failed: "The donation was not sent. Check the amount and the file, then try again.",
+    send: "Send support",
+    sent: "We received your support and it is waiting to be checked. We will let you know.",
+    failed: "Your support was not sent. Check the amount and the file, then try again.",
     uploading: "Uploading…",
     supporters: "Our supporters",
     supportersEmpty: "No supporters yet.",
@@ -2085,7 +2114,7 @@ const en: Dictionary = {
   letterArchive: {
     title: "Letter archive",
     intro:
-      "Issued PPIDK Asia-Oseania letters that are open to the public. Sign the guest book first; the list stays open for one hour.",
+      "Issued PPIDK Asia dan Oseania letters that are open to the public. Sign the guest book first; the list stays open for one hour.",
     guestIntro:
       "Sign the guest book to open the archive. Your name, e-mail and institution are kept for 12 months, only the secretariat can read them, then they are deleted.",
     nameLabel: "Name",
@@ -2226,9 +2255,9 @@ const en: Dictionary = {
     invalid: "Enter a valid e-mail address.",
     captchaFailed: "Verification failed. Reload the page and try again.",
     failed: "Subscribing failed. Please try again shortly.",
-    mailSubject: "Confirm your PPIDK Asia-Oseania newsletter subscription",
+    mailSubject: "Confirm your PPIDK Asia dan Oseania newsletter subscription",
     mailBody:
-      "Click the link below to confirm your subscription to the PPIDK Asia-Oseania newsletter. The link works for 48 hours.",
+      "Click the link below to confirm your subscription to the PPIDK Asia dan Oseania newsletter. The link works for 48 hours.",
     mailButton: "Confirm subscription",
     mailIgnore: "If you did not sign up, ignore this e-mail.",
     confirmTitle: "Confirm subscription",
@@ -2446,8 +2475,34 @@ const en: Dictionary = {
       "I—Inspire Impact: making the most of digital spaces, diplomacy, service and capacity building as the main instruments for strengthening the image and contribution of the Indonesian diaspora.",
     ],
     structureHeading: "Organisation structure",
+    // Placeholder periods: replace year, caption and the picture in public/about with the real archive.
+    historyHeading: "HISTORY",
+    history: [
+      {
+        year: "20XX/20XX",
+        caption: "PERIOD 1",
+        image: "/about/history-1.svg",
+      },
+      {
+        year: "20XX/20XX",
+        caption: "PERIOD 2",
+        image: "/about/history-2.svg",
+      },
+      {
+        year: "20XX/20XX",
+        caption: "PERIOD 3",
+        image: "/about/history-3.svg",
+      },
+      {
+        year: "20XX/20XX",
+        caption: "PERIOD 4",
+        image: "/about/history-4.svg",
+      },
+    ],
     statutesHeading: "Articles of Association & Bylaws",
     chaptersLabel: "national associations",
+    countriesHeading: "PPI Country",
+    countriesRegion: "in Asia and Oceania",
     scrollCue: "Scroll to explore",
     structure:
       "The board is formed per period. The vision, mission and board of the current period appear here once they are set.",
@@ -2456,19 +2511,19 @@ const en: Dictionary = {
     title: "Terms and Conditions",
     updated: "Last updated",
     intro:
-      "These Terms and Conditions govern access to and use of the website and digital services of PPIDK Asia-Oseania, including member accounts, event registration, officer recruitment, forms, the newsletter, donations, inventory loans, the letter archive, and document and certificate verification (the “Services”). By creating an account or using the Services, you confirm that you have read, understood and agreed to these terms and to our Privacy Policy. If you do not agree, please do not use the Services.",
+      "These Terms and Conditions govern access to and use of the website and digital services of PPIDK Asia dan Oseania, including member accounts, event registration, officer recruitment, forms, the newsletter, donations, inventory loans, the letter archive, and document and certificate verification (the “Services”). By creating an account or using the Services, you confirm that you have read, understood and agreed to these terms and to our Privacy Policy. If you do not agree, please do not use the Services.",
     sections: [
       {
         heading: "1. Definitions and scope",
         paragraphs: [
-          "“We” means PPIDK Asia-Oseania (the Indonesian Students' Association in Asia-Oceania), a non-profit organisation that is home to the national Indonesian student associations (PPI) in Asia-Oceania. “You” means anyone who accesses or uses the Services. “Officers” are the members of the board of PPIDK Asia-Oseania or of a national association who are currently in office. “Members” are account holders who have completed their profile.",
+          "“We” means PPIDK Asia dan Oseania (the Indonesian Students' Association in Asia-Oceania), a non-profit organisation that is home to the national Indonesian student associations (PPI) in Asia-Oceania. “You” means anyone who accesses or uses the Services. “Officers” are the members of the board of PPIDK Asia dan Oseania or of a national association who are currently in office. “Members” are account holders who have completed their profile.",
           "These terms apply to every page and feature of this website. The online store linked at the bottom of the site uses the same account but may have additional terms shown on that service.",
         ],
       },
       {
         heading: "2. Eligibility and age",
         paragraphs: [
-          "Anyone may read the public pages without an account. Accounts are meant for Indonesian students in Asia-Oceania, officers of PPIDK Asia-Oseania and the national associations, and people we invite for a specific purpose. You must be at least 15 years old to create an account. We may refuse, suspend or close an account that does not meet these requirements.",
+          "Anyone may read the public pages without an account. Accounts are meant for Indonesian students in Asia-Oceania, officers of PPIDK Asia dan Oseania and the national associations, and people we invite for a specific purpose. You must be at least 15 years old to create an account. We may refuse, suspend or close an account that does not meet these requirements.",
         ],
       },
       {
@@ -2547,7 +2602,7 @@ const en: Dictionary = {
       {
         heading: "14. Intellectual property",
         paragraphs: [
-          "News, photos, logos, designs, software and other material on this website belong to PPIDK Asia-Oseania or its licensors and are protected by law. You may read them, share links and quote reasonably with attribution for non-commercial purposes. Any other use, including use of our name, logo or event photos, needs our written permission. Partner and sponsor logos belong to their respective owners.",
+          "News, photos, logos, designs, software and other material on this website belong to PPIDK Asia dan Oseania or its licensors and are protected by law. You may read them, share links and quote reasonably with attribution for non-commercial purposes. Any other use, including use of our name, logo or event photos, needs our written permission. Partner and sponsor logos belong to their respective owners.",
         ],
       },
       {
@@ -2589,7 +2644,7 @@ const en: Dictionary = {
       {
         heading: "21. Contact",
         paragraphs: [
-          "Questions, complaints or reports of misuse can be sent through the official PPIDK Asia-Oseania channels listed at the bottom of this website.",
+          "Questions, complaints or reports of misuse can be sent through the official PPIDK Asia dan Oseania channels listed at the bottom of this website.",
         ],
       },
     ],
@@ -2598,12 +2653,12 @@ const en: Dictionary = {
     title: "Privacy Policy",
     updated: "Last updated",
     intro:
-      "This Privacy Policy explains how PPIDK Asia-Oseania (“we”) collects, uses, shares, stores and protects your personal data when you use our website and digital services, and what rights you have over that data. We process personal data in accordance with Indonesian Law No. 27 of 2022 on Personal Data Protection and related regulations. The website is run on a non-profit basis: there are no ads and your data is never sold.",
+      "This Privacy Policy explains how PPIDK Asia dan Oseania (“we”) collects, uses, shares, stores and protects your personal data when you use our website and digital services, and what rights you have over that data. We process personal data in accordance with Indonesian Law No. 27 of 2022 on Personal Data Protection and related regulations. The website is run on a non-profit basis: there are no ads and your data is never sold.",
     sections: [
       {
         heading: "1. Data controller and scope",
         paragraphs: [
-          "The personal data controller is PPIDK Asia-Oseania. This policy applies to this website and to every service that uses the same account: the member profile, event registration and attendance, officer recruitment, public forms, the newsletter, donations, inventory loans, the letter archive, certificate pickup and verification, and our WhatsApp services.",
+          "The personal data controller is PPIDK Asia dan Oseania. This policy applies to this website and to every service that uses the same account: the member profile, event registration and attendance, officer recruitment, public forms, the newsletter, donations, inventory loans, the letter archive, certificate pickup and verification, and our WhatsApp services.",
           "The online store linked on this website uses the same account, while its order and payment data are handled as described when you order. Third-party sites and services linked from this website have their own privacy policies.",
         ],
       },
@@ -2688,7 +2743,7 @@ const en: Dictionary = {
         heading: "12. Your rights",
         paragraphs: [
           "Under the Personal Data Protection Law, you have the right to be informed about how your data is processed; to access and obtain a copy of your data; to update or correct it; to ask for its deletion or destruction; to withdraw consent; to restrict processing; to object to decisions based solely on automated processing; to obtain your data in a commonly used format; and to claim compensation for violations in the processing of your personal data.",
-          "You can exercise most rights yourself: change your data in your profile and account settings, close your account, unsubscribe from the newsletter through the link in the e-mail, and revoke Google access at any time in your Google account settings. For other requests, contact us through the official PPIDK Asia-Oseania channels. We may ask for proof of identity and will respond within a reasonable time in line with the law. You may also complain to us or to the competent personal data protection authority.",
+          "You can exercise most rights yourself: change your data in your profile and account settings, close your account, unsubscribe from the newsletter through the link in the e-mail, and revoke Google access at any time in your Google account settings. For other requests, contact us through the official PPIDK Asia dan Oseania channels. We may ask for proof of identity and will respond within a reasonable time in line with the law. You may also complain to us or to the competent personal data protection authority.",
         ],
       },
       {
@@ -2706,7 +2761,7 @@ const en: Dictionary = {
       {
         heading: "15. Contact",
         paragraphs: [
-          "Questions, requests to exercise your rights, or complaints about personal data can be sent through the official PPIDK Asia-Oseania channels listed at the bottom of this website.",
+          "Questions, requests to exercise your rights, or complaints about personal data can be sent through the official PPIDK Asia dan Oseania channels listed at the bottom of this website.",
         ],
       },
     ],

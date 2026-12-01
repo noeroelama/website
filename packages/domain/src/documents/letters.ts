@@ -340,10 +340,10 @@ export function deskLabel(
   unitName: string | null,
   period?: Parameters<typeof deskTitle>[0],
 ): string {
-  if (desk === "coordinator") return `${deskTitle(period, "coordinator")} PPIDK Asia-Oseania`;
+  if (desk === "coordinator") return `${deskTitle(period, "coordinator")} PPIDK Asia dan Oseania`;
   return type.requiresCoordinator
-    ? `${deskTitle(period, "signer")} PPIDK Asia-Oseania`
-    : (unitName ?? "PPIDK Asia-Oseania");
+    ? `${deskTitle(period, "signer")} PPIDK Asia dan Oseania`
+    : (unitName ?? "PPIDK Asia dan Oseania");
 }
 
 export function letterCanonical(letter: Letter, typeCode: string): string {

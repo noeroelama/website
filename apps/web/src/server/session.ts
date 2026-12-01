@@ -33,8 +33,8 @@ const LINKS: Record<LinkKind, { path: string; subject: string; id: string; en: s
   verify: {
     path: "/verify-email",
     subject: "Konfirmasi e-mail / Confirm your e-mail",
-    id: "Buka tautan ini untuk mengonfirmasi e-mail akun PPIDK Asia-Oseania (berlaku 3 hari):",
-    en: "Open this link to confirm the e-mail of your PPIDK Asia-Oseania account (valid 3 days):",
+    id: "Buka tautan ini untuk mengonfirmasi e-mail akun PPIDK Asia dan Oseania (berlaku 3 hari):",
+    en: "Open this link to confirm the e-mail of your PPIDK Asia dan Oseania account (valid 3 days):",
   },
   reset: {
     path: "/reset-password",

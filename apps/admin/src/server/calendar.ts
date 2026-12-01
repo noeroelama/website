@@ -130,13 +130,16 @@ export function createCalendar(deps: CalendarDeps) {
       new Date(now.getTime() - 30 * DAY),
       new Date(now.getTime() + 365 * DAY),
     );
-    return new Response(toIcs(list, { name: "PPIDK Asia-Oseania", baseUrl: deps.adminUrl, now }), {
-      headers: {
-        "Content-Type": "text/calendar; charset=utf-8",
-        "Cache-Control": "private, no-store",
-        "X-Content-Type-Options": "nosniff",
+    return new Response(
+      toIcs(list, { name: "PPIDK Asia dan Oseania", baseUrl: deps.adminUrl, now }),
+      {
+        headers: {
+          "Content-Type": "text/calendar; charset=utf-8",
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
       },
-    });
+    );
   }
 
   const revokeFeed = createGuardedAction({

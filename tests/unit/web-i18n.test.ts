@@ -15,13 +15,13 @@ const at = (value: unknown, path: string): unknown =>
     .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], value);
 
 describe("public site language (ID / EN)", () => {
-  it("Indonesian is the default; only a valid cookie value switches to English", () => {
+  it("English is the default; only a valid cookie value switches to Indonesian", () => {
     expect(LANGUAGES).toEqual(["id", "en"]);
-    expect(languageFrom(undefined)).toBe("id");
+    expect(languageFrom(undefined)).toBe("en");
     expect(languageFrom("en")).toBe("en");
     expect(languageFrom("id")).toBe("id");
-    expect(languageFrom("fr")).toBe("id");
-    expect(languageFrom("EN")).toBe("id");
+    expect(languageFrom("fr")).toBe("en");
+    expect(languageFrom("ID")).toBe("en");
   });
 
   it("both dictionaries have exactly the same keys, and no text is empty", () => {
@@ -49,6 +49,9 @@ describe("public site language (ID / EN)", () => {
       "home.scrollPrevious",
       "home.scrollNext",
       "home.exploreMore",
+      "home.recruitmentHeading",
+      "home.recruitmentText",
+      "home.recruitmentRegister",
       "pages.news",
       "pages.events",
       "pages.gallery",
@@ -125,6 +128,33 @@ describe("legal pages (terms and privacy)", () => {
         : ["event", "donation", "recruitment", "newsletter", "loan", "verification"]) {
         expect(terms, `${lang} terms mention ${word}`).toContain(word);
       }
+    }
+  });
+});
+
+describe("About history periods", () => {
+  it("lists at least two periods; year and picture are the same in both languages", () => {
+    const [id, en] = LANGUAGES.map((lang) => DICTIONARIES[lang].about.history);
+    expect(id?.length).toBeGreaterThanOrEqual(2);
+    expect(en?.map(({ year, image }) => ({ year, image }))).toEqual(
+      id?.map(({ year, image }) => ({ year, image })),
+    );
+  });
+
+  it("every period has its own picture (React key)", () => {
+    for (const lang of LANGUAGES) {
+      const images = DICTIONARIES[lang].about.history.map((period) => period.image);
+      expect(new Set(images).size, lang).toBe(images.length);
+    }
+  });
+});
+
+describe("About PPI Country section", () => {
+  it("has a title and a region line in both languages", () => {
+    for (const lang of LANGUAGES) {
+      const { countriesHeading, countriesRegion } = DICTIONARIES[lang].about;
+      expect(countriesHeading, lang).toBeTruthy();
+      expect(countriesRegion, lang).toBeTruthy();
     }
   });
 });

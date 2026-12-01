@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import Form from "next/form";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { PageHero } from "@/components/page-hero";
 import { EventCards } from "@/components/event-cards";
 import { FieldIcon } from "@/components/site-field-icon";
 import { SitePager } from "@/components/site-pager";
@@ -22,16 +25,9 @@ export const metadata: Metadata = { title: "Events" };
 
 export default function EventsPage({ searchParams }: PageProps<"/events">) {
   return (
-    <main className="site-lists site-lists--events">
+    <main className="site-lists site-lists--news site-lists--dark">
+      <Localized render={(t) => <PageHero title={t.pages.events} cue={t.about.scrollCue} />} />
       <div className="site-lists__inner">
-        <Localized
-          render={(t) => (
-            <>
-              <h1 className="site-lists__title">{t.pages.events}</h1>
-              <p className="site-lists__tagline">{t.events.tagline}</p>
-            </>
-          )}
-        />
         <Suspense fallback={<CardsSkeleton bar />}>
           <EventList searchParams={searchParams} />
         </Suspense>
@@ -46,7 +42,7 @@ async function EventList({ searchParams }: Pick<PageProps<"/events">, "searchPar
   const t = DICTIONARIES[language];
   const all = await publicEvents();
   const regions = regionsOf(all);
-  const { items, count, page, pages } = pageOfEvents(all, query);
+  const { items, page, pages } = pageOfEvents(all, query);
   const filtered =
     query.category !== null ||
     query.q !== null ||
@@ -55,7 +51,7 @@ async function EventList({ searchParams }: Pick<PageProps<"/events">, "searchPar
     query.to !== null;
   return (
     <>
-      <form className="site-lists__bar" action="/events" method="get">
+      <Form className="site-lists__bar" action="/events" scroll={false} key={JSON.stringify(query)}>
         <div className="site-lists__fields">
           <label className="site-lists__field">
             <span className="site-lists__field-label">
@@ -143,19 +139,18 @@ async function EventList({ searchParams }: Pick<PageProps<"/events">, "searchPar
             {t.events.search}
           </button>
         </div>
-        <hr className="site-lists__bar-divider" />
         <div className="site-lists__pills">
-          <span className="site-lists__pills-label">{t.events.category}:</span>
           {EVENT_CATEGORIES.map((category) => {
             const active = (query.category ?? "all") === category;
             const href = active
               ? eventsHref({ ...query, category: null, page: 1 }, 1)
               : eventsHref({ ...query, category, page: 1 }, 1);
             return (
-              <a
+              <Link
                 className="site-lists__pill"
                 aria-current={active ? "true" : undefined}
                 href={href}
+                scroll={false}
                 key={category}
               >
                 {category === "all"
@@ -163,20 +158,16 @@ async function EventList({ searchParams }: Pick<PageProps<"/events">, "searchPar
                   : category === "other"
                     ? t.events.other
                     : t.events.pillTypes[category]}
-              </a>
+              </Link>
             );
           })}
-          <span className="site-lists__count">
-            <FieldIcon name="count" className="site-lists__count-icon" />
-            {t.events.showing.replace("{n}", String(count))}
-          </span>
           {filtered && (
-            <a href="/events" className="site-lists__bar-clear">
+            <Link href="/events" className="site-lists__bar-clear" scroll={false}>
               {t.events.clear}
-            </a>
+            </Link>
           )}
         </div>
-      </form>
+      </Form>
 
       {items.length === 0 ? (
         <p className="site-muted">{t.events.empty}</p>

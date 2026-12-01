@@ -24,14 +24,6 @@ export const BAR_ICONS = {
       <circle cx="7.5" cy="7.5" r="1" />
     </>
   ),
-  count: (
-    <>
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <rect x="14" y="14" width="7" height="7" rx="1" />
-    </>
-  ),
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

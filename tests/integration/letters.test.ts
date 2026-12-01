@@ -435,14 +435,14 @@ describe("letters workflow", () => {
     expect(issued.signers).toEqual([
       {
         name: "koor@example.org",
-        desk: "Sekretaris Jenderal PPIDK Asia-Oseania",
+        desk: "Sekretaris Jenderal PPIDK Asia dan Oseania",
         position: null,
         period: "2026/2027",
         at: clock,
       },
       {
         name: "Rina Sekjen",
-        desk: "Sekretaris Eksekutif PPIDK Asia-Oseania",
+        desk: "Sekretaris Eksekutif PPIDK Asia dan Oseania",
         position: "Sekretaris Jenderal",
         period: "2026/2027",
         at: clock,
@@ -531,8 +531,8 @@ describe("letters workflow", () => {
     fake.docs.set("periods/p2", { name: "2027/2028", desks: desks("Presiden", "Sekjen Baru") });
     const issued = (await letters().get(id)) as Letter;
     expect(issued.signers.map((s) => s.desk)).toEqual([
-      "Ketua Umum PPIDK Asia-Oseania",
-      "Sekretaris Umum PPIDK Asia-Oseania",
+      "Ketua Umum PPIDK Asia dan Oseania",
+      "Sekretaris Umum PPIDK Asia dan Oseania",
     ]);
     const printed = (period: { desks: ReturnType<typeof desks> }) =>
       letterDesks(issued, {
@@ -543,8 +543,8 @@ describe("letters workflow", () => {
         period,
       }).map((d) => [d.label, d.name]);
     expect(printed({ desks: desks("Ketua Umum", "Sekretaris Umum") })).toEqual([
-      ["Ketua Umum PPIDK Asia-Oseania", "koor@example.org"],
-      ["Sekretaris Umum PPIDK Asia-Oseania", "Rina Sekjen"],
+      ["Ketua Umum PPIDK Asia dan Oseania", "koor@example.org"],
+      ["Sekretaris Umum PPIDK Asia dan Oseania", "Rina Sekjen"],
     ]);
   });
 
@@ -767,7 +767,7 @@ describe("letter options (14.1)", () => {
     const stored = (await letters().get(id)) as Letter;
     expect(stored).toMatchObject({
       number: 1,
-      signers: [{ desk: "Sekretaris Jenderal PPIDK Asia-Oseania" }],
+      signers: [{ desk: "Sekretaris Jenderal PPIDK Asia dan Oseania" }],
     });
     expect(stored.verificationCode).toMatch(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/);
     expect(stored.contentDigest).toMatch(/^[0-9a-f]{64}$/);

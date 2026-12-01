@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import Form from "next/form";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { PageHero } from "@/components/page-hero";
 import { AlbumCards } from "@/components/album-cards";
 import { FieldIcon } from "@/components/site-field-icon";
 import { SitePager } from "@/components/site-pager";
@@ -22,16 +25,9 @@ export const metadata: Metadata = { title: "Gallery" };
 
 export default function GalleryPage({ searchParams }: PageProps<"/gallery">) {
   return (
-    <main className="site-lists site-lists--gallery">
+    <main className="site-lists site-lists--news site-lists--dark">
+      <Localized render={(t) => <PageHero title={t.pages.gallery} cue={t.about.scrollCue} />} />
       <div className="site-lists__inner">
-        <Localized
-          render={(t) => (
-            <>
-              <h1 className="site-lists__title">{t.pages.gallery}</h1>
-              <p className="site-lists__tagline">{t.gallery.tagline}</p>
-            </>
-          )}
-        />
         <Suspense fallback={<CardsSkeleton bar />}>
           <AlbumList searchParams={searchParams} />
         </Suspense>
@@ -44,12 +40,17 @@ async function AlbumList({ searchParams }: Pick<PageProps<"/gallery">, "searchPa
   const t = DICTIONARIES[languageFrom((await cookies()).get(LANG_COOKIE)?.value)];
   const query = albumQuery(await searchParams);
   const albums = await publicAlbums();
-  const { items, count, page, pages } = pageOfAlbums(albums, query);
+  const { items, page, pages } = pageOfAlbums(albums, query);
   const filtered =
     query.category !== null || query.q !== null || query.region !== null || query.time !== null;
   return (
     <>
-      <form className="site-lists__bar" action="/gallery" method="get">
+      <Form
+        className="site-lists__bar"
+        action="/gallery"
+        scroll={false}
+        key={JSON.stringify(query)}
+      >
         <div className="site-lists__fields">
           <label className="site-lists__field">
             <span className="site-lists__field-label">
@@ -119,16 +120,15 @@ async function AlbumList({ searchParams }: Pick<PageProps<"/gallery">, "searchPa
             {t.events.search}
           </button>
         </div>
-        <hr className="site-lists__bar-divider" />
         <div className="site-lists__pills">
-          <span className="site-lists__pills-label">{t.events.category}:</span>
           {EVENT_CATEGORIES.map((category) => {
             const active = (query.category ?? "all") === category;
             return (
-              <a
+              <Link
                 className="site-lists__pill"
                 aria-current={active ? "true" : undefined}
                 href={albumsHref({ ...query, category: active ? null : category })}
+                scroll={false}
                 key={category}
               >
                 {category === "all"
@@ -136,20 +136,16 @@ async function AlbumList({ searchParams }: Pick<PageProps<"/gallery">, "searchPa
                   : category === "other"
                     ? t.events.other
                     : t.events.pillTypes[category]}
-              </a>
+              </Link>
             );
           })}
-          <span className="site-lists__count">
-            <FieldIcon name="count" className="site-lists__count-icon" />
-            {t.events.showing.replace("{n}", String(count))}
-          </span>
           {filtered && (
-            <a href="/gallery" className="site-lists__bar-clear">
+            <Link href="/gallery" className="site-lists__bar-clear" scroll={false}>
               {t.events.clear}
-            </a>
+            </Link>
           )}
         </div>
-      </form>
+      </Form>
 
       {items.length === 0 ? (
         <p className="site-muted">{t.gallery.empty}</p>

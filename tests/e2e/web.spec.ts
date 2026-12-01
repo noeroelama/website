@@ -6,19 +6,19 @@ test("web home responds with security headers", async ({ request }) => {
   expect(response.headers()["x-content-type-options"]).toBe("nosniff");
   expect(response.headers()["x-powered-by"]).toBeUndefined();
   const html = await response.text();
-  expect(html).not.toContain("Pemberitahuan data Google");
+  expect(html).not.toContain("Google data notice");
 });
 
 test("public pages are available without signing in", async ({ request }) => {
   for (const [path, title] of [
-    ["/", "Menyatukan Pelajar Indonesia"],
-    ["/news", "Blog &amp; Artikel"],
-    ["/map", "Peta PPI Negara"],
-    ["/events", "Acara"],
-    ["/gallery", "Galeri Kami"],
-    ["/about", "Tentang kami"],
-    ["/terms", "Syarat dan Ketentuan"],
-    ["/privacy", "Kebijakan Privasi"],
+    ["/", "Asia Oseania"],
+    ["/news", "Blog &amp; Article"],
+    ["/map", "Map PPI Negara"],
+    ["/events", "Events"],
+    ["/gallery", "Our Gallery"],
+    ["/about", "About us"],
+    ["/terms", "Terms and Conditions"],
+    ["/privacy", "Privacy Policy"],
   ] as const) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(200);
@@ -42,9 +42,9 @@ test("newsletter: the field is on Home; links do nothing until a button is press
 }) => {
   expect(await (await request.get("/")).text()).toContain('type="email"');
   const confirm = await (await request.get("/newsletter/confirm")).text();
-  expect(confirm).toContain("Tautan ini tidak berlaku.");
+  expect(confirm).toContain("This link is not valid.");
   const unsubscribe = await (await request.get("/newsletter/unsubscribe?t=abc")).text();
-  expect(unsubscribe).toContain("Berhenti berlangganan");
+  expect(unsubscribe).toContain("Unsubscribe");
 });
 
 test("sign-in, sign-up and password-reset pages are available", async ({ request }) => {
@@ -76,9 +76,10 @@ test("the settings pages require a session", async ({ request }) => {
   }
 });
 
-test("the language switch shows English after the lang cookie is set", async ({ request }) => {
-  const response = await request.get("/about", { headers: { cookie: "lang=en" } });
-  expect(await response.text()).toContain("About us");
+test("English by default; the lang cookie switches to Indonesian", async ({ request }) => {
+  expect(await (await request.get("/about")).text()).toContain('<html lang="en"');
+  const response = await request.get("/about", { headers: { cookie: "lang=id" } });
+  expect(await response.text()).toContain("Tentang kami");
 });
 
 test("unknown public form links show the 404 page", async ({ request }) => {
@@ -94,7 +95,7 @@ test("document verification: the code page needs no sign-in and is never indexed
   const response = await request.get("/verify");
   expect(response.status()).toBe(200);
   const html = await response.text();
-  expect(html).toContain("Verifikasi Dokumen");
+  expect(html).toContain("Document Verification");
   expect(html).toContain('name="robots" content="noindex, nofollow"');
   const bad = await (await request.get("/verify?code=not-a-code")).text();
   expect(bad).toContain("8F3KM-QRTVW");
@@ -127,12 +128,15 @@ test("header is transparent at the top of Home only", async ({ page }) => {
   }
 });
 
-test("page content is at least as tall as the screen", async ({ page }) => {
+test("page content is at least as tall as the screen minus the footer", async ({ page }) => {
   await page.goto("/privacy");
   const main = await page
     .locator("body > main")
     .evaluate((el) => el.getBoundingClientRect().height);
-  expect(main).toBeGreaterThanOrEqual(page.viewportSize()?.height ?? 0);
+  const footer = await page
+    .locator(".site-footer")
+    .evaluate((el) => el.getBoundingClientRect().height);
+  expect(main).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) - footer - 1);
 });
 
 test.describe("About scroll story", () => {
@@ -140,6 +144,7 @@ test.describe("About scroll story", () => {
     await page.goto("/about");
     await expect(page.locator(".site-about__missions")).toHaveClass(/is-spotlit/);
     await expect(page.locator(".site-about__track")).toHaveClass(/is-sliding/);
+    await expect(page.locator(".site-about__periods")).toHaveClass(/is-stepping/);
   });
 
   test.describe("with reduced motion", () => {
@@ -150,6 +155,8 @@ test.describe("About scroll story", () => {
       await expect(page.locator(".site-about__missions li").first()).toBeVisible();
       await expect(page.locator(".site-about__missions")).not.toHaveClass(/is-spotlit/);
       await expect(page.locator(".site-about__track")).not.toHaveClass(/is-sliding/);
+      await expect(page.locator(".site-about__period").first()).toBeVisible();
+      await expect(page.locator(".site-about__periods")).not.toHaveClass(/is-stepping/);
     });
   });
 });
