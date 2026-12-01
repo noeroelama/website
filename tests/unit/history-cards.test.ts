@@ -51,14 +51,4 @@ describe("history pictures follow the reference frames", () => {
     expect(historyCard(0.9).gone).toBe(true);
     expect(historyCard(20).gone).toBe(true);
   });
-
-  it("the year of the picture up front is lit: rising as it nears, falling as it leaves, and off once it has passed", () => {
-    const head = 2.99; // frame 2: the first picture is up front
-    expect(historyCard(head).fall).toBe(1);
-    expect(historyCard(head + HISTORY_GAP).rise).toBe(0);
-    const algae = historyCard(4.29); // frame 3: the picture on its way to the front
-    expect(algae.rise).toBeGreaterThan(0.5);
-    expect(historyCard(1.51).fall).toBeLessThan(0.1);
-    expect(historyCard(-4).fall).toBe(0); // behind the camera: no negative size may light it again
-  });
 });

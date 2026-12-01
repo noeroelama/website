@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { PageHero } from "@/components/page-hero";
+import { ListPage } from "@/components/list-filters";
 import { DICTIONARIES, LANG_COOKIE, languageFrom } from "@/i18n/dictionaries";
 import { donationChannels, supporters } from "@/server/donations";
 import { getSignedInUser } from "@/server/session";
@@ -19,43 +20,40 @@ export default async function DonatePage() {
   ]);
 
   return (
-    <main className="site-lists site-lists--news site-lists--dark">
-      <PageHero title={t.title} cue={dictionary.about.scrollCue} />
-      <div className="site-lists__inner">
-        {!user ? (
-          <p>
-            <a href={`/login?next=${encodeURIComponent("/donate")}`}>{t.signIn}</a>
-          </p>
-        ) : channels.length === 0 ? (
-          <p>{t.noChannels}</p>
+    <ListPage hero={<PageHero title={t.title} cue={dictionary.about.scrollCue} />}>
+      {!user ? (
+        <p>
+          <a href={`/login?next=${encodeURIComponent("/donate")}`}>{t.signIn}</a>
+        </p>
+      ) : channels.length === 0 ? (
+        <p>{t.noChannels}</p>
+      ) : (
+        <>
+          {channels.map((c) => (
+            <section key={c.id} aria-label={c.label}>
+              <h2>{c.label}</h2>
+              <p style={{ whiteSpace: "pre-line" }}>{c.details}</p>
+              {c.image && (
+                // eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP
+                <img src={c.image.url} width={c.image.width} height={c.image.height} alt="" />
+              )}
+            </section>
+          ))}
+          <DonateForm channels={channels} labels={t} />
+        </>
+      )}
+      <section aria-labelledby="supporters">
+        <h2 id="supporters">{t.supporters}</h2>
+        {wall.length === 0 ? (
+          <p>{t.supportersEmpty}</p>
         ) : (
-          <>
-            {channels.map((c) => (
-              <section key={c.id} aria-label={c.label}>
-                <h2>{c.label}</h2>
-                <p style={{ whiteSpace: "pre-line" }}>{c.details}</p>
-                {c.image && (
-                  // eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP
-                  <img src={c.image.url} width={c.image.width} height={c.image.height} alt="" />
-                )}
-              </section>
+          <ul>
+            {wall.map((s) => (
+              <li key={s.id}>{s.name ?? t.anonymous}</li>
             ))}
-            <DonateForm channels={channels} labels={t} />
-          </>
+          </ul>
         )}
-        <section aria-labelledby="supporters">
-          <h2 id="supporters">{t.supporters}</h2>
-          {wall.length === 0 ? (
-            <p>{t.supportersEmpty}</p>
-          ) : (
-            <ul>
-              {wall.map((s) => (
-                <li key={s.id}>{s.name ?? t.anonymous}</li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-    </main>
+      </section>
+    </ListPage>
   );
 }

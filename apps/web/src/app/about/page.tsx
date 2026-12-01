@@ -156,8 +156,8 @@ async function AboutContent() {
           <ol className="site-about__periods">
             {t.about.history.map((period) => (
               <li className="site-about__period" key={period.image}>
-                <h3 className="site-about__period-year">{period.year}</h3>
                 <figure className="site-about__period-shot">
+                  <h3 className="site-about__period-year">{period.year}</h3>
                   {/* eslint-disable-next-line @next/next/no-img-element -- period picture, sized by CSS */}
                   <img src={period.image} alt="" width={1280} height={800} loading="lazy" />
                   <figcaption>{period.caption}</figcaption>
@@ -166,12 +166,13 @@ async function AboutContent() {
             ))}
           </ol>
         </section>
-      </div>
 
-      {adArt ? (
-        <div className="site-event__inner">
+        {adArt ? (
           <section className="site-about__ad">
-            <h2 className="site-about__heading">{t.about.statutesHeading}</h2>
+            <h2 className="site-about__heading">
+              <span className="site-about__heading-top">{t.about.statutesHeading}</span>
+              {t.about.statutesTitle}
+            </h2>
             <div className="site-about__doc">
               <div className="site-about__doc-bar" aria-hidden="true">
                 <i />
@@ -182,8 +183,8 @@ async function AboutContent() {
               <iframe src={adArt.href} title={statutes?.title} loading="lazy" />
             </div>
           </section>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </>
   );
 }

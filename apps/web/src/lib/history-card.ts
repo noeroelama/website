@@ -7,7 +7,7 @@ export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /**
  * One history picture seen from `z` away. `size` is its width as a share of the screen width, `centre` how far its middle is from the
  * middle of the screen (a picture sits about one width out), `opacity` how much of it shows (it fades in from the far end) and `gone` that
- * it is too far to see or its inner edge has passed the screen's edge, `rise` and `fall` how lit its year is. `zoom` makes everything bigger on narrow screens.
+ * it is too far to see or its inner edge has passed the screen's edge. `zoom` makes everything bigger on narrow screens.
  * The numbers come from three frames of the reference site (screen 1915 px wide).
  */
 export function historyCard(z: number, zoom = 1) {
@@ -17,7 +17,5 @@ export function historyCard(z: number, zoom = 1) {
     centre: 0.98 * size,
     opacity: clamp((size - 0.105) / 0.055),
     gone: size < 0.09 || size >= 1.06,
-    rise: clamp((size - 0.192) / 0.058), // its year lights up as it nears the front ...
-    fall: clamp((0.667 - size) / 0.25), // ... and goes dim as it leaves
   };
 }

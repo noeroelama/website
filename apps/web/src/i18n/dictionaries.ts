@@ -720,7 +720,7 @@ const id = {
     },
   },
   documents: {
-    title: "Dokumen Organisasi",
+    title: "Dokumen",
     intro: "Anggaran dasar, pedoman, dan dokumen tetap organisasi.",
     empty: "Belum ada dokumen yang diterbitkan.",
     older: "Versi sebelumnya",
@@ -1091,7 +1091,7 @@ const id = {
     ],
     structureHeading: "Struktur organisasi",
     // Placeholder periods: replace year, caption and the picture in public/about with the real archive.
-    historyHeading: "SEJARAH",
+    historyHeading: "Sejarah",
     history: [
       {
         year: "20XX/20XX",
@@ -1114,7 +1114,8 @@ const id = {
         image: "/about/history-4.svg",
       },
     ],
-    statutesHeading: "Anggaran Dasar & Rumah Tangga",
+    statutesHeading: "Anggaran Dasar &",
+    statutesTitle: "Rumah Tangga",
     chaptersLabel: "PPI Negara",
     countriesHeading: "PPI Negara",
     countriesRegion: "di Asia dan Oseania",
@@ -2105,7 +2106,7 @@ const en: Dictionary = {
     },
   },
   documents: {
-    title: "Organisation documents",
+    title: "Documents",
     intro: "The statutes, guidelines and other standing documents of the organisation.",
     empty: "No documents have been published yet.",
     older: "Earlier versions",
@@ -2476,7 +2477,7 @@ const en: Dictionary = {
     ],
     structureHeading: "Organisation structure",
     // Placeholder periods: replace year, caption and the picture in public/about with the real archive.
-    historyHeading: "HISTORY",
+    historyHeading: "History",
     history: [
       {
         year: "20XX/20XX",
@@ -2499,7 +2500,8 @@ const en: Dictionary = {
         image: "/about/history-4.svg",
       },
     ],
-    statutesHeading: "Articles of Association & Bylaws",
+    statutesHeading: "Articles of",
+    statutesTitle: "Association & Bylaws",
     chaptersLabel: "national associations",
     countriesHeading: "PPI Country",
     countriesRegion: "in Asia and Oceania",

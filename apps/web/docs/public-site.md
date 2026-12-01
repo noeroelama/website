@@ -253,13 +253,13 @@ design (icons only), so the row links to the network home pages until the
 real profiles are entered.
 The PRODUCTION chapters (cPanel) still need their `description` / `role` /
 `phone` / website / socials backfilled (PROD BACKLOG).
-**About AD/ART**: the last About section (above the footer, `--space-12` × 3 padding above and below) shows the newest
-published AD/ART (`statutes`, `publicOrgDocuments`) under a centred heading (`about.statutesHeading`, "Anggaran Dasar & Rumah Tangga") in an iframe inside a window
+**About AD/ART**: the last section of the dark story (same background as the sections above, fading into the black footer through `.site-about__story::after`) shows the newest
+published AD/ART (`statutes`, `publicOrgDocuments`) under a centred heading (`about.statutesHeading` small top line + `about.statutesTitle` large bottom line, "Anggaran Dasar & / Rumah Tangga") in an iframe inside a window
 (`.site-about__doc`: dark title bar with three dots and `<title>.pdf`, grey body, as wide as the home
 events content: `--measure-page` less the side padding, wider than the text column) so it is read in place. Only an uploaded PDF
 (`size` set) is framed; a link document or no document hides the section.
 `DocumentScroll` (`scroll-motion.tsx`, GSAP, off with reduced motion) tilts the window
-back and settles it flat while scrolling.
+back and keeps settling it flat until its title bar is 90% of the way up the screen. The heading is large (up to `--text-6xl`), the small top line is dimmed (`opacity: 0.6`), there is no background text, and the window (black title bar, rounded corners) is fully visible, with the background fading into the footer below it.
 
 **About Us** (redesigned round 2026-12, user: "make it interactive with parallax effect, pinned section and
 other scrolling effects", dark cinematic look chosen): one dark scroll story (`.site-about__story`, black/maroon,
@@ -274,17 +274,15 @@ letter); **Struktur** (the static chart `public/organization.png` on a black pan
 below 52rem so the labels stay legible); **Sejarah / History** (last chapter, below Struktur: `about.history`, one
 `{ year, caption, image }` per period, the year is the title; a pinned fly-through copied from a reference site, `aboutHistory` in
 `scroll-motion.tsx`, geometry in `src/lib/history-card.ts` (`historyCard`, tested against three measured reference frames in
-`tests/unit/history-cards.test.ts`). `AboutStory` adds `is-stepping` to `.site-about__periods`, the years stack at the top and the year of the
-picture up front is lit. The camera moves forward through the pictures, which sit evenly spaced in depth (`HISTORY_GAP`), alternately left and right,
+`tests/unit/history-cards.test.ts`). `AboutStory` adds `is-stepping` to `.site-about__periods`; the heading (`about.historyHeading`, "History") stays in one line at the top middle and each year is the title above its picture (a tab on the picture's inner top corner, `.site-about__period-year`). The camera moves forward through the pictures, which sit evenly spaced in depth (`HISTORY_GAP`), alternately left and right,
 always level with the middle of the screen. A picture's width is 1 / its distance (share of the screen width), its middle is about one width out from the
 middle of the screen, it fades in from far away (first position: small and faint, inner edge about 5% of the width left of the middle) and is gone once
-its inner edge has passed the screen's edge, so at some scroll positions two are on one side and one on the other. The label (`caption`, mono, white) is a tab
-above the picture's inner top corner. Pictures are 16:10 (`object-fit: cover`), earlier ones in front. The section is full width with `overflow-x: clip`,
+its inner edge has passed the screen's edge, so at some scroll positions two are on one side and one on the other. The label (`caption`, small, white) sits on the picture's top-left corner. Pictures are 16:10 with sharp corners (`object-fit: cover`), earlier ones in front. The section is full width with `overflow-x: clip`,
 so its clip edge is the screen's edge. Use 16:10 photos at least 2000 px wide (they are enlarged to about the screen width). Reduced motion keeps a plain
 list of year + picture. **The four periods are placeholders** ("20XX/20XX", `public/about/history-1…4.svg`): replace year, caption and picture per
 period in both languages; keep one distinct `image` per period). Texts are the static dictionary ones (`about.*`, id + en). The old
 banner (`/about/banner.svg`, deleted with the placeholders) is no longer referenced.
-**About hero and the News look on the list pages**: Events, Gallery, News, Universities, Opportunities, Sponsors, Donate ("Support Us") and Inventory open with the same hero as About (`PageHero` in `components/page-hero.tsx`: the `.site-about__hero` markup and CSS, pinned title and pointer parallax via `PageHeroMotion`; the cue text is `about.scrollCue`). It holds the page's only h1 (the title the page had before), and the pages have no sub heading under it. The hero fades into the page's black with an eased, oklab gradient (`.site-about__story::after`: 16rem on these pages, 24rem on About, which fades into cream). Every one of these pages is `main.site-lists.site-lists--news.site-lists--dark`: black page, filter bar with no card (`.site-lists__bar`: dropdowns and category chips sit directly on the black page; no divider line, "Category:" label or result count; it is a `next/form` and the chips are `next/link`, both with `scroll={false}`, so applying a filter swaps the list in place without a reload or a scroll jump), borderless cards (`.site-cards`). `.site-lists--dark` turns the shared colour tokens dark inside, so plain text, links, forms and tables need no extra style, and turns them light again inside the filter bar. Events, Gallery, Universities and Opportunities use the News filter bar markup, Opportunities and Inventory list their items as cards; Sponsors and Donate keep their own structure (partner logos sit on white tiles). About keeps its own copy of the hero markup inside the story.
+**About hero and the News look on the list pages**: Events, Gallery, News, Universities, Opportunities, Sponsors, Donate ("Support Us"), Inventory and Documents open with the same hero as About (`PageHero` in `components/page-hero.tsx`: the `.site-about__hero` markup and CSS, pinned title and pointer parallax via `PageHeroMotion`; the cue text is `about.scrollCue`). It holds the page's only h1 (the title the page had before), and the pages have no sub heading under it. The hero fades into the page's black with an eased, oklab gradient (`.site-about__story::after`: 16rem on these pages, 12rem on About, which fades into the black footer). Every one of these pages is a `ListPage` (`components/list-filters.tsx`: `main.site-lists.site-lists--news.site-lists--dark`, the hero and one inner column): black page, filter bar with no card (`.site-lists__bar`: dropdowns and category chips sit directly on the black page; no divider line, "Category:" label or result count; it is a `next/form` and the chips are `next/link`, both with `scroll={false}`, so applying a filter swaps the list in place without a reload or a scroll jump), borderless cards (`.site-cards`). `.site-lists--dark` turns the shared colour tokens dark inside, so plain text, links, forms and tables need no extra style, and turns them light again inside the filter bar. Events, Gallery, News, Universities and Opportunities build their filters from the same file (`FilterBar`, `FilterChoice`, `FilterSearch`, `FilterInput`; Events and Gallery share `eventCategoryPills`; Events, Gallery and News list their results with `ListResults`), so a page only supplies its options and data, Opportunities, Inventory and Documents (`/documents`, title "Documents" / "Dokumen", one card per document series) list their items as cards; Sponsors and Donate keep their own structure (partner logos sit on white tiles). About keeps its own copy of the hero markup inside the story.
 
 **Content area while a page loads**: the root layout wraps `{children}` in `<Suspense fallback={<main aria-busy="true" />}>`, so the shell always has a content area, and `body > main` has `min-height: calc(100dvh - var(--footer-height))` (`--footer-height` is measured by `FooterHeight`, in the footer), so the footer stays at the bottom of the screen instead of jumping up when the content streams in. Pages keep their own Suspense/skeletons for lists; Universities has its Suspense inside `main` (it used to wrap the whole page, so nothing showed until it loaded). **Universities** lists 25 universities per page (`lib/university-query.ts`, `SitePager`; a country that straddles a page break shows on both pages with its full count; filters keep their query in the page links).
 
@@ -366,7 +364,7 @@ completeness test fail until both exist.
 ## Organisation documents
 
 `/documents` (footer link) lists the published organisation documents (statutes, guidelines, other)
-by type, newest version first with older versions folded; the data is cached for minutes
+as cards that show their type, newest version first with older versions folded; the data is cached for minutes
 (`cacheTag("org-documents")`). Managed on the admin Organizations > Documents tab.
 
 ## Sponsors and sponsorship page

@@ -5,7 +5,7 @@ const country = (countryCode: string, count: number) => ({
   countryCode,
   campuses: Array.from({ length: count }, (_, i) => ({ id: `${countryCode}${i}`, name: `U ${i}` })),
 });
-const summary = (page: ReturnType<typeof pageOfUniversities>) =>
+const summary = (page: { visible: { countryCode: string; campuses: unknown[]; total: number }[] }) =>
   page.visible.map((c) => [c.countryCode, c.campuses.length, c.total]);
 
 describe("university directory pages (25 universities each)", () => {

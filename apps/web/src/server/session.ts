@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import {
   createIdentityProvider,
   createSessionRoutes,
@@ -117,5 +118,7 @@ export const sessionRoutes = lazyEnv(() => {
 
 export async function getSignedInUser(): Promise<VerifiedIdentity | null> {
   const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
-  return cookie ? identity().verifySessionCookie(cookie) : null;
+  if (!cookie) return null;
+  await connection(); // checking the session reads the clock, which Cache Components allow only at request time
+  return identity().verifySessionCookie(cookie);
 }

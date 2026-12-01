@@ -604,13 +604,6 @@ body > main {
   text-transform: uppercase;
 }
 
-.site-lists__field-label-icon {
-  width: var(--space-4);
-  height: var(--space-4);
-  color: var(--color-brand-200);
-  flex: none;
-}
-
 .site-lists__box {
   position: relative;
   display: block;
@@ -722,8 +715,7 @@ body > main {
 }
 
 .site-lists--news .site-lists__fields,
-.site-lists--news .site-lists__field,
-.site-lists--news .site-lists__field-label-icon {
+.site-lists--news .site-lists__field {
   color: var(--color-brand-50);
 }
 
@@ -1947,28 +1939,23 @@ img.home-logos__mark {
   }
 }
 
-.site-about .site-event__inner {
-  max-width: 48rem;
-}
-
-/* Used by the AD/ART heading below the story. */
+/* The AD/ART heading, at the end of the story. */
 .site-about__heading {
   margin: 0;
-  color: var(--color-frame);
+  color: var(--story-ink);
   font-family: var(--font-sans);
   font-weight: var(--font-bold);
-  font-size: var(--text-3xl);
-  line-height: var(--leading-3xl);
+  font-size: clamp(var(--text-4xl), 5.5vw, var(--text-6xl));
+  line-height: var(--leading-4xl);
   letter-spacing: var(--tracking-wide);
 }
 
-.site-about__heading::after {
-  content: "";
+.site-about__heading-top {
   display: block;
-  width: var(--space-12);
-  height: 0.125rem;
-  margin-top: var(--space-2);
-  background: var(--color-gold);
+  font-size: clamp(var(--text-lg), 2.25vw, var(--text-2xl));
+  font-weight: var(--font-medium);
+  line-height: var(--leading-4xl);
+  opacity: 0.6;
 }
 
 /* About scroll story: a dark, cinematic run of full-screen chapters (hero, profile,
@@ -2008,13 +1995,14 @@ img.home-logos__mark {
   font-family: var(--font-sans);
 }
 
-/* the dark story fades into the cream page (AD/ART, footer). The stops follow a smootherstep curve and
-   mix in oklab, so there is no band where the fade starts or ends and no muddy middle tone. */
+/* the dark story fades into the black footer (or into the page below it, --story-fade). The stops follow a
+   smootherstep curve and mix in oklab, so there is no band where the fade starts or ends and no muddy
+   middle tone. */
 .site-about__story::after {
   content: "";
   display: block;
-  --fade-to: var(--story-fade, var(--color-bg));
-  height: calc(var(--space-16) * 6);
+  --fade-to: var(--story-fade, var(--color-black));
+  height: calc(var(--space-16) * 3);
   background: linear-gradient(
     in oklab,
     transparent,
@@ -2538,7 +2526,7 @@ img.home-logos__mark {
   height: auto;
 }
 
-/* Sejarah: periods in a list, the year is the title; AboutStory adds `is-stepping` to turn the section into a pinned fly-through: the years in a column at the top, the pictures grow out of the distance on both sides of the middle and zoom past the screen edges */
+/* Sejarah: periods in a list, the year is the title above its picture; AboutStory adds `is-stepping` to turn the section into a pinned fly-through: "History" stays in one line at the top middle, the pictures grow out of the distance on both sides of the middle and zoom past the screen edges */
 .site-about__history {
   position: relative;
   display: grid;
@@ -2552,6 +2540,14 @@ img.home-logos__mark {
 .site-about__history .site-about__eyebrow {
   position: relative;
   z-index: 3;
+  color: var(--story-ink);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-light);
+  line-height: var(--leading-3xl);
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  white-space: nowrap;
 }
 
 .site-about__periods {
@@ -2575,7 +2571,7 @@ img.home-logos__mark {
 
 .site-about__period-shot {
   position: relative;
-  margin: var(--space-4) 0 0;
+  margin: 0;
 }
 
 .site-about__period-shot img {
@@ -2585,7 +2581,6 @@ img.home-logos__mark {
   aspect-ratio: 8 / 5;
   object-fit: cover;
   border: 1px solid var(--story-line);
-  border-radius: var(--radius-xl);
 }
 
 /* small label on the picture's corner */
@@ -2602,45 +2597,32 @@ img.home-logos__mark {
   text-transform: uppercase;
 }
 
-/* fly-through: the label is a tab above the picture's inner top corner (right on the left pictures, left on the right ones) */
-.is-stepping .site-about__period-shot figcaption {
-  top: auto;
-  right: 0;
-  bottom: 100%;
-  left: auto;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: var(--text-sm);
-  letter-spacing: var(--story-track-label);
-  white-space: nowrap;
-}
-
-.is-stepping .site-about__period:nth-child(even) .site-about__period-shot figcaption {
-  right: auto;
-  left: 0;
-}
-
 /* fly-through: the list fills the pinned section; GSAP places and scales each picture */
 .site-about__periods.is-stepping {
   position: absolute;
   inset: 0;
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: var(--space-1);
-  padding-top: calc(var(--space-16) * 1.5);
   pointer-events: none;
-  isolation: isolate; /* the pictures' negative z-index stays behind the years, not behind the page */
+  isolation: isolate; /* the pictures' negative z-index stays behind the heading, not behind the page */
 }
 
 .is-stepping .site-about__period {
   display: contents;
 }
 
+/* fly-through: the year is a tab above the picture's inner top corner (right on the left pictures, left on the right ones) */
 .is-stepping .site-about__period-year {
-  position: relative;
-  font-size: clamp(var(--text-2xl), 3vw, var(--text-5xl));
-  line-height: var(--leading-2xl);
-  text-align: center;
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-3xl);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.is-stepping .site-about__period:nth-child(even) .site-about__period-year {
+  right: auto;
+  left: 0;
 }
 
 .is-stepping .site-about__period-shot {
@@ -2653,29 +2635,23 @@ img.home-logos__mark {
 
 /* The AD/ART PDF in a window (title bar with three dots and the file name), read in place and tilted by documentScroll in scroll-motion.tsx. */
 .site-about__ad {
-  padding-block: calc(var(--space-12) * 3);
+  position: relative;
+  isolation: isolate;
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: calc(var(--space-12) * 3) var(--story-gutter) calc(var(--space-12) * 2);
   perspective: 1000px;
 }
 
 .site-about__ad .site-about__heading {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-16);
   text-align: center;
 }
 
-.site-about__ad .site-about__heading::after {
-  margin-inline: auto;
-}
-
 .site-about__doc {
-  --doc-width: min(
-    100vw - 2 * var(--space-6),
-    var(--measure-page) - 2 * var(--space-6)
-  ); /* as wide as the home events content */
-  width: var(--doc-width);
-  margin-left: calc(50% - var(--doc-width) / 2);
   overflow: hidden;
   border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-radius: var(--radius-xl);
   background: var(--color-border); /* the viewer backdrop behind the pages */
   box-shadow: var(--shadow-popover);
 }
@@ -2685,7 +2661,7 @@ img.home-logos__mark {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-4);
-  background: var(--color-frame);
+  background: var(--color-black);
   color: var(--color-on-panel-muted);
   font-size: var(--text-base);
 }

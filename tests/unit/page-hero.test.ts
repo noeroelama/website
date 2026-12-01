@@ -12,6 +12,7 @@ const PAGES = [
   "sponsorship",
   "donate",
   "inventory",
+  "documents",
 ];
 
 describe("About hero on the list and service pages", () => {
@@ -22,27 +23,34 @@ describe("About hero on the list and service pages", () => {
   });
 });
 
-describe("Filter bar on the public list pages", () => {
-  it.each(["events", "gallery", "news"])(
-    "/%s has no divider, category label or result count",
-    (page) => {
-      const source = readFileSync(join(app, page, "page.tsx"), "utf8");
-      expect(source).not.toContain("site-lists__bar-divider");
-      expect(source).not.toContain("site-lists__pills-label");
-      expect(source).not.toContain("site-lists__count");
-    },
-  );
+const FILTER_PAGES = ["events", "gallery", "news", "universities", "opportunities"];
+const lists = readFileSync(join(app, "../components/list-filters.tsx"), "utf8");
 
-  it.each(["events", "gallery", "news", "universities", "opportunities"])(
-    "/%s applies its filters without a reload or a scroll jump",
-    (page) => {
-      const source = readFileSync(join(app, page, "page.tsx"), "utf8");
-      expect(source).toContain('import Form from "next/form"');
-      expect(source).toMatch(/<Form\s+className="site-lists__bar"[^>]*scroll=\{false\}/);
-      expect(source).not.toContain("<form");
-      expect(source).not.toMatch(/<a\s[^>]*className="site-lists__(pill|bar-clear)"/);
-    },
-  );
+describe("Shared parts of the public list pages", () => {
+  it.each(PAGES)("/%s is a ListPage and carries no list markup of its own", (page) => {
+    const source = readFileSync(join(app, page, "page.tsx"), "utf8");
+    expect(source).toContain("<ListPage");
+    expect(source).not.toContain("site-lists");
+  });
+
+  it.each(FILTER_PAGES)("/%s builds its filters with FilterBar", (page) => {
+    const source = readFileSync(join(app, page, "page.tsx"), "utf8");
+    expect(source).toContain("<FilterBar");
+    expect(source).not.toContain("<form");
+  });
+
+  it("applies filters without a reload or a scroll jump", () => {
+    expect(lists).toContain('import Form from "next/form"');
+    expect(lists).toContain('import Link from "next/link"');
+    expect(lists.match(/scroll=\{false\}/g)).toHaveLength(3);
+    expect(lists).not.toContain("<form");
+    expect(lists).not.toMatch(/<a[\s>]/);
+  });
+
+  it("has no divider, category label, result count or icon beside a filter label", () => {
+    for (const name of ["divider", "pills-label", "count", "field-label-icon"])
+      expect(lists).not.toContain(`site-lists__${name}`);
+  });
 
   it("is not drawn as a card", () => {
     const css = readFileSync(join(app, "globals.css"), "utf8");

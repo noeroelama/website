@@ -200,8 +200,7 @@ function aboutHistory(gsap: typeof Gsap) {
   list.classList.add("is-stepping");
   const cards = periods.flatMap((period, i) => {
     const shot = period.querySelector<HTMLElement>(".site-about__period-shot");
-    const year = period.querySelector<HTMLElement>(".site-about__period-year");
-    return shot && year ? [{ shot, year, side: i % 2 === 0 ? -1 : 1, i }] : [];
+    return shot ? [{ shot, side: i % 2 === 0 ? -1 : 1, i }] : [];
   });
   cards.forEach(({ shot, i }) => {
     gsap.set(shot, { xPercent: -50, yPercent: -50, zIndex: -(i + 1) }); // nearer = earlier = in front
@@ -211,7 +210,7 @@ function aboutHistory(gsap: typeof Gsap) {
   const render = (travelled: number) => {
     const screen = window.innerWidth;
     const zoom = screen < 768 ? 1.4 : 1;
-    cards.forEach(({ shot, year, side, i }) => {
+    cards.forEach(({ shot, side, i }) => {
       const card = historyCard(HISTORY_START + i * HISTORY_GAP - HISTORY_SPEED * travelled, zoom);
       if (card.gone) {
         gsap.set(shot, { autoAlpha: 0, scale: 0.001 }); // out of sight: no pixels and no overflow
@@ -222,10 +221,6 @@ function aboutHistory(gsap: typeof Gsap) {
           scale: (card.size * screen) / shot.offsetWidth,
         });
       }
-      // the first year starts lit and the last one stays lit
-      const rise = i === 0 ? 1 : card.rise;
-      const fall = i === cards.length - 1 ? 1 : card.fall;
-      gsap.set(year, { opacity: 0.4 + 0.6 * Math.min(rise, fall) });
     });
   };
 
@@ -304,12 +299,19 @@ export function EventsParallax() {
   return null;
 }
 
-/** The ad document starts tilted back and a little oversized, and settles flat as it scrolls into view. */
+/** The ad document starts tilted back and a little oversized, and keeps settling until its top bar is 90% of the way up the screen. */
 function documentScroll(gsap: typeof Gsap) {
   const section = document.querySelector<HTMLElement>(".site-about__ad");
   const doc = section?.querySelector<HTMLElement>(".site-about__doc");
   if (!section || !doc) return;
-  const scrub = { trigger: section, start: "top bottom", end: "center center", scrub: 0.4 };
+  // offsetTop ignores the tilt, so the end does not move while the document rotates
+  const scrub = {
+    trigger: section,
+    start: "top bottom",
+    end: () => `top+=${doc.offsetTop} 10%`,
+    scrub: 0.4,
+    invalidateOnRefresh: true,
+  };
   const phone = window.matchMedia("(max-width: 48rem)").matches;
   gsap.fromTo(
     doc,
