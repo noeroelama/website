@@ -385,12 +385,11 @@ folder> [--files <downloaded PPIDK PDFs>] [--apply]` (dry run by default, writes
 
 `tests/unit/documents.test.ts`, `tests/integration/numbering.test.ts`,
 `tests/security/field-encryption.test.ts`, `tests/unit/admin-tools.test.ts` (QR rules),
-`tests/unit/letters.test.ts`, `tests/unit/admin-letters.test.ts`, `tests/integration/letters.test.ts`,
+`tests/unit/letters.test.ts`, `tests/integration/letters.test.ts`,
 `tests/unit/pdf.test.ts`, `tests/integration/letter-pdf.test.ts`, `tests/unit/verification.test.ts`,
 `tests/integration/verification.test.ts`, `tests/unit/incoming.test.ts`,
-`tests/unit/admin-incoming.test.ts`, `tests/integration/incoming.test.ts`,
+`tests/integration/incoming.test.ts`,
 `tests/integration/signatures.test.ts`, `tests/unit/pdf-stamp.test.ts`,
 `tests/unit/certificates.test.ts`, `tests/unit/certificate-pdf.test.ts`,
 `tests/integration/certificates.test.ts`, `tests/unit/ppidk-documents-import.test.ts`,
-`tests/unit/letter-archive.test.ts`, `tests/integration/letter-archive.test.ts`,
-`tests/unit/admin-placement.test.ts`.
+`tests/unit/letter-archive.test.ts`, `tests/integration/letter-archive.test.ts`.

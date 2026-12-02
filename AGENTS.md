@@ -26,4 +26,5 @@ Read `docs/architecture.md` before changing structure. Non-negotiable:
 - Never commit `.env*` (except `.env.example` with empty placeholders), keys or service-account JSON.
 - Documentation: each workspace has a `README.md` (what it owns) and a `docs/` folder for its feature docs; project-wide guides are in `/docs`. Update them in the same commit as the code.
 - Shared features (`docs/shared-features.md`): before building something in one app, check the list. What a second app needs moves into a package (or the app's shared component) and gets a row there; apps never keep their own copy.
+- Tests (`docs/development.md#tests`): test first, and only the system (domain, permissions, server code, repositories, security, exported data). No UI tests: components, CSS, layout, animation, labels or view models.
 - Strict TypeScript; no `any`. Run `pnpm verify` before proposing a change.

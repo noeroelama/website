@@ -38,26 +38,11 @@ describe("error pages (no information exposure)", () => {
     expect(Object.keys(ERROR_COPY).sort()).toEqual(["403", "404", "410", "500", "offline"]);
   });
 
-  it("gives every state its own browser-tab title", () => {
-    for (const app of APPS) {
-      expect(read(`apps/${app}/src/app/not-found.tsx`)).toContain("ERROR_COPY[404].title");
-      expect(read(`apps/${app}/src/app/forbidden.tsx`)).toContain("ERROR_COPY[403].title");
-    }
-    expect(read("packages/ui/src/error-page.tsx")).toMatch(/<title>/);
-  });
-
   it("error pages never show or log error details (they are only logged on the server)", () => {
     for (const path of [...pages, "packages/ui/src/error-page.tsx"]) {
       const source = read(path);
       expect(source, path).not.toMatch(/\.(message|stack|cause)\b/);
       expect(source, path).not.toMatch(/\bconsole\./);
     }
-  });
-
-  it("decorative art is hidden from screen readers and motion respects reduced-motion", () => {
-    const page = read("packages/ui/src/error-page.tsx");
-    expect(page).toContain('aria-hidden="true"');
-    expect(page).toContain("prefers-reduced-motion: no-preference");
-    expect(page).toContain('aria-live="polite"');
   });
 });

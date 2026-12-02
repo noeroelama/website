@@ -1746,6 +1746,10 @@ body > main {
   border-radius: var(--radius-lg);
 }
 
+.home-welcome__text .site-skeleton--heading {
+  margin-inline: 0;
+}
+
 .home-welcome__text h2 {
   margin: 0 0 var(--space-8);
   color: var(--color-brand-600);
@@ -1928,7 +1932,7 @@ img.home-logos__mark {
 }
 
 @media (min-width: 48rem) {
-  .home-welcome__inner {
+  .home-welcome__inner:has(> .home-welcome__photo) {
     grid-template-columns: minmax(10rem, var(--home-media-w)) 1fr;
   }
 }
@@ -1972,11 +1976,15 @@ img.home-logos__mark {
   --story-size-outline: clamp(6rem, 26vw, 26rem);
   --story-size-hero: clamp(3.5rem, 13vw, 11rem);
   --story-size-title: clamp(3rem, 9vw, 8rem);
-  --story-size-count: clamp(6rem, 18vw, 14rem);
+  --story-size-count: clamp(9rem, 32vw, 28rem);
+  --story-size-aksi: clamp(5rem, 16vw, 15rem);
   --story-track-tight: -0.04em;
   --story-track-wide: 0.25em;
   --story-track-label: 0.04em;
   --story-leading-prose: 1.7;
+  /* the org chart's text stops growing where the chart does, at --measure-page */
+  --story-size-node: clamp(var(--text-sm), 1.05vw, var(--text-base));
+  --story-leading-node: 1.3;
   overflow-x: clip; /* clip, not hidden: pinning and sticky still work */
   background:
     radial-gradient(
@@ -2129,71 +2137,39 @@ img.home-logos__mark {
   background: linear-gradient(var(--color-gold), transparent);
 }
 
-/* Profil: the heading and the chapter count stay beside the text while it scrolls */
-.site-about__profil {
+/* Tally: the PPI Country count, pinned full screen while it counts up (aboutTally in scroll-motion.tsx).
+   Its title is the one of the PPI Country section below, and travels there. */
+.site-about__tally {
+  position: relative;
+  overflow: hidden; /* the huge zero it opens with stays inside the screen-sized section */
   display: grid;
-  gap: var(--space-10);
-  max-width: var(--measure-page);
-  margin-inline: auto;
-  padding: calc(var(--space-16) * 2) var(--story-gutter);
-}
-
-.site-about__profil-side {
-  align-self: start;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); /* the number in the middle of the screen, the title hanging below it */
+  justify-items: center;
+  height: 100svh; /* exactly one screen: the PPI Country section is pulled up by that much (is-handoff) */
+  padding-inline: var(--story-gutter);
 }
 
 .site-about__count {
-  display: grid;
-  margin: var(--space-6) 0 0;
+  grid-row: 2;
+  margin: 0;
 }
 
+.site-about__tally-title {
+  grid-row: 3;
+  align-self: start;
+  margin-top: var(--space-6);
+}
+
+/* bold outline only */
 .site-about__count-number {
-  color: var(--story-ink);
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--story-ink);
   font-size: var(--story-size-count);
-  font-weight: var(--font-light);
-  line-height: var(--leading-5xl);
+  font-weight: var(--font-bold);
+  line-height: 0.8; /* the box hugs the digits, so the box is centred on the screen and the title sits close */
   letter-spacing: var(--story-track-tight);
   font-variant-numeric: tabular-nums;
-}
-
-.site-about__count-label {
-  color: var(--story-muted);
-  font-size: var(--text-lg);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-}
-
-.site-about__profil-text p {
-  margin: 0;
-  color: var(--story-ink);
-  font-size: clamp(var(--text-lg), 1.6vw, var(--text-2xl));
-  font-weight: var(--font-light);
-  line-height: var(--story-leading-prose);
-}
-
-.site-about__profil-text p + p {
-  margin-top: var(--space-10);
-}
-
-.site-about__profil-text p:first-child::first-letter {
-  float: left;
-  margin: 0.1em var(--space-3) 0 0;
-  color: var(--color-gold);
-  font-size: calc(var(--text-6xl) * 1.2);
-  font-weight: var(--font-bold);
-  line-height: var(--leading-5xl);
-}
-
-@media (min-width: 64rem) {
-  .site-about__profil {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: var(--space-16);
-  }
-
-  .site-about__profil-side {
-    position: sticky;
-    top: var(--space-16);
-  }
 }
 
 /* PPI Country: the title stays on the left while the chapter logos scroll past on the right, one
@@ -2231,6 +2207,13 @@ img.home-logos__mark {
   align-self: start;
 }
 
+/* centred under the number; aboutTally moves each line to its place in the PPI Country section */
+.site-about__tally-title {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
 .site-about__countries-title,
 .site-about__countries-region {
   margin: 0;
@@ -2239,6 +2222,10 @@ img.home-logos__mark {
   font-weight: var(--font-bold);
   line-height: var(--leading-5xl);
   letter-spacing: var(--story-track-tight);
+}
+
+.site-about__countries-region {
+  margin-top: var(--space-6);
 }
 
 /* two columns, close together: odd rows on the left, even rows on the right (raised half a step);
@@ -2287,10 +2274,24 @@ img.home-logos__mark {
   }
 }
 
+/* aboutTally lays the section over the pinned tally (is-handoff), so the title lands in its place as the logos rise */
+.site-about__countries.is-handoff {
+  margin-top: -100svh;
+}
+
 @media (min-width: 64rem) {
   .site-about__countries {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--space-16);
+  }
+
+  /* the title is already pinned when the section reaches the top, so the gap above the logos moves onto them */
+  .site-about__countries.is-handoff {
+    padding-top: 0;
+  }
+
+  .site-about__countries.is-handoff .site-about__logos {
+    padding-top: calc(var(--space-16) * 4);
   }
 
   /* pinned for the whole section, the two lines level with the middle of the screen */
@@ -2390,8 +2391,9 @@ img.home-logos__mark {
   line-height: var(--story-leading-prose);
 }
 
-/* Visi: one big statement; AboutStory lights the words one by one */
-.site-about__vision {
+/* Profil and Visi: one big statement each; AboutStory lights the words one by one */
+.site-about__vision,
+.site-about__profil {
   display: grid;
   align-content: center;
   gap: var(--space-8);
@@ -2401,7 +2403,8 @@ img.home-logos__mark {
   padding: var(--space-16) var(--story-gutter);
 }
 
-.site-about__vision-text {
+.site-about__vision-text,
+.site-about__profil-text {
   margin: 0;
   color: var(--story-ink);
   font-size: clamp(var(--text-3xl), 4.6vw, 4.5rem);
@@ -2410,120 +2413,334 @@ img.home-logos__mark {
   letter-spacing: var(--story-track-tight);
 }
 
-/* Misi: a list of cards; AboutStory adds `is-spotlit` to stack them in one place and slide each over the last */
+/* white space before the number below opens */
+.site-about__profil {
+  margin-bottom: calc(var(--space-16) * 4);
+}
+
+/* Misi: two halves. AKSI, huge, on the left, the missions on the right. AboutStory pins the section, adds `is-tracking` (the missions are stacked in one place) and, as you scroll, moves `is-active` (mission) and `is-lit` (its letter of AKSI) from one to the next: only the text changes, nothing scrolls. Without it every letter is lit and the missions are a plain list. */
 .site-about__mission {
   display: grid;
-  overflow: clip; /* the cards waiting below the screen */
   align-content: center;
   gap: var(--space-8);
   min-height: 100svh;
-  max-width: 64rem;
-  margin-inline: auto;
+  max-width: var(--measure-page);
+  margin: 0 auto calc(var(--space-16) * 4); /* white space before the next chapter */
   padding: var(--space-16) var(--story-gutter);
+}
+
+/* the title and AKSI share one centre line */
+.site-about__mission-side {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  text-align: center;
+}
+
+.site-about__mission-side .site-about__eyebrow {
+  color: var(--story-ink); /* gold is only the lit letter of AKSI */
+  font-size: var(--text-3xl);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.site-about__aksi {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  color: var(--color-gold);
+  font-size: var(--story-size-aksi);
+  font-weight: var(--font-bold);
+  line-height: 1;
+  letter-spacing: var(--story-track-tight);
+}
+
+.site-about__aksi span {
+  transition:
+    color var(--duration-base),
+    scale var(--duration-base),
+    opacity var(--duration-base),
+    -webkit-text-stroke-color var(--duration-base);
+}
+
+/* unlit letters sit further back: a pale outline, a little smaller; the lit one steps forward, solid gold */
+.site-about__mission.is-tracking .site-about__aksi span {
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--story-ink) 34%, transparent);
+  scale: 0.94;
+}
+
+.site-about__mission.is-tracking .site-about__aksi span.is-lit {
+  color: var(--color-gold);
+  scale: 1.1;
+  -webkit-text-stroke-color: var(--color-gold);
 }
 
 .site-about__missions {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-10);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.site-about__missions.is-spotlit > li {
-  grid-area: 1 / 1;
-  transform-origin: 50% 0;
-}
-
 .site-about__missions li {
-  position: relative;
   display: grid;
-  align-content: start;
-  gap: var(--space-4);
-  padding: clamp(var(--space-6), 4vw, var(--space-12));
-  padding-right: clamp(var(--space-6), 22vw, 16rem);
-  overflow: hidden;
-  border: 1px solid var(--story-gold-line);
-  border-radius: calc(var(--radius-xl) * 2);
-  background: linear-gradient(150deg, var(--color-brand-800), var(--color-brand-950) 70%);
-  box-shadow: 0 calc(var(--space-6) * -1) var(--space-16)
-    color-mix(in srgb, var(--color-black) 60%, transparent);
-}
-
-.site-about__mission-letter {
-  position: absolute;
-  top: 50%;
-  right: clamp(var(--space-4), 4vw, var(--space-12));
-  translate: 0 -50%;
-  color: transparent;
-  font-size: var(--story-size-hero);
-  font-weight: var(--font-bold);
-  line-height: var(--leading-5xl);
-  -webkit-text-stroke: 2px var(--color-gold);
-  opacity: 0.85;
-}
-
-.site-about__mission-step {
-  color: var(--story-muted);
-  font-size: var(--text-sm);
-  letter-spacing: var(--story-track-wide);
-  font-variant-numeric: tabular-nums;
+  align-content: center;
+  gap: var(--space-6);
 }
 
 .site-about__missions strong {
-  color: var(--color-gold);
-  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-5xl));
+  color: var(--story-ink);
+  font-size: clamp(var(--text-3xl), 4.4vw, var(--text-6xl));
   font-weight: var(--font-semibold);
-  line-height: var(--leading-3xl);
+  line-height: var(--leading-4xl);
 }
 
 .site-about__mission-body {
-  color: var(--story-muted);
-  font-size: var(--text-lg);
+  color: color-mix(in srgb, var(--story-ink) 80%, transparent);
+  font-size: var(--text-xl);
   line-height: var(--story-leading-prose);
 }
 
-@media (max-width: 48rem) {
-  .site-about__missions li {
-    padding-right: clamp(var(--space-6), 4vw, var(--space-12));
-  }
+/* pinned: the missions share one place; the slogan and then the text rise in */
+.site-about__mission.is-tracking .site-about__missions li {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
 
-  .site-about__mission-letter {
-    top: var(--space-4);
-    translate: none;
-    font-size: var(--story-size-title);
-    opacity: 0.4;
+.site-about__mission.is-tracking .site-about__missions li > * {
+  opacity: 0;
+  translate: 0 var(--space-8);
+  filter: blur(var(--space-2)); /* out of focus until it is the one on screen */
+  transition:
+    opacity var(--duration-base),
+    translate var(--duration-base),
+    filter var(--duration-base);
+}
+
+.site-about__mission.is-tracking .site-about__missions li.is-active {
+  pointer-events: auto;
+}
+
+.site-about__mission.is-tracking .site-about__missions li.is-active > * {
+  opacity: 1;
+  translate: none;
+  filter: none;
+}
+
+.site-about__mission.is-tracking .site-about__missions li.is-active > .site-about__mission-body {
+  transition-delay: 0.15s;
+}
+
+@media (min-width: 64rem) {
+  .site-about__mission {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    column-gap: var(--space-12);
   }
 }
 
-/* Struktur: the chart opens out of a small window (AboutStory); phones swipe across it */
-.site-about__structure {
+/* Struktur: the organisation chart. Nodes are buttons laid out by plain CSS; OrgChart measures them and draws the connector lines (SVG) between them. From 80rem it is the tree; below that a stack indented by level. AboutStory pins it and draws it level by level while scrolling (wide, tall screens) */
+.site-about__org {
   display: grid;
+  align-content: center;
   gap: var(--space-10);
+  min-height: 100svh;
   max-width: var(--measure-page);
   margin-inline: auto;
-  padding: calc(var(--space-16) * 2) var(--story-gutter) calc(var(--space-16) * 3);
+  padding: var(--space-10) var(--story-gutter);
 }
 
-.site-about__chart {
-  overflow-x: auto;
-  padding: clamp(var(--space-6), 4vw, var(--space-16));
-  border: 1px solid var(--story-line);
-  border-radius: calc(var(--radius-xl) * 2);
-  background:
-    radial-gradient(
-      ellipse at 50% 0%,
-      color-mix(in srgb, var(--color-brand-600) 30%, transparent),
-      transparent 70%
-    ),
-    var(--color-black);
+.site-about__org-stage {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
 }
 
-.site-about__chart img {
-  display: block;
+.site-about__org-lines {
+  display: none;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-width: 52rem; /* the labels stay legible; narrower screens scroll sideways */
-  height: auto;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.site-about__org-line {
+  fill: none;
+  stroke: var(--story-gold-line);
+  stroke-width: 2;
+  stroke-dasharray: 1; /* pathLength is 1, so AboutStory draws a line by moving the offset from 1 to 0 */
+  stroke-dashoffset: 0;
+  transition:
+    stroke var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.site-about__org-line.is-lit {
+  stroke: var(--color-gold);
+}
+
+.site-about__org-top,
+.site-about__org-arm,
+.site-about__org-pair,
+.site-about__org-dirs {
+  display: contents; /* below 64rem the units are one stack */
+}
+
+.site-about__node {
+  position: relative;
+  z-index: 1;
+  margin-inline-start: calc(var(--depth) * var(--space-4));
+  padding: var(--space-4) var(--space-5); /* every name is two lines (a break in the dictionary), so every box is the same height */
+  border: 1px solid var(--story-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-brand-800) 75%, transparent),
+    color-mix(in srgb, var(--color-black) 70%, transparent)
+  );
+  color: var(--story-ink);
+  font-family: inherit;
+  font-size: var(--story-size-node);
+  font-weight: var(--font-semibold);
+  line-height: var(--story-leading-node);
+  text-align: left;
+  white-space: pre-line;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast),
+    color var(--duration-fast),
+    filter var(--duration-fast);
+}
+
+.site-about__node.is-lead {
+  border-color: var(--story-gold-line);
+}
+
+.site-about__node:hover,
+.site-about__node.is-lit {
+  border-color: var(--color-gold);
+}
+
+.site-about__node.is-active {
+  color: var(--color-gold);
+}
+
+/* filter and stroke opacity, not opacity: AboutStory animates the nodes' opacity */
+.has-active .site-about__node:not(.is-lit) {
+  filter: brightness(0.5);
+}
+
+.has-active .site-about__org-line:not(.is-lit) {
+  opacity: 0.3;
+}
+
+.site-about__org-detail {
+  position: sticky;
+  top: var(--space-16);
+  z-index: 2;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-black) 85%, transparent);
+  color: var(--story-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.site-about__org-detail h3 {
+  margin: 0 0 var(--space-1);
+  color: var(--story-ink);
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-xl);
+}
+
+.site-about__org-detail p {
+  margin: 0;
+}
+
+.site-about__org-detail button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-gold);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (min-width: 80rem) {
+  .site-about__org-stage {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.6fr) minmax(0, 1.25fr);
+    grid-template-areas:
+      "detail top ."
+      "left . right"
+      "dirs dirs dirs";
+    column-gap: var(--space-8);
+    row-gap: var(--space-10);
+  }
+
+  .site-about__org-lines {
+    display: block;
+  }
+
+  .site-about__org-detail {
+    position: static;
+    grid-area: detail;
+    align-self: start;
+    padding: 0;
+    background: none;
+  }
+
+  .site-about__org-top,
+  .site-about__org-arm,
+  .site-about__org-dirs {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .site-about__org-top {
+    grid-area: top;
+  }
+
+  .site-about__org-arm {
+    justify-items: center;
+  }
+
+  .site-about__org-arm--left {
+    grid-area: left;
+  }
+
+  .site-about__org-arm--right {
+    grid-area: right;
+  }
+
+  .site-about__org-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    width: 100%;
+  }
+
+  .site-about__org-dirs {
+    grid-area: dirs;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .site-about__node {
+    margin-inline-start: 0;
+    padding-inline: var(--space-2);
+    text-align: center;
+  }
+
+  .site-about__org-arm > .site-about__node {
+    width: min(100%, 24rem);
+  }
 }
 
 /* Sejarah: periods in a list, the year is the title above its picture; AboutStory adds `is-stepping` to turn the section into a pinned fly-through: "History" stays in one line at the top middle, the pictures grow out of the distance on both sides of the middle and zoom past the screen edges */
@@ -2533,7 +2750,7 @@ img.home-logos__mark {
   align-content: start;
   gap: var(--space-10);
   min-height: 100svh;
-  padding: var(--space-16) var(--story-gutter) calc(var(--space-16) * 3);
+  padding: calc(var(--space-16) * 2) var(--story-gutter) calc(var(--space-16) * 3);
   overflow-x: clip; /* zoomed pictures leave at the screen's edge, no sideways scroll */
 }
 
@@ -2541,9 +2758,9 @@ img.home-logos__mark {
   position: relative;
   z-index: 3;
   color: var(--story-ink);
-  font-size: var(--text-3xl);
+  font-size: var(--text-6xl);
   font-weight: var(--font-light);
-  line-height: var(--leading-3xl);
+  line-height: var(--leading-6xl);
   letter-spacing: 0;
   text-align: center;
   text-transform: none;

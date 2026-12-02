@@ -265,16 +265,16 @@ back and keeps settling it flat until its title bar is 90% of the way up the scr
 other scrolling effects", dark cinematic look chosen): one dark scroll story (`.site-about__story`, black/maroon,
 light Poppins display type, gold accents) that fades into the cream page above the AD/ART section, which is
 unchanged. Chapters, top to bottom: **hero** (full screen: only the bold h1 `about.title`, centred, over a huge outline "ASIANIA", a maroon glow and a grid floor,
-"scroll to explore" cue `about.scrollCue`); **Profil** (the heading and the number of active chapters,
-`activeChapters()`, labelled `about.chaptersLabel`, sticky beside the two paragraphs from 64rem up, gold drop
-cap; no count when there are no chapters); **PPI Country** (`about.countriesHeading` + `about.countriesRegion` pinned (sticky) on the left from 64rem up, the logos of `activeChapters()` on the right, one per row, alternately at the left and right edge of their column on a white tile; a chapter without a logo is skipped and the section is hidden when none has one); **Kolaborasi** (title and three numbered cards); **VISI** (one
-large statement, one span per word); **MISI** (`.site-about__missions`: one card per A—K—S—I point, split at
-the first colon into the letter, the slogan in `<strong>` and the text, with "01 / 04" and a large outline
-letter); **Struktur** (the static chart `public/organization.png` on a black panel; it scrolls sideways
-below 52rem so the labels stay legible); **Sejarah / History** (last chapter, below Struktur: `about.history`, one
+"scroll to explore" cue `about.scrollCue`); **Profil** (no heading: the short `about.profilParagraphs` text set like VISI, same size, pinned while its words light up one by one, with extra white space below before the next chapter); **Tally** (`.site-about__tally`, pinned full screen: the number of active chapters, `activeChapters()`, counts up from 0 as the
+visitor scrolls, as a very large bold outline (`--story-size-count`) centred on the screen (the section is exactly one screen tall), with `about.countriesHeading` + `about.countriesRegion` centred under it; hidden when there are no chapters; the title then travels to the title of the PPI Country section, see below); **PPI Country** (`about.countriesHeading` + `about.countriesRegion` pinned (sticky) on the left from 64rem up, the logos of `activeChapters()` on the right, one per row, alternately at the left and right edge of their column on a white tile; a chapter without a logo is skipped and the section is hidden when none has one); **Kolaborasi** (title and three numbered cards); **VISI** (one
+large statement, one span per word); **MISI** (heading `about.missionHeading`, "Our Mission" / "Misi Kami"; two halves: on the left the title centred over the huge `AKSI` (`.site-about__aksi`, one span per initial, `--story-size-aksi`; the lit letter is also slightly larger), on the right `.site-about__missions`, one block per A—K—S—I point, split at
+the first colon into the initial, the slogan in `<strong>` and the text; below 64rem the two halves are stacked); **Struktur** (`OrgChart`, `src/components/org-chart.tsx`: the 14 units of the structure as buttons, who reports to whom in `PARENT`, names in `about.org.names`
+(id + en; add a unit there and in `PARENT`). Every name carries one `\n` so every box shows exactly two rows (CSS `white-space: pre-line`; the detail card shows the name on one line); keep both lines short enough for a directorate box (about 25 characters at 1280 px). Hover, focus or tap lights the unit's line of command (gold border, no glow) and shows who it reports to and how many units it oversees. From 80rem it is a tree
+(Sekjen, Wakil, the executive secretary and treasurer arms, the five directorates below) with SVG connectors measured from the boxes; below that an indented stack. `aboutOrg` in
+`scroll-motion.tsx` pins it where the whole chart fits the screen (80rem wide and up, section no taller than the window): the camera pulls back from the top while the lines are drawn level by level and the directorates fan out last;
+smaller screens slide each unit in. The names are typed here, not read from the admin Structure; `public/organization.png` is no longer used); **Sejarah / History** (last chapter, below Struktur: `about.history`, one
 `{ year, caption, image }` per period, the year is the title; a pinned fly-through copied from a reference site, `aboutHistory` in
-`scroll-motion.tsx`, geometry in `src/lib/history-card.ts` (`historyCard`, tested against three measured reference frames in
-`tests/unit/history-cards.test.ts`). `AboutStory` adds `is-stepping` to `.site-about__periods`; the heading (`about.historyHeading`, "History") stays in one line at the top middle and each year is the title above its picture (a tab on the picture's inner top corner, `.site-about__period-year`). The camera moves forward through the pictures, which sit evenly spaced in depth (`HISTORY_GAP`), alternately left and right,
+`scroll-motion.tsx`, geometry in `src/lib/history-card.ts` (`historyCard`). `AboutStory` adds `is-stepping` to `.site-about__periods`; the heading (`about.historyHeading`, "History") stays in one line at the top middle and each year is the title above its picture (a tab on the picture's inner top corner, `.site-about__period-year`). The camera moves forward through the pictures, which sit evenly spaced in depth (`HISTORY_GAP`), alternately left and right,
 always level with the middle of the screen. A picture's width is 1 / its distance (share of the screen width), its middle is about one width out from the
 middle of the screen, it fades in from far away (first position: small and faint, inner edge about 5% of the width left of the middle) and is gone once
 its inner edge has passed the screen's edge, so at some scroll positions two are on one side and one on the other. The label (`caption`, small, white) sits on the picture's top-left corner. Pictures are 16:10 with sharp corners (`object-fit: cover`), earlier ones in front. The section is full width with `overflow-x: clip`,
@@ -301,8 +301,7 @@ interactive Asia–Oceania dot map (`ChapterMap`) still exists for them. Rules:
   and a menu (Profile, Account, Log out); streamed, never prerendered. While the session check
   streams in, the header shows the last signed-in account kept in this browser
   (`src/lib/remembered-account.ts`, `localStorage` key `site-account`: name, initials, photo URL);
-  a signed-out answer from the server replaces it with the Log in chip and forgets it. Tests:
-  `tests/unit/account-menu.test.ts`.
+  a signed-out answer from the server replaces it with the Log in chip and forgets it.
 - Pages: `src/app/{page,about,terms,privacy,news}/…`, styles `src/app/globals.css`.
 - Events: cached reads and registration wiring `src/server/events.ts`, rules
   `src/server/registrations.ts`, captcha `src/server/captcha.ts`, e-mails
@@ -316,7 +315,7 @@ interactive Asia–Oceania dot map (`ChapterMap`) still exists for them. Rules:
   agent with `LINK_SIGNING_SECRET`; the IP is never stored). A visitor counts one view per page
   per day (repeat loads are ignored), so views are unique daily visitors. Shown to superadmins on the admin Dashboard.
   Tests: `tests/integration/page-views.test.ts`.
-- Tests: `tests/unit/web-i18n.test.ts`, `tests/unit/web-news.test.ts`,
+- Tests: `tests/unit/web-news.test.ts`,
   `tests/unit/web-events.test.ts`, `tests/integration/web-registration.test.ts`,
   `tests/integration/event-registration.test.ts`, `tests/security/captcha.test.ts`,
   `tests/integration/news.test.ts` (public reader), `tests/e2e/web.spec.ts`.
@@ -341,7 +340,7 @@ completeness test fail until both exist.
 - Content from the database (news, events) is shown in the language it was written in.
 - `LEGAL_VERSION` is the "last updated" date of Terms and Privacy: change it with the text. Bumping it (= `PRIVACY_POLICY_VERSION`) makes every member agree again on the profile gate.
 
-- Terms (21 sections) and Privacy (15 sections, UU PDP 27/2022) describe what the platform really does: when a feature adds a data flow, a cookie, a provider (e-mail, WhatsApp, Zoom, AI, Drive) or a retention period, update the matching section in both languages. Retention figures in Privacy (12 months guest book, 2 days visit hashes, 30 min WhatsApp link code) come from `packages/db/docs/database.md`. Test: `tests/unit/web-i18n.test.ts` ("legal pages").
+- Terms (21 sections) and Privacy (15 sections, UU PDP 27/2022) describe what the platform really does: when a feature adds a data flow, a cookie, a provider (e-mail, WhatsApp, Zoom, AI, Drive) or a retention period, update the matching section in both languages. Retention figures in Privacy (12 months guest book, 2 days visit hashes, 30 min WhatsApp link code) come from `packages/db/docs/database.md`.
 - `<html lang>` stays `id` (the root layout is static).
 - The social icons link to the networks' home pages until the organisation's profile URLs are put in
   `SOCIAL` (`site-frame.tsx`).
@@ -439,11 +438,11 @@ gets a sign-in link. A "Find a mentor" button links the account form chosen in t
 the plain static one). **About** (`AboutStory`, all set up in page order so each pin
 measures the pins above it): the hero is pinned while the title swells and blurs away and the outline word
 slides (on a fine pointer every `[data-depth]` layer also leans with the mouse); headings
-(`.site-about__reveal`) rise in, the profile paragraphs brighten as they pass and the chapter count counts up;
+(`.site-about__reveal`) rise in; the profile and VISI are each pinned while their words light up one by one (`lightWords`); the tally (`aboutTally`) is pinned as soon as it fills the screen (hidden until then, so no cut edge slides in), three screens of scroll: the number opens as a zero scaled 14x, so large it fills the screen, and shrinks to size; it counts up; then
+the PPI Country section rises over it (`is-handoff`: pulled up one screen) while the two title lines under the number (centred) each travel to their twin in that
+section (left-aligned), which takes over at the end (the scrub is unsmoothed so the two meet exactly; without logos there is no hand-off step);
 Kolaborasi is pinned while its cards travel sideways
-(`is-sliding` on `.site-about__track` lays them in a row); VISI is pinned while its words light up one by one;
-MISI is pinned while its cards slide up over each other (`is-spotlit` on `.site-about__missions` stacks them;
-the covered card shrinks back); the chart opens from a small window; the AD/ART window tilts flat
+(`is-sliding` on `.site-about__track` lays them in a row); MISI is pinned (`missionLetters`, 60% of a screen of scrolling per mission) and nothing in it scrolls: the missions are stacked in one place (`is-tracking` on `.site-about__mission`) and the scroll only swaps the text, moving `is-active` (mission: the slogan and then the text rise in) and `is-lit` (its one letter of AKSI) to the next one; unlit letters are pale outlines set back, the lit one solid gold and slightly larger (the only gold in the section; title, slogan and text are cream), and the text comes into focus from a blur; no backdrop or background letter, the section keeps the story's own background; four screens of white space follow the section (without the motion all four letters are lit and the missions are a plain list); the chart opens from a small window; the AD/ART window tilts flat
 (`documentScroll`). With reduced motion none of the classes are added and every chapter is plain content.
 Transforms and opacity only; `ignoreMobileResize` keeps the phone address bar from re-measuring
 the page.
@@ -452,8 +451,7 @@ the page.
 
 Home renders `src/components/universe.tsx` as the first child of `<main class="universe">`. About has no universe: it is a plain page (no star canvas, no dark theme).
 It draws a slowly turning spiral galaxy, a perspective grid floor and two orbit rings on a sticky
-`<canvas>` behind the content (maths in `src/lib/universe.ts`, tested in
-`tests/unit/universe.test.ts`). Colours come from the brand tokens at run time, never hardcoded.
+`<canvas>` behind the content (maths in `src/lib/universe.ts`). Colours come from the brand tokens at run time, never hardcoded.
 The camera follows the mouse and flies in as the page scrolls; the pointer pushes stars aside and
 a click sends a shock ring. Elements with class `holo` are glass panels: the same component sets
 `--holo-rx/--holo-ry/--holo-mx/--holo-my` on the one under the mouse (tilt and glare), and CSS
@@ -473,7 +471,7 @@ light type, a list that lights up as you scroll). Land dots come from the countr
 a black body with a lightly feathered edge and a soft two-layer white halo (4× and 2.5× the radius) around its rim, no other fill): Indonesia is
 gold, PPI countries white, other land rose. Gold arcs fly from Jakarta to every country of the
 active chapters: Home passes `activeChapters()` (the map page's list) to `<Globe codes>`, and
-`flightFor` / `stepsFor` (`src/lib/globe.ts`, tested in `tests/unit/globe.test.ts`) group them by
+`flightFor` / `stepsFor` (`src/lib/globe.ts`) group them by
 region, so a new PPI appears on the globe by itself. The mouse can drag the globe round; it eases back when let go.
 
 - **Home** (`.home-flight`): the stage is sticky and the section is three quarters of a screen
@@ -487,7 +485,7 @@ region, so a new PPI appears on the globe by itself. The mouse can drag the glob
   links it has); the photo is its scenery image (no scenery, no photo card). One card pair per country: the first chapter of that country. The canvas sets
   `--flight-hero` / `--flight-list` and `data-chapter` (`hero`, `route`, `overview`) on the section
   and `--card-t` / `--card-o` on each `.home-flight__cards[data-step]`. The hero text keeps the
-  `home-hero` class for the site-wide button look. A "Skip" chip (white border, transparent, an arrow at its right that loops downward; static with reduced motion; `.home-flight__skip`, `t.home.skip`) sits at the stage's bottom right, slides in from the right at the first country and back out at the last (hand-off) step (`skipRange` in `src/lib/globe.ts`; `data-skip` on the section, set by `globe.tsx`; always shown with reduced motion) and smooth-scrolls to the welcome message (`#sambutan`; `components/skip-link.tsx`, a plain jump with reduced motion). The welcome's photo, name and text come from the admin Public Page (`server/welcome.ts`, `cacheTag("welcome")`, minutes); while none is saved, or a field is empty, the dictionary text and `/home/welcome.svg` show (a read failure is logged as `home_welcome_failed`). The welcome (`.home-welcome`) is pulled up 40svh (`--welcome-lift`) under the end of the stage (motion allowed only), so its `.holo` rise-in starts as the globe becomes the dot; `5 × --space-16` of space below it separates it from the events band. The stage has no frame or fill: the globe floats in the
+  `home-hero` class for the site-wide button look. The title is `home.heroTitleTop` over `heroTitleBottom` (the long short-name, same in both languages); `organisation-name.test.ts` allows the old name spelling only on the `heroTitleTop` dictionary line. A "Skip" chip (white border, transparent, an arrow at its right that loops downward; static with reduced motion; `.home-flight__skip`, `t.home.skip`) sits at the stage's bottom right, slides in from the right at the first country and back out at the last (hand-off) step (`skipRange` in `src/lib/globe.ts`; `data-skip` on the section, set by `globe.tsx`; always shown with reduced motion) and smooth-scrolls to the welcome message (`#sambutan`; `components/skip-link.tsx`, a plain jump with reduced motion). The welcome's photo, name and text come from the admin Public Page (`server/welcome.ts`, `cacheTag("welcome")`, minutes); it loads on its own (`HomeWelcome` in a `Suspense` with `WelcomeSkeleton`), so the globe and the rest of the page do not wait for it. There is no built-in text or photo: while no text is saved (or the read fails, logged as `home_welcome_failed`) the section is not drawn, and a missing photo or name is simply left out. The skip chip then has no target. The welcome (`.home-welcome`) is pulled up 40svh (`--welcome-lift`) under the end of the stage (motion allowed only), so its `.holo` rise-in starts as the globe becomes the dot; `5 × --space-16` of space below it separates it from the events band. The stage has no frame or fill: the globe floats in the
   universe behind it. A last `orbit` step (after the overview) shrinks the globe onto the galaxy's core (the
   white dots at the middle of the universe) and fades it into it: `universe.tsx` writes the core's screen
   position to `src/lib/satellite.ts` every frame, `globe.tsx` flies to it (`handoff` in `src/lib/globe.ts`) and

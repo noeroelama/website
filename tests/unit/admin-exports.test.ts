@@ -6,6 +6,7 @@ import {
   programsCsv,
   zoomCsv,
 } from "../../apps/admin/src/components/exports-model";
+import { esc } from "../../apps/admin/src/components/format";
 
 describe("admin CSV exports (M8)", () => {
   it("programmes: one row per milestone, a programme without milestones keeps one row", () => {
@@ -149,5 +150,14 @@ describe("admin CSV exports (M8)", () => {
       '"Admin"',
       '"Sekjen; gone"',
     ]);
+  });
+});
+
+describe("CSV cells", () => {
+  it("quotes, doubles inner quotes and never lets a cell run as a formula", () => {
+    expect(esc('Say "hi"')).toBe('"Say ""hi"""');
+    expect(esc("=HYPERLINK(1)")).toBe(`"'=HYPERLINK(1)"`);
+    for (const start of ["+", "-", "@", "\t", "\r"]) expect(esc(`${start}1`)).toBe(`"'${start}1"`);
+    expect(esc("1-2")).toBe('"1-2"');
   });
 });

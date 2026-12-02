@@ -12,7 +12,12 @@ import { LogoMarquee } from "@/components/logo-marquee";
 import { EventsParallax } from "@/components/scroll-motion";
 import { SkipLink } from "@/components/skip-link";
 import { Universe } from "@/components/universe";
-import { HomeCardsSkeleton, HomeEventsSkeleton, LinesSkeleton } from "@/components/site-skeleton";
+import {
+  HomeCardsSkeleton,
+  HomeEventsSkeleton,
+  LinesSkeleton,
+  WelcomeSkeleton,
+} from "@/components/site-skeleton";
 import { DICTIONARIES, LANG_COOKIE, languageFrom } from "@/i18n/dictionaries";
 import { Localized } from "@/i18n/localized";
 import { homeEvents } from "@/lib/event-query";
@@ -222,19 +227,53 @@ async function LatestNews() {
   );
 }
 
+async function HomeWelcome() {
+  const welcome = await publicWelcome().catch((error: unknown) => {
+    logger().error("home_welcome_failed", { error: String(error) });
+    return null;
+  });
+  if (!welcome?.text) return null; // nothing saved: no section, no placeholder text
+  return (
+    <Localized
+      render={(t) => (
+        <section className="home-welcome" id="sambutan">
+          <div className="home-welcome__inner holo" suppressHydrationWarning>
+            {welcome.photo && (
+              <div className="home-welcome__photo">
+                {/* eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP */}
+                <img
+                  src={welcome.photo.url}
+                  alt=""
+                  aria-hidden="true"
+                  width={welcome.photo.width}
+                  height={welcome.photo.height}
+                  loading="lazy"
+                />
+              </div>
+            )}
+            <div className="home-welcome__text">
+              <h2>{t.home.welcomeHeading}</h2>
+              <div className="home-welcome__quote">
+                {welcome.text.split("\n\n").map((paragraph) => (
+                  <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+                ))}
+              </div>
+              {welcome.name && <p className="home-welcome__name">{welcome.name}</p>}
+            </div>
+          </div>
+        </section>
+      )}
+    />
+  );
+}
+
 async function HomeContent() {
-  await connection(); // the chapters and welcome come from the DB at request time, never at build
+  await connection(); // the chapters come from the DB at request time, never at build
   // the same chapters as the map page: a new PPI appears on the globe and gets its cards
-  const [chapters, welcome] = await Promise.all([
-    activeChapters().catch((error: unknown) => {
-      logger().error("home_chapters_failed", { error: String(error) });
-      return [];
-    }),
-    publicWelcome().catch((error: unknown) => {
-      logger().error("home_welcome_failed", { error: String(error) });
-      return null;
-    }),
-  ]);
+  const chapters = await activeChapters().catch((error: unknown) => {
+    logger().error("home_chapters_failed", { error: String(error) });
+    return [];
+  });
   const codes = chapters.map((c) => c.countryCode);
   const flight = flightFor(codes);
   const steps = stepsFor(flight);
@@ -302,34 +341,9 @@ async function HomeContent() {
           />
         </div>
       </section>
-      <Localized
-        render={(t) => (
-          <section className="home-welcome" id="sambutan">
-            <div className="home-welcome__inner holo" suppressHydrationWarning>
-              <div className="home-welcome__photo">
-                {/* eslint-disable-next-line @next/next/no-img-element -- Storage serves sized WebP; the placeholder is used until the admin adds a photo */}
-                <img
-                  src={welcome?.photo?.url ?? "/home/welcome.svg"}
-                  alt=""
-                  aria-hidden="true"
-                  width={welcome?.photo?.width ?? 600}
-                  height={welcome?.photo?.height ?? 800}
-                  loading="lazy"
-                />
-              </div>
-              <div className="home-welcome__text">
-                <h2>{t.home.welcomeHeading}</h2>
-                <div className="home-welcome__quote">
-                  {(welcome?.text || t.home.welcomeQuote).split("\n\n").map((paragraph) => (
-                    <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-                  ))}
-                </div>
-                <p className="home-welcome__name">{welcome?.name || t.home.welcomeName}</p>
-              </div>
-            </div>
-          </section>
-        )}
-      />
+      <Suspense fallback={<WelcomeSkeleton />}>
+        <HomeWelcome />
+      </Suspense>
       <Suspense fallback={<HomeEventsSkeleton />}>
         <PastEvents />
       </Suspense>

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DragEvent } from "react";
 import type { FeaturedImage } from "@website/domain/content";
-import { ORG_UNIT_TYPES, type OrgUnitType } from "@website/domain/organizations";
+import { ORG_UNIT_INPUT_TYPES, type OrgUnitType } from "@website/domain/organizations";
 import { saveOrgUnitAction } from "@/app/(panel)/organizations/actions";
 import { actionMessage } from "@/components/action-message";
 import { publicImage, useImageUpload } from "@/components/image-upload";
@@ -288,7 +288,7 @@ export function OrgUnitEditor({
             <option value="" disabled>
               Select...
             </option>
-            {ORG_UNIT_TYPES.map((t) => (
+            {ORG_UNIT_INPUT_TYPES.map((t) => (
               <option key={t} value={t}>
                 {label(ORG_UNIT_TYPE_LABELS, t, "id")}
               </option>

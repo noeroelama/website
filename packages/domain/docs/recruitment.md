@@ -27,7 +27,7 @@ shows ONE next action.
   `/recruitment` goes straight to the recruitment when exactly one is open (`soleOpen`);
   upload route `POST /api/recruitment/[id]/portfolio[?question=q_…]`; logic
   `apps/web/src/server/recruitment.ts`, wiring `recruitment-wiring.ts`.
-- Tests: `tests/unit/recruitment.test.ts`, `tests/unit/admin-recruitment.test.ts`,
+- Tests: `tests/unit/recruitment.test.ts`,
   `tests/integration/recruitment.test.ts`, `tests/integration/selection.test.ts`,
   `tests/integration/interviews.test.ts`, `tests/integration/ratification.test.ts`,
   `tests/unit/personality.test.ts`, `tests/integration/personality.test.ts`,

@@ -52,7 +52,7 @@ The export gains Name / E-mail / `Profile: <field>` columns when responses carry
   (`src/components/forms-page.tsx`, `forms-model.ts`) and `/forms/{id}/responses`
   (`form-responses-page.tsx`).
 - Web: `/f/[token]` (`apps/web/docs/public-site.md`).
-- Tests: `tests/unit/forms.test.ts`, `tests/unit/admin-forms.test.ts`,
+- Tests: `tests/unit/forms.test.ts`,
   `tests/unit/web-forms.test.ts`, `tests/integration/forms.test.ts`,
   `tests/integration/public-forms.test.ts`.
 

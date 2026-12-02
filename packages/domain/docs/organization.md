@@ -154,6 +154,9 @@ The statutes renamed the top seats; people and powers did not move, only names d
   stored unit with an old id fails the schema instead of silently changing meaning, and the PPIDK
   import maps an unknown type to `staf`. Role ids in `SUGGESTED_APPOINTMENT_ROLES` are data and
   kept (`coordinator`, `secretary_general`).
+- A unit can only be saved as a core type, `direktorat` or `biro` (`ORG_UNIT_INPUT_TYPES`, used by
+  `OrgUnitInputSchema` and the unit editor). `bidang`, `divisi` and `staf` stay in `ORG_UNIT_TYPES` so
+  stored units and the PPIDK import still read; such a unit must be given a new type to be saved.
 - **Owner task**: run `infrastructure/scripts/rename-core-unit-types.mjs` once (needs
   `DATABASE_URL`; dry run by default, `--apply` writes). It renames the stored unit types and the
   keys of `settings/appointmentRoles` (`map.core`). Until it has run, a unit saved under an old

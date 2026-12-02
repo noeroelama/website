@@ -91,8 +91,8 @@ const id = {
     highlightKinds: { recruitment: "Oprec", form: "Formulir", event: "Acara" },
     closes: "tutup",
     starts: "mulai",
-    heroTitleTop: "PPI Dunia",
-    heroTitleBottom: "Asia Oseania",
+    heroTitleTop: "PPI Dunia Kawasan",
+    heroTitleBottom: "Asia dan Oseania",
     skip: "Lewati",
     eventsHeading: "Acara Sebelumnya",
     eventsReadMore: "Baca selengkapnya",
@@ -104,9 +104,6 @@ const id = {
     newsAll: "Lihat Berita",
     exploreMore: "Jelajahi lebih banyak",
     welcomeHeading: "Sambutan Sekretaris Jenderal",
-    welcomeQuote:
-      "“Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\n\nSed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.”",
-    welcomeName: "Lorem Ipsum",
     welcomeRole: "Sekretaris Jenderal PPIDK Asia dan Oseania",
     sponsorLabel: "Sponsor",
     partnersHeading: "Mitra Kami",
@@ -1068,10 +1065,8 @@ const id = {
   },
   about: {
     title: "Tentang kami",
-    profilHeading: "PROFIL PPIDK ASIA DAN OSEANIA",
     profilParagraphs: [
-      "PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA (PPIDK Asia dan Oseania) merupakan bagian dari Perhimpunan Pelajar Indonesia Dunia yang berfungsi sebagai wadah koordinasi, komunikasi, dan kolaborasi bagi organisasi Perhimpunan Pelajar Indonesia di negara-negara kawasan Asia-Oseania. PPIDK Asia dan Oseania hadir untuk memperkuat sinergi antarpelajar Indonesia yang sedang menempuh pendidikan di berbagai negara dalam kawasan tersebut.",
-      "Kawasan Asia-Oseania merupakan salah satu kawasan dengan jumlah pelajar Indonesia yang besar dan tersebar di berbagai negara. Keragaman latar belakang akademik, budaya, bahasa, serta pengalaman internasional menjadi potensi penting yang terus dihimpun dan dikembangkan oleh PPIDK Asia dan Oseania. Melalui berbagai program pendidikan, pengembangan kapasitas, kajian, kebudayaan, media, kewirausahaan, serta hubungan antarlembaga, PPIDK Asia dan Oseania berupaya menghadirkan kontribusi nyata bagi pelajar Indonesia dan pembangunan bangsa. PPIDK Asia dan Oseania saat ini menaungi 16 PPI Negara. Setiap PPI Negara menjadi wadah bagi pelajar Indonesia untuk memperoleh dukungan akademik dan nonakademik, membangun jejaring, mempererat persaudaraan, serta memperkuat identitas kebangsaan selama menempuh pendidikan di luar negeri.",
+      "PPIDK Asia dan Oseania adalah bagian dari PPI Dunia yang menjadi wadah koordinasi, komunikasi, dan kolaborasi 16 PPI Negara di kawasan Asia dan Oseania, untuk memperkuat sinergi pelajar Indonesia yang menempuh pendidikan di sana.",
     ],
     kolaborasiHeading: "Kolaborasi ASIANIA",
     kolaborasiParagraphs: [
@@ -1082,7 +1077,7 @@ const id = {
     visionHeading: "VISI",
     visionDefault:
       "Mewujudkan PPIDK Asia dan Oseania sebagai katalisator inklusif dan progresif yang mempererat sinergi diaspora Indonesia melalui inovasi digital dan kolaborasi strategis yang berdampak nyata.",
-    missionHeading: "MISI",
+    missionHeading: "Misi Kami",
     missionDefault: [
       "A—Accelerate Collaboration: Mewujudkan jejaring kolaborasi yang kuat, sistematis, dan berkesinambungan antar-PPI Negara di kawasan Asia-Oseania sebagai ruang pertukaran gagasan, pengalaman, dan potensi sebagai identitas gerakan bersama PPIDK Asia dan Oseania melalui semangat #kolaborASIANIA.",
       "K—Knit Strategic Partnership: Memperkuat peran PPIDK Asia dan Oseania sebagai penghubung strategis antara PPI Negara, PPI Dunia, dan diaspora Indonesia di tingkat regional maupun global.",
@@ -1090,6 +1085,30 @@ const id = {
       "I—Inspire Impact: Mengoptimalkan ruang digital, diplomasi, pengabdian, dan pengembangan kapasitas sebagai instrumen utama dalam memperkuat citra dan kontribusi diaspora Indonesia.",
     ],
     structureHeading: "Struktur organisasi",
+    org: {
+      hint: "Arahkan kursor atau ketuk satu satuan untuk menelusuri garis komandonya.",
+      top: "Pucuk pimpinan kawasan",
+      reportsTo: "Melapor kepada",
+      oversees: "Membawahi",
+      unit: "satuan",
+      units: "satuan",
+      names: {
+        sekjen: "Sekretaris Jenderal\nKawasan",
+        wasekjen: "Wakil Sekretaris\nJenderal Kawasan",
+        sekeks: "Sekretaris\nEksekutif",
+        wasekeks: "Wakil Sekretaris\nEksekutif",
+        biroSekretariat: "Biro Kesekretariatan\ndan Administrasi",
+        biroMutu: "Biro Jaminan Mutu\nOrganisasi",
+        bendahara: "Bendahara\nEksekutif",
+        wabendahara: "Wakil Bendahara\nEksekutif",
+        biroKerjaSama: "Biro Kerja Sama Produktif\ndan Kewirausahaan",
+        dirPendidikan: "Direktorat Pendidikan\ndan Riset",
+        dirHubungan: "Direktorat Hubungan\nAntar Lembaga",
+        dirKomunikasi: "Direktorat\nKomunikasi Digital",
+        dirSdm: "Direktorat Pengembangan\nSumber Daya Manusia",
+        dirPengabdian: "Direktorat Pergerakan\ndan Pengabdian Masyarakat",
+      },
+    },
     // Placeholder periods: replace year, caption and the picture in public/about with the real archive.
     historyHeading: "Sejarah",
     history: [
@@ -1116,7 +1135,6 @@ const id = {
     ],
     statutesHeading: "Anggaran Dasar &",
     statutesTitle: "Rumah Tangga",
-    chaptersLabel: "PPI Negara",
     countriesHeading: "PPI Negara",
     countriesRegion: "di Asia dan Oseania",
     scrollCue: "Gulir untuk menjelajah",
@@ -1478,8 +1496,8 @@ const en: Dictionary = {
     highlightKinds: { recruitment: "Recruitment", form: "Form", event: "Event" },
     closes: "closes",
     starts: "starts",
-    heroTitleTop: "PPI Dunia",
-    heroTitleBottom: "Asia Oseania",
+    heroTitleTop: "PPI Dunia Kawasan",
+    heroTitleBottom: "Asia dan Oseania",
     skip: "Skip",
     eventsHeading: "Our Past Events",
     eventsReadMore: "Read more",
@@ -1491,9 +1509,6 @@ const en: Dictionary = {
     newsAll: "View News",
     exploreMore: "Explore more",
     welcomeHeading: "A Word from the Secretary General",
-    welcomeQuote:
-      "“Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.\n\nSed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.”",
-    welcomeName: "Lorem Ipsum",
     welcomeRole: "Secretary General, PPIDK Asia-Oceania",
     sponsorLabel: "Sponsors",
     partnersHeading: "Our Partners",
@@ -2454,10 +2469,8 @@ const en: Dictionary = {
   },
   about: {
     title: "About us",
-    profilHeading: "PROFILE OF PPIDK ASIA-OCEANIA",
     profilParagraphs: [
-      "PPIDK Asia-Oceania (the Indonesian Students' Association of the Asia-Oceania region) is part of the Indonesian Students' Association Worldwide and serves as a body for coordination, communication and collaboration between the national Indonesian student associations (PPI) in the countries of Asia-Oceania. PPIDK Asia-Oceania exists to strengthen the synergy of Indonesian students studying in the countries of the region.",
-      "Asia-Oceania is one of the regions with the largest numbers of Indonesian students, spread across many countries. The diversity of academic backgrounds, cultures, languages and international experience is an important asset that PPIDK Asia-Oceania brings together and develops. Through programmes in education, capacity building, studies, culture, media, entrepreneurship and inter-institutional relations, PPIDK Asia-Oceania works to make a real contribution to Indonesian students and to the nation's development. PPIDK Asia-Oceania currently brings together 16 national associations. Each national association is a home for Indonesian students to receive academic and non-academic support, build networks, strengthen brotherhood and reinforce their national identity while studying abroad.",
+      "PPIDK Asia and Oceania is part of PPI Worldwide and serves as a hub for coordination, communication and collaboration among the 16 national PPIs in Asia and Oceania, strengthening synergy among the Indonesian students studying there.",
     ],
     kolaborasiHeading: "KOLABORASI ASIANIA",
     kolaborasiParagraphs: [
@@ -2468,7 +2481,7 @@ const en: Dictionary = {
     visionHeading: "VISION",
     visionDefault:
       "To make PPIDK Asia-Oceania an inclusive and progressive catalyst that strengthens the synergy of the Indonesian diaspora through digital innovation and strategic collaboration that delivers real impact.",
-    missionHeading: "MISSION",
+    missionHeading: "Our Mission",
     missionDefault: [
       "A—Accelerate Collaboration: building a strong, systematic and sustainable network of collaboration among the national associations of Asia-Oceania as a space for exchanging ideas, experience and potential, as the shared identity of PPIDK Asia-Oceania's movement under the spirit of #kolaborASIANIA.",
       "K—Knit Strategic Partnership: strengthening PPIDK Asia-Oceania's role as a strategic link between the national associations, the Indonesian Students' Association Worldwide and the Indonesian diaspora at regional and global levels.",
@@ -2476,6 +2489,30 @@ const en: Dictionary = {
       "I—Inspire Impact: making the most of digital spaces, diplomacy, service and capacity building as the main instruments for strengthening the image and contribution of the Indonesian diaspora.",
     ],
     structureHeading: "Organisation structure",
+    org: {
+      hint: "Hover or tap a unit to trace its line of command.",
+      top: "Head of the region",
+      reportsTo: "Reports to",
+      oversees: "Oversees",
+      unit: "unit",
+      units: "units",
+      names: {
+        sekjen: "Regional\nSecretary-General",
+        wasekjen: "Deputy Regional\nSecretary-General",
+        sekeks: "Executive\nSecretary",
+        wasekeks: "Deputy Executive\nSecretary",
+        biroSekretariat: "Secretariat and\nAdministration Bureau",
+        biroMutu: "Organisational Quality\nAssurance Bureau",
+        bendahara: "Executive\nTreasurer",
+        wabendahara: "Deputy Executive\nTreasurer",
+        biroKerjaSama: "Productive Partnerships\nand Entrepreneurship Bureau",
+        dirPendidikan: "Directorate of Education\nand Research",
+        dirHubungan: "Directorate of Inter-\nInstitutional Relations",
+        dirKomunikasi: "Directorate of Digital\nCommunication",
+        dirSdm: "Directorate of Human\nResource Development",
+        dirPengabdian: "Directorate of Movement\nand Community Service",
+      },
+    },
     // Placeholder periods: replace year, caption and the picture in public/about with the real archive.
     historyHeading: "History",
     history: [
@@ -2502,7 +2539,6 @@ const en: Dictionary = {
     ],
     statutesHeading: "Articles of",
     statutesTitle: "Association & Bylaws",
-    chaptersLabel: "national associations",
     countriesHeading: "PPI Country",
     countriesRegion: "in Asia and Oceania",
     scrollCue: "Scroll to explore",

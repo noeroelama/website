@@ -100,8 +100,7 @@ trash, a delete is restored) with version + 1, and appends a NEW `REVERT` entry
 - A module makes its records revertible by adding `resourceType: "collection"` to
   `REVERTIBLE_COLLECTIONS` (its documents must carry `version`, `updatedAt`, `deletedAt`). The map
   is empty until the content modules (news, events, gallery) add theirs.
-- Tests: `tests/integration/audit-log.test.ts` (revert), `tests/unit/admin-audit.test.ts` (rows,
-  tabs, days left, word diff, CSV).
+- Tests: `tests/integration/audit-log.test.ts` (revert).
 
 ## Integrity
 

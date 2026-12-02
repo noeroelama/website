@@ -67,7 +67,7 @@ the names with their scope (Everywhere, Chapter x, Unit y); names are only sent 
   `invite`, `cancelInvite`, `listInvites`), `createSqlRoleStore`, `createSqlUserStore`
   (`recordSignIn` applies invites) — `packages/db/docs/database.md`.
 - Colours: `ROLE_COLORS` / `DEFAULT_ROLE_COLOR` in `@website/permissions` (display only).
-- Tests: `tests/integration/users-and-roles.test.ts`, `tests/unit/admin-role-manager.test.ts`,
+- Tests: `tests/integration/users-and-roles.test.ts`,
   `tests/unit/permissions.test.ts`.
 
 ## Rules and assumptions

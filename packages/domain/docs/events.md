@@ -26,7 +26,7 @@ change, from the newest 500 `events` audit entries and `users/{uid}`, mapped by
   (`src/components/events-page.tsx`, rows mapped in `events-model.ts`)
 - List cells (author, "In N days"): `apps/admin/src/components/authors.ts`, `events-model.ts`
 - Tests: `tests/unit/events-cms.test.ts`, `tests/unit/time.test.ts`,
-  `tests/unit/admin-events.test.ts`, `tests/integration/events-cms.test.ts`
+  `tests/integration/events-cms.test.ts`
 
 ## Rules and assumptions
 

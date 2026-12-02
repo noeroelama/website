@@ -10,7 +10,6 @@ value. web, admin and store import it, so changing a token changes all three app
 - Tokens and base styles: `packages/ui/src/styles.css` (exported as `@website/ui/styles.css`)
 - Font: Poppins via `next/font` in each app's `src/app/layout.tsx` (CSS variable `--font-poppins`)
 - App-specific classes: `apps/<app>/src/app/globals.css` (admin: side panel)
-- Tests: `tests/unit/design-tokens.test.ts`
 
 ## How to use it
 
@@ -48,5 +47,4 @@ lg 18/1.5 (intro) · base 16/1.5 (body) · sm 14/1.5 (secondary/meta) · xs 12/1
 - Use semantic tokens (`--color-primary`) in components, brand tokens only inside `styles.css`.
 - No hex/rgb/hsl colours outside `styles.css`; colour, font, radius, spacing, gap and shadow
   properties in app CSS must use `var(--…)` (or 0/auto/none/inherit/transparent/currentColor).
-  `tests/unit/design-tokens.test.ts` fails otherwise.
 - Need a new value? Add a token to `styles.css` first, then use it.

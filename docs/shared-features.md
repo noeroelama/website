@@ -45,7 +45,6 @@ them ([admin-shell.md](../apps/admin/docs/admin-shell.md)).
 
 - `eslint.config.mjs`: apps may not call `window.confirm` / `alert` / `prompt` or use
   `XMLHttpRequest` (use `ConfirmDialog` and `sendWithProgress`).
-- `tests/unit/navigation-progress.test.ts`: every app layout mounts `RouteProgress` from `@website/ui`.
 - `tests/security/app-guards.test.ts`: every app's request guard and sign-in redirect.
 - `scripts/check-boundaries.mjs`: which package each app may import.
 

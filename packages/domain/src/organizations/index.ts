@@ -262,6 +262,18 @@ export const ORG_UNIT_TYPES = [
 ] as const;
 export type OrgUnitType = (typeof ORG_UNIT_TYPES)[number];
 
+export const CORE_UNIT_TYPES = [
+  "sekretaris_jenderal",
+  "wakil_sekretaris_jenderal",
+  "sekretaris_eksekutif",
+  "wakil_sekretaris_eksekutif",
+  "bendahara",
+  "wakil_bendahara",
+] as const satisfies readonly OrgUnitType[];
+export type CoreUnitType = (typeof CORE_UNIT_TYPES)[number];
+/** What a unit can be saved as. Bidang, divisi and staf are legacy: still readable, not selectable. */
+export const ORG_UNIT_INPUT_TYPES = [...CORE_UNIT_TYPES, "direktorat", "biro"] as const;
+
 export const UnitMemberSchema = z
   .object({
     name: safeText(120).pipe(z.string().min(2, "Enter the member's name.")),
@@ -309,7 +321,7 @@ export const OrgUnitInputSchema = z
       .trim()
       .toUpperCase()
       .regex(/^[A-Z0-9](?:[A-Z0-9-]{0,15})$/, "Use up to 16 letters, numbers and dashes."),
-    type: z.enum(ORG_UNIT_TYPES),
+    type: z.enum(ORG_UNIT_INPUT_TYPES),
     description: safeText(2000, { multiline: true, allowEmpty: true }),
     sort: z.number().int().min(0).max(999),
     active: z.boolean(),
@@ -410,15 +422,6 @@ export function seatLabel(seat: AppointmentSeat, unit: Pick<OrgUnit, "name" | "t
   return `${SEAT_WORDS[seat]} ${named.trim()}`;
 }
 
-export const CORE_UNIT_TYPES = [
-  "sekretaris_jenderal",
-  "wakil_sekretaris_jenderal",
-  "sekretaris_eksekutif",
-  "wakil_sekretaris_eksekutif",
-  "bendahara",
-  "wakil_bendahara",
-] as const satisfies readonly OrgUnitType[];
-export type CoreUnitType = (typeof CORE_UNIT_TYPES)[number];
 const isCoreUnit = (type: OrgUnitType): type is CoreUnitType =>
   (CORE_UNIT_TYPES as readonly OrgUnitType[]).includes(type);
 

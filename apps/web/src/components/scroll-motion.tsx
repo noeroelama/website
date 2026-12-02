@@ -58,7 +58,7 @@ function aboutHero(gsap: typeof Gsap) {
   return () => hero.removeEventListener("pointermove", lean);
 }
 
-/** Headings rise in once; the profile paragraphs brighten as they pass; the chapter count counts up. */
+/** Headings rise in once. */
 function aboutReveal(gsap: typeof Gsap) {
   gsap.utils.toArray<HTMLElement>(".site-about__reveal").forEach((el) => {
     gsap.from(el, {
@@ -69,31 +69,77 @@ function aboutReveal(gsap: typeof Gsap) {
       scrollTrigger: { trigger: el, start: "top 85%" },
     });
   });
-  gsap.utils.toArray<HTMLElement>(".site-about__profil-text p").forEach((p) => {
-    gsap.fromTo(
-      p,
-      { opacity: 0.15, y: 40 },
-      {
-        opacity: 1,
-        y: 0,
-        ease: "none",
-        scrollTrigger: { trigger: p, start: "top 85%", end: "top 45%", scrub: 0.4 },
-      },
-    );
-  });
-  const count = document.querySelector<HTMLElement>(".site-about__count-number");
-  if (!count) return;
+}
+
+/**
+ * The PPI Country section is pinned from the moment it fills the screen, one screen of scroll per step: the number
+ * opens as a zero so large that it fills the screen and shrinks to size; it counts up; then the PPI Country section
+ * rises over it (`is-handoff` pulls it up one screen) while the title under the number travels to the title of that
+ * section, which takes over at the end. Without the section (no logos) there is no hand-off step.
+ */
+function aboutTally(gsap: typeof Gsap) {
+  const section = document.querySelector<HTMLElement>(".site-about__tally");
+  const count = section?.querySelector<HTMLElement>(".site-about__count-number");
+  const title = section?.querySelector<HTMLElement>(".site-about__tally-title");
+  if (!section || !count || !title) return;
+  const sources = gsap.utils.toArray<HTMLElement>(title.children);
+  const countries = document.querySelector<HTMLElement>(".site-about__countries");
+  const target = countries?.querySelector<HTMLElement>(".site-about__countries-title");
+  const lines = countries ? gsap.utils.toArray<HTMLElement>(".site-about__countries-side > *", countries) : [];
   const total = count.textContent ?? "";
   const tally = { value: 0 };
-  gsap.to(tally, {
-    value: Number(total),
-    duration: 1.6,
-    ease: "power2.out",
-    onStart: () => void (count.textContent = "0"),
-    onUpdate: () => void (count.textContent = String(Math.round(tally.value))),
-    scrollTrigger: { trigger: count, start: "top 85%" },
+  const number = section.querySelector<HTMLElement>(".site-about__count");
+  const middle = () => `50% ${section.offsetHeight / 2 - (number?.offsetTop ?? 0)}px`;
+  count.textContent = "0";
+  const steps = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: section,
+      start: "top top",
+      end: () => `+=${section.offsetHeight * (target ? 3 : 2)}`, // one screen of scroll per unit of the timeline
+      pin: true,
+      scrub: true, // no smoothing: the title must be exactly in place when the pin lets go
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+    },
   });
-  return () => void (count.textContent = total);
+  steps
+    // 0-1: hidden until the section fills the screen (no cut edge slides in), then the zero shrinks to size around the middle of the screen
+    .fromTo(".site-about__count", { scale: 14, transformOrigin: middle }, { scale: 1, transformOrigin: middle, duration: 1, ease: "power3.out" }, 0)
+    .fromTo(".site-about__count", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0)
+    .fromTo(sources, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7)
+    // 1-2: the count
+    .to(
+      tally,
+      {
+        value: Number(total),
+        duration: target ? 0.8 : 1,
+        onUpdate: () => void (count.textContent = String(Math.round(tally.value))),
+      },
+      1,
+    );
+  if (countries && target) {
+    countries.classList.add("is-handoff");
+    gsap.set(lines, { autoAlpha: 0 });
+    steps
+      .to(count, { autoAlpha: 0, duration: 0.2 }, 1.8)
+      // 2-3: each centred line goes to where its twin sits once the section is level with the top of the screen
+      .to(
+        sources,
+        {
+          x: (i) => lines[i].getBoundingClientRect().left - section.getBoundingClientRect().left - sources[i].offsetLeft,
+          y: (i) => lines[i].offsetTop - sources[i].offsetTop,
+          duration: 1,
+        },
+        2,
+      )
+      .set(lines, { autoAlpha: 1 })
+      .set(title, { autoAlpha: 0 }, "<");
+  }
+  return () => {
+    count.textContent = total;
+    countries?.classList.remove("is-handoff");
+  };
 }
 
 /** Kolaborasi is pinned while its cards travel sideways; the outline word behind drifts the other way. */
@@ -121,9 +167,9 @@ function aboutKolaborasi(gsap: typeof Gsap) {
   return () => track.classList.remove("is-sliding");
 }
 
-/** VISI is pinned while its words light up one by one. */
-function aboutVision(gsap: typeof Gsap) {
-  const section = document.querySelector<HTMLElement>(".site-about__vision");
+/** The profile and VISI are each pinned while their words light up one by one. */
+function lightWords(gsap: typeof Gsap, selector: string) {
+  const section = document.querySelector<HTMLElement>(selector);
   const words = section ? gsap.utils.toArray<HTMLElement>(".site-about__vision-word", section) : [];
   if (!section || words.length === 0) return;
   gsap.fromTo(
@@ -138,50 +184,95 @@ function aboutVision(gsap: typeof Gsap) {
   );
 }
 
-/** MISI is pinned while its cards slide up one over the other; the covered card shrinks back. */
-function missionPin(gsap: typeof Gsap) {
-  const list = document.querySelector<HTMLElement>(".site-about__missions");
-  const section = list?.closest<HTMLElement>(".site-about__mission");
-  const items = list ? gsap.utils.toArray<HTMLElement>(list.children) : [];
-  if (!list || !section || items.length < 2) return;
+/** MISI is pinned; as you scroll, only the text changes: one mission and its letter of AKSI at a time (`is-active` / `is-lit`). */
+function missionLetters(gsap: typeof Gsap) {
+  const section = document.querySelector<HTMLElement>(".site-about__mission");
+  if (!section) return;
+  const items = gsap.utils.toArray<HTMLElement>(".site-about__missions > li", section);
+  const letters = gsap.utils.toArray<HTMLElement>(".site-about__aksi span", section);
+  if (items.length < 2) return;
 
-  list.classList.add("is-spotlit");
-  const steps = gsap.timeline({
-    defaults: { ease: "none", duration: 1 },
+  const show = (index: number) => {
+    items.forEach((item, i) => item.classList.toggle("is-active", i === index));
+    letters.forEach((letter, i) => letter.classList.toggle("is-lit", i === index));
+  };
+  section.classList.add("is-tracking");
+  show(0);
+  gsap.timeline({
     scrollTrigger: {
       trigger: section,
       start: "top top",
       end: `+=${items.length * 60}%`,
       pin: true,
-      scrub: 0.4,
       anticipatePin: 1,
       invalidateOnRefresh: true,
+      onUpdate: (self) =>
+        show(Math.min(items.length - 1, Math.floor(self.progress * items.length))),
     },
   });
-  items.forEach((item, i) => {
-    if (i === 0) return;
-    steps
-      .fromTo(item, { y: () => window.innerHeight }, { y: 0 }, i - 1) // starts below the screen
-      .to(items[i - 1] ?? item, { scale: 0.9, opacity: 0.3 }, i - 1);
-  });
-  steps.set({}, {}, items.length); // the last card holds before the section is released
-  return () => list.classList.remove("is-spotlit");
+  return () => {
+    section.classList.remove("is-tracking");
+    items.forEach((item) => item.classList.remove("is-active"));
+    letters.forEach((letter) => letter.classList.remove("is-lit"));
+  };
 }
 
-/** The organisation chart opens from a small window to full size as it scrolls in. */
-function aboutStructure(gsap: typeof Gsap) {
-  const chart = document.querySelector<HTMLElement>(".site-about__chart");
-  if (!chart) return;
-  gsap.fromTo(
-    chart,
-    { clipPath: "inset(16% 24% round 1.5rem)", scale: 0.92 },
-    {
-      clipPath: "inset(0% 0% round 0rem)",
-      scale: 1,
-      ease: "none",
-      scrollTrigger: { trigger: chart, start: "top 90%", end: "top 30%", scrub: 0.4 },
-    },
+/**
+ * Struktur: where the whole chart fits the screen (80rem wide and up) it is pinned and drawn as you scroll. The camera starts close on the top of the structure and
+ * pulls back while the lines grow level by level, each unit lighting up as its line reaches it; the directorates fan out from the middle
+ * last. Smaller screens just let each unit slide in as it comes into view.
+ */
+function aboutOrg(gsap: typeof Gsap) {
+  const section = document.querySelector<HTMLElement>(".site-about__org");
+  const stage = section?.querySelector<HTMLElement>(".site-about__org-stage");
+  if (!section || !stage) return;
+  const nodes = gsap.utils.toArray<HTMLElement>(".site-about__node", stage);
+  const fits = window.matchMedia("(min-width: 80rem)").matches && section.offsetHeight <= window.innerHeight;
+  if (!fits) {
+    nodes.forEach((node) =>
+      gsap.from(node, {
+        x: -24,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power3.out",
+        scrollTrigger: { trigger: node, start: "top 90%" },
+      }),
+    );
+    return;
+  }
+  const steps = nodes.map((node) => Number(node.dataset["step"]));
+  const last = Math.max(...steps);
+  const middle = stage.offsetWidth / 2;
+  const timeline = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: { trigger: section, start: "top top", end: "+=300%", pin: true, scrub: 0.5 },
+  });
+  timeline.fromTo(
+    stage,
+    { scale: 1.6, transformOrigin: "50% 0%" },
+    { scale: 1, duration: last + 0.8 },
+    0,
   );
+  nodes.forEach((node, i) => {
+    const at = steps[i] ?? 0;
+    const line = stage.querySelector(`.site-about__org-line[data-id="${node.dataset["id"]}"]`);
+    const fan = at === last ? (middle - (node.offsetLeft + node.offsetWidth / 2)) * 0.6 : 0;
+    if (line)
+      timeline.fromTo(line, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6 }, at);
+    timeline.fromTo(
+      node,
+      { opacity: 0, scale: 0.7, x: fan },
+      { opacity: 1, scale: 1, x: 0, duration: 0.4 },
+      line ? at + 0.4 : at, // a unit appears as its line reaches it
+    );
+  });
+  timeline.fromTo(
+    ".site-about__org-detail",
+    { opacity: 0 },
+    { opacity: 1, duration: 0.4 },
+    last + 0.4,
+  );
+  timeline.set({}, {}, last + 1.4); // the finished chart holds before the section is released
 }
 
 const HISTORY_SPEED = 2.98; // distance the camera moves per unit of scroll
@@ -254,10 +345,12 @@ function aboutStory(gsap: typeof Gsap) {
   const cleanups = [
     aboutHero(gsap),
     aboutReveal(gsap),
+    lightWords(gsap, ".site-about__profil"),
+    aboutTally(gsap),
     aboutKolaborasi(gsap),
-    aboutVision(gsap),
-    missionPin(gsap),
-    aboutStructure(gsap),
+    lightWords(gsap, ".site-about__vision"),
+    missionLetters(gsap),
+    aboutOrg(gsap),
     aboutHistory(gsap),
     documentScroll(gsap),
   ];

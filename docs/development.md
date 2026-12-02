@@ -65,12 +65,22 @@ drafts and your own account.
 
 ## Tests
 
+Test first, and test the system only: behaviour that users, other apps or stored data depend on.
+Use the lowest level that proves it.
+
 ```text
-tests/unit         pure rules: permissions, audit/revert, env isolation, domain, api keys
-tests/integration  gateway over HTTP (in-process), admin guarded actions, boundary check
-tests/security     rate limit, origin, sanitization, sessions (OAuth), errors, race conditions, pooling, N+1
-tests/e2e          Playwright request-level smoke against built apps (no browser download needed)
+tests/unit         pure rules: domain, permissions, audit/revert, env isolation, api keys, CSV/PDF output
+tests/integration  guarded actions and server code with tests/support/fake-db.ts, gateway over HTTP, boundary check
+tests/security     request guard, rate limit, origin, sanitization, sessions, errors, race conditions, pooling, N+1
+tests/e2e          Playwright request-level smoke against built apps: status, headers, redirects (no browser)
 ```
+
+- **Test:** domain rules, permissions and guarded actions, `src/server/**`, repositories, security
+  code (100% coverage), and data the system hands out (CSV, PDF, public DTOs, query parsing).
+- **Do not test UI:** components, CSS and design tokens, layout, animation and canvas maths, labels
+  and translations, view models that only shape data for a page, browser-driven e2e, and checks that
+  read `.tsx`/`.css` source. Look at the page instead.
+- A rule worth testing that sits in a component moves to `packages/domain` or `src/server` first.
 
 ## Conventions
 

@@ -55,6 +55,22 @@ export function HomeEventsSkeleton() {
   );
 }
 
+/** The welcome on the home page: photo, heading and the quote. */
+export function WelcomeSkeleton() {
+  return (
+    <section className="home-welcome" aria-hidden="true">
+      <div className="home-welcome__inner holo">
+        <Block className="home-welcome__photo" />
+        <div className="home-welcome__text">
+          <Block className="site-skeleton--heading" />
+          <LinesSkeleton lines={5} />
+          <Block className="site-skeleton--line site-skeleton--short" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Plain rows: highlights and the chapter list. */
 export function LinesSkeleton({ lines = 4 }: { lines?: number }) {
   return (
