@@ -27,3 +27,13 @@ export const safeId = z
   .string()
   .regex(/^[A-Za-z0-9_-]{1,128}$/, "Invalid id")
   .refine((id) => !/^__.*__$/.test(id), "Invalid id");
+
+/** The first message per top-level field, to mark fields red in a form (form-level issues skipped). */
+export function fieldErrors(issues: readonly z.core.$ZodIssue[]): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (typeof field === "string") fields[field] ??= issue.message;
+  }
+  return fields;
+}

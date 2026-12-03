@@ -8,17 +8,24 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./map-countries": "./src/map-countries.ts",
+    "./map-view": "./src/map-view.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "gsap": "3.15.1"
+  },
   "peerDependencies": {
-    "react": "^19.2.0"
+    "react": "^19.2.0",
+    "next": "^16.0.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
+    "next": "16.4.6",
     "react": "19.3.0"
   }
 }

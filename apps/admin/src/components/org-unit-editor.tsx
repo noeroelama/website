@@ -4,11 +4,10 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DragEvent } from "react";
 import type { FeaturedImage } from "@website/domain/content";
-import { ORG_UNIT_TYPES, type OrgUnitType } from "@website/domain/organizations";
+import { ORG_UNIT_INPUT_TYPES, type OrgUnitType } from "@website/domain/organizations";
 import { saveOrgUnitAction } from "@/app/(panel)/organizations/actions";
 import { actionMessage } from "@/components/action-message";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import { Icon } from "@/components/ui/icon";
@@ -18,6 +17,7 @@ import { ORG_SUBTITLE } from "./organizations-page";
 import { UnitTabs } from "./org-officers-page";
 import type { OrgUnitItem } from "./org-units-model";
 import { Select } from "@/components/ui/select";
+import { UploadBar } from "@website/ui";
 
 interface MemberRow {
   key: number;
@@ -288,7 +288,7 @@ export function OrgUnitEditor({
             <option value="" disabled>
               Select...
             </option>
-            {ORG_UNIT_TYPES.map((t) => (
+            {ORG_UNIT_INPUT_TYPES.map((t) => (
               <option key={t} value={t}>
                 {label(ORG_UNIT_TYPE_LABELS, t, "id")}
               </option>

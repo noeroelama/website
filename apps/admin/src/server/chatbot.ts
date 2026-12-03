@@ -32,7 +32,7 @@ export interface ChatbotDeps {
 }
 
 const MENU = [
-  "Menu PPIDK Asia-Oseania:",
+  "Menu PPIDK Asia dan Oseania:",
   "• daftar: buat akun anggota / create a member account",
   "• oprec: lowongan pengurus yang dibuka / open recruitments",
   "• bantuan: bantuan / help",

@@ -54,7 +54,7 @@ describe("page views: web hit", () => {
 });
 
 describe("page views: store and super admin report", () => {
-  it("counts every view, one visit per visitor per day, devices and referrers per page", async () => {
+  it("counts one view per visitor per page per day, plus devices and referrers", async () => {
     const fake = fakeDb();
     const store = createSqlPageViewStore(fake.db as unknown as Db);
     const record = async (...args: Parameters<typeof hit>) => {
@@ -70,7 +70,7 @@ describe("page views: store and super admin report", () => {
     expect(report.pages).toEqual([
       expect.objectContaining({
         page: "/news/a",
-        views: 3,
+        views: 2,
         visits: 2,
         mobile: 1,
         referrers: [{ host: "t.co", visits: 1 }],
@@ -78,15 +78,15 @@ describe("page views: store and super admin report", () => {
       expect.objectContaining({ page: "/events", views: 1, visits: 1, mobile: 0 }),
     ]);
     expect(report.daily).toHaveLength(30);
-    expect(report.daily.at(-1)).toEqual({ label: "2026-11-08", views: 4, visits: 2 });
+    expect(report.daily.at(-1)).toEqual({ label: "2026-11-08", views: 2, visits: 2 });
     expect(report.monthly).toHaveLength(12);
-    expect(report.monthly.at(-1)).toMatchObject({ label: "2026-11", views: 4, visits: 2 });
+    expect(report.monthly.at(-1)).toMatchObject({ label: "2026-11", views: 2, visits: 2 });
     expect(report.yearly.map((y) => y.label)).toEqual(["2022", "2023", "2024", "2025", "2026"]);
-    expect(report.totals).toMatchObject({ today: 4, month: 4, year: 4 });
+    expect(report.totals).toMatchObject({ today: 2, month: 2, year: 2 });
 
     const one = await pageViewReport(store, now, { range: "day", page: "/news/a" });
     expect(one.page).toBe("/news/a");
-    expect(one.daily.at(-1)).toMatchObject({ views: 3, visits: 2 });
+    expect(one.daily.at(-1)).toMatchObject({ views: 2, visits: 2 });
     expect(one.pages.map((p) => p.page)).toEqual(["/news/a", "/events"]);
     expect(SITE_PAGE).toBe("*");
   });

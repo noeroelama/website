@@ -12,7 +12,6 @@ import {
 import { actionMessage } from "@/components/action-message";
 import { formatInZone, timeAgo } from "@/components/format";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import type { Column } from "@/components/ui/data-table";
 import { FieldError } from "@/components/ui/field-error";
@@ -33,6 +32,7 @@ import {
 import { ToastBanner, useToastMessage } from "@/components/ui/toast";
 import { type AlbumEventOption, type AlbumItem } from "./gallery-model";
 import { Select } from "@/components/ui/select";
+import { UploadBar } from "@website/ui";
 
 const ALBUM_PATH = "/gallery/";
 
@@ -681,7 +681,7 @@ function PhotoGrid({
             onClick={() => refs.current[i]?.click()}
           />
           {/* eslint-disable-next-line @next/next/no-img-element -- Storage thumbnail (WebP) */}
-          <img src={photo.thumbUrl} alt="" className="admin-gallery-tile__img" />
+          <img src={photo.thumbUrl} alt="" className="admin-gallery-tile__img" loading="lazy" />
           <button
             type="button"
             className="admin-gallery-tile__clear"

@@ -9,6 +9,11 @@
   --admin-leading-label: 1.3;
   --admin-leading-badge: 1.6;
   --admin-control-height: calc(var(--size-control-sm) + var(--space-1-5));
+  /* Tab switch: content fades out, pauses, fades in; the indicator slides for the whole span. */
+  --tab-out: 120ms;
+  --tab-pause: 80ms;
+  --tab-in: 180ms;
+  --tab-swap: calc(var(--tab-out) + var(--tab-pause) + var(--tab-in));
   --admin-ease-spring: linear(0, 0.55 10%, 1.12 30%, 0.98 55%, 1.01 75%, 1);
   --admin-page-dark: color-mix(in srgb, var(--color-brand-950) 60%, var(--color-black));
 }
@@ -218,6 +223,10 @@
   background: var(--color-highlight);
   color: var(--color-white);
   font-weight: var(--font-semibold);
+}
+
+span.admin-nav-link {
+  cursor: default;
 }
 
 .admin-panel :focus-visible {
@@ -1193,68 +1202,6 @@ a.admin-stat-card:hover {
   margin-top: var(--space-2);
 }
 
-/* Image upload in progress (components/ui/upload-bar.tsx): label, bar, X to cancel. The track is
-   drawn from --admin-ink, so it shows on the dark page and on cream popups alike. */
-.admin-upload-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-}
-
-.admin-upload-bar__label {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-
-.admin-upload-bar__track {
-  flex: 1;
-  min-width: 0;
-  height: var(--space-1-5);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--admin-ink) 20%, transparent);
-  overflow: hidden;
-  appearance: none;
-}
-
-.admin-upload-bar__track::-webkit-progress-bar {
-  background: color-mix(in srgb, var(--admin-ink) 20%, transparent);
-}
-
-.admin-upload-bar__track::-webkit-progress-value {
-  background: var(--color-highlight);
-  border-radius: var(--radius-full);
-  transition: width var(--duration-base) var(--ease-out);
-}
-
-.admin-upload-bar__track::-moz-progress-bar {
-  background: var(--color-highlight);
-  border-radius: var(--radius-full);
-}
-
-.admin-upload-bar__cancel {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .admin-upload-bar__cancel:hover {
-    background: color-mix(in srgb, var(--admin-ink) 12%, transparent);
-  }
-}
-
 .admin-dropzone {
   display: flex;
   flex-direction: column;
@@ -1587,6 +1534,24 @@ a.admin-stat-card:hover {
   align-items: center;
 }
 
+.admin-scan-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-scan-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.admin-scan-list__row + .admin-scan-list__row {
+  border-top: 1px solid var(--color-brand-50);
+}
+
 .admin-checkbox {
   display: inline-grid;
   place-items: center;
@@ -1912,6 +1877,7 @@ a.admin-stat-card:hover {
 }
 
 .admin-modal--side .admin-modal__body {
+  gap: var(--space-4);
   padding-top: var(--space-5);
 }
 
@@ -1981,22 +1947,44 @@ a.admin-stat-card:hover {
 }
 
 .admin-tabs {
+  position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
+}
+
+.admin-tabs__list {
+  --fade-start: var(--color-black);
+  --fade-end: var(--color-black);
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
   gap: var(--space-1-5);
-  padding: var(--space-2) var(--space-8) var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;
   mask-image: linear-gradient(
     to right,
+    var(--fade-start),
+    var(--color-black) var(--space-8),
     var(--color-black) calc(100% - var(--space-8)),
-    transparent
+    var(--fade-end)
   );
 }
 
-.admin-tabs::-webkit-scrollbar {
+.admin-tabs[data-start="true"] .admin-tabs__list {
+  --fade-start: transparent;
+}
+
+.admin-tabs[data-end="true"] .admin-tabs__list {
+  --fade-end: transparent;
+}
+
+.admin-tabs__list::-webkit-scrollbar {
   display: none;
 }
 
@@ -2007,6 +1995,7 @@ a.admin-stat-card:hover {
 
 .admin-tabs__btn {
   position: relative;
+  z-index: 1;
   border: 0;
   background: transparent;
   padding: var(--space-2) var(--space-1);
@@ -2020,25 +2009,7 @@ a.admin-stat-card:hover {
   white-space: nowrap;
 }
 
-.admin-tabs__btn::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: var(--radius-sm);
-  background: transparent;
-}
-
-.admin-tabs__btn--active {
-  color: var(--color-text);
-}
-
-.admin-tabs__btn--active::after {
-  background: var(--color-primary);
-}
-
+.admin-tabs__btn--active,
 .admin-tabs__btn:hover:not(.admin-tabs__btn--active) {
   color: var(--color-text);
 }
@@ -2047,6 +2018,109 @@ a.admin-stat-card:hover {
   color: var(--color-text-muted);
   font-size: var(--text-2xs);
   margin-left: var(--space-0-5);
+}
+
+.admin-tabs__indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--tab-w, 0);
+  height: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  translate: var(--tab-x, 0) 0;
+  pointer-events: none;
+}
+
+.admin-tabs__list[data-ready] .admin-tabs__indicator {
+  transition:
+    translate var(--tab-swap) var(--ease-out),
+    width var(--tab-swap) var(--ease-out);
+}
+
+/* Arrows sit over the faded edges (no layout shift); only for a mouse, only when there is more. */
+.admin-tabs__arrow,
+.admin-tabs__trigger {
+  display: none;
+}
+
+.admin-tabs__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 0;
+  border: 1px solid var(--color-panel-line);
+  border-radius: var(--radius-full);
+  background: var(--color-brand-950);
+  color: var(--color-brand-50);
+  translate: 0 -50%;
+  cursor: pointer;
+}
+
+.admin-tabs__arrow--start {
+  left: 0;
+}
+
+.admin-tabs__arrow--end {
+  right: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-tabs[data-start="true"] .admin-tabs__arrow--start,
+  .admin-tabs[data-end="true"] .admin-tabs__arrow--end {
+    display: inline-flex;
+  }
+}
+
+/* Tab click (transition type "admin-tab"): only table rows fade out, pause and fade in. The
+   rest of the main area (header, tabs, counts, pager) switches at once and stays live. */
+::view-transition-old(.admin-tab-swap) {
+  display: none;
+}
+
+::view-transition-group(.admin-tab-swap),
+::view-transition-new(.admin-tab-swap) {
+  animation: none;
+}
+
+:root:active-view-transition-type(admin-tab) :is(.admin-table tbody, .admin-table__empty) {
+  view-transition-name: match-element;
+  view-transition-class: admin-rows;
+}
+
+/* The group does not resize, so taller old rows are never cut while they fade. */
+::view-transition-group(.admin-rows) {
+  animation: none;
+}
+
+::view-transition-old(.admin-rows) {
+  animation: admin-tab-out var(--tab-out) var(--ease-out) both;
+}
+
+::view-transition-new(.admin-rows) {
+  animation: admin-tab-in var(--tab-in) var(--ease-out) calc(var(--tab-out) + var(--tab-pause)) both;
+}
+
+@keyframes admin-tab-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes admin-tab-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-tabs__list[data-ready] .admin-tabs__indicator {
+    transition: none;
+  }
 }
 
 .admin-event-avatar {
@@ -2396,50 +2470,15 @@ body:has(.admin-dark-page) {
   background: var(--admin-page-dark);
 }
 
-html:has(.admin-dark-page) {
-  scrollbar-gutter: stable;
+/* Scrollbars are drawn in @website/ui; admin is dark everywhere except the cream row menu. */
+:root {
+  --scrollbar-thumb: var(--scrollbar-on-dark);
+  --scrollbar-thumb-hover: var(--scrollbar-on-dark-hover);
 }
 
-*::-webkit-scrollbar {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--color-panel-line);
-  background-clip: padding-box;
-  border: 3px solid transparent;
-  border-radius: var(--radius-full);
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--color-on-panel-muted);
-  background-clip: padding-box;
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-panel-line) transparent;
-  }
-
-  :is(.admin-row-menu__panel, .admin-row-menu__panel *) {
-    scrollbar-color: color-mix(in srgb, var(--color-brand-950) 30%, transparent) transparent;
-  }
-}
-
-:is(.admin-row-menu__panel, .admin-row-menu__panel *)::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--color-brand-950) 30%, transparent);
-  background-clip: padding-box;
-}
-
-:is(.admin-row-menu__panel, .admin-row-menu__panel *)::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--color-brand-950) 50%, transparent);
-  background-clip: padding-box;
+.admin-row-menu__panel {
+  --scrollbar-thumb: var(--scrollbar-on-light);
+  --scrollbar-thumb-hover: var(--scrollbar-on-light-hover);
 }
 
 .admin-dark-page,
@@ -2988,6 +3027,32 @@ form.admin-toolbar::before {
   color: var(--color-white);
 }
 
+/* Chapter form images: the modal is always dark, so draw the dropzone and tile in light lines
+   (the shared dropzone/tile colours follow the page tokens and vanish on it). */
+.admin-image-field .admin-gallery-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-image-field .admin-dropzone {
+  border: 1.5px dashed var(--color-brand-50);
+  background: color-mix(in srgb, var(--color-brand-50) 8%, transparent);
+  color: var(--color-brand-50);
+}
+
+.admin-image-field .admin-dropzone__title,
+.admin-image-field .admin-dropzone .admin-card__subtitle {
+  color: var(--color-brand-50);
+}
+
+.admin-image-field .admin-gallery-tile {
+  border: 1px solid color-mix(in srgb, var(--color-brand-50) 45%, transparent);
+  background: color-mix(in srgb, var(--color-brand-50) 8%, transparent);
+}
+
+.admin-image-field .admin-gallery-tile__img {
+  object-fit: contain;
+}
+
 .admin-dark-page .admin-dropzone {
   min-height: 240px;
   margin-top: var(--space-4);
@@ -3253,8 +3318,12 @@ form.admin-toolbar::before {
 }
 
 .admin-dark-page .admin-tabs {
-  gap: var(--space-8);
   margin-bottom: var(--space-4);
+}
+
+/* The line is on the list so it stays put while the content swaps. */
+.admin-dark-page .admin-tabs__list {
+  gap: var(--space-8);
   padding: 0 var(--space-8) 0 0;
   border-bottom: 1px solid var(--color-panel-line);
 }
@@ -3271,11 +3340,7 @@ form.admin-toolbar::before {
   color: var(--color-brand-50);
 }
 
-.admin-dark-page .admin-tabs__btn--active {
-  font-weight: var(--font-semibold);
-}
-
-.admin-dark-page .admin-tabs__btn--active::after {
+.admin-dark-page .admin-tabs__indicator {
   background: var(--color-brand-50);
 }
 
@@ -3283,6 +3348,117 @@ form.admin-toolbar::before {
   margin-left: var(--space-3);
   color: inherit;
   font-size: inherit;
+}
+
+/* Phones: up to 4 tabs are a segmented control, more open a bottom sheet (mobileTabs). */
+@media (max-width: 767px) {
+  .admin-dark-page .admin-tabs--segmented .admin-tabs__list {
+    gap: 0;
+    padding: var(--space-1);
+    border-bottom: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-panel-hover);
+    mask-image: none;
+  }
+
+  .admin-dark-page .admin-tabs--segmented .admin-tabs__btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: var(--space-1-5) var(--space-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+
+  .admin-dark-page .admin-tabs--segmented .admin-tabs__btn--active {
+    color: var(--color-on-panel-active);
+  }
+
+  .admin-dark-page .admin-tabs--segmented .admin-tabs__count {
+    margin-left: var(--space-1);
+  }
+
+  .admin-dark-page .admin-tabs--segmented .admin-tabs__indicator {
+    top: var(--space-1);
+    bottom: var(--space-1);
+    height: auto;
+    border-radius: var(--radius-full);
+    background: var(--color-panel-active);
+  }
+
+  .admin-dark-page .admin-tabs--sheet .admin-tabs__list,
+  .admin-dark-page .admin-tabs--sheet .admin-tabs__arrow {
+    display: none;
+  }
+
+  .admin-dark-page .admin-tabs--sheet .admin-tabs__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--size-control);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-panel-line);
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--color-brand-50);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    cursor: pointer;
+  }
+
+  .admin-tabs__trigger > svg {
+    margin-left: auto;
+  }
+
+  .admin-modal-overlay:has(> .admin-tabs-sheet) {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .admin-modal.admin-tabs-sheet {
+    max-width: none;
+    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out);
+  }
+
+  @starting-style {
+    .admin-modal.admin-tabs-sheet {
+      scale: 1;
+      translate: 0 100%;
+    }
+  }
+}
+
+.admin-tabs-sheet__option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-on-panel-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-tabs-sheet__option[aria-current="true"] {
+  background: var(--color-panel-hover);
+  color: var(--color-brand-50);
+  font-weight: var(--font-semibold);
+}
+
+.admin-tabs-sheet__option .admin-tabs__count {
+  margin-left: auto;
+  color: inherit;
 }
 
 .admin-dark-page .admin-event-avatar {
@@ -3300,6 +3476,50 @@ form.admin-toolbar::before {
 .admin-event-meta {
   display: inline-flex;
   flex-direction: column;
+}
+
+.admin-event-stages {
+  margin-bottom: var(--space-3);
+}
+
+.admin-event-stages__list {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+/* Progress bar on top, title below; completed and active stages are filled. */
+.admin-event-stages__item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--admin-ink-muted);
+}
+
+.admin-event-stages__item::before {
+  content: "";
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-panel-line);
+}
+
+.admin-event-stages__item[data-state="completed"]::before,
+.admin-event-stages__item[data-state="active"]::before {
+  background: var(--color-highlight);
+}
+
+.admin-event-stages__item[data-state="active"] {
+  color: var(--admin-ink);
+}
+
+.admin-event-after {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
 }
 
 .admin-status-badge {
@@ -3541,7 +3761,7 @@ form.admin-toolbar::before {
     margin-left: auto;
   }
 
-  .admin-dark-page .admin-tabs {
+  .admin-dark-page .admin-tabs__list {
     gap: var(--space-2);
   }
 }
@@ -4087,6 +4307,9 @@ form.admin-toolbar::before {
   flex: 1;
   min-width: 0;
   margin-bottom: 0;
+}
+
+.admin-audit-tabbar .admin-tabs__list {
   border-bottom: 0;
 }
 
@@ -5349,4 +5572,79 @@ form.admin-toolbar::before {
 
 textarea {
   transition: height 0.6s var(--admin-ease-spring);
+}
+
+.admin-event-registration,
+.admin-event-committee {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.admin-event-committee {
+  gap: var(--space-4);
+}
+
+.admin-event-committee > .admin-btn {
+  justify-self: start;
+}
+
+.admin-event-committee .admin-section-title {
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+}
+
+.admin-event-committee__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.admin-event-committee__row > :not(.admin-btn) {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.admin-event-committee__inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.admin-event-committee__inline > input {
+  flex: 1 1 12rem;
+}
+
+.admin-event-committee__stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.admin-event-committee__found {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-event-registration__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-country-map {
+  max-width: 32rem;
 }

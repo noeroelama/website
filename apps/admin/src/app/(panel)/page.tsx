@@ -2,6 +2,7 @@ import { isSuperadmin } from "@website/permissions";
 import { AccessMessage } from "@/components/access-message";
 import { AiCard } from "@/components/ai-card";
 import { PageViewsCard, VIEW_PERIODS } from "@/components/page-views-card";
+import { SiteSpeedCard } from "@/components/site-speed-card";
 import { StatCard, type StatCardProps } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { aiCard } from "@/server/ai";
@@ -21,7 +22,7 @@ export default async function AdminDashboardPage({
 }) {
   const viewer = await requireAdminViewer("/");
   if (typeof viewer === "string") return <AccessMessage reason={viewer} />;
-  const { queues, overdue, graduatedOfficers, noLpjSecretariat } = await dashboard()(
+  const { queues, overdue, graduatedOfficers, noLpjSecretariat, speed } = await dashboard()(
     viewer.principal,
   );
   const superadmin = isSuperadmin(viewer.principal);
@@ -153,6 +154,8 @@ export default async function AdminDashboardPage({
         ) : null}
 
         {ai ? <AiCard data={ai} /> : null}
+
+        {speed ? <SiteSpeedCard report={speed} /> : null}
 
         {views ? (
           <div id="page-views">

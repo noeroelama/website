@@ -127,6 +127,9 @@ describe("expired rows (rate limits, challenges, webhook ids): cron job `expire`
       pageViewVisits: 0,
       whatsappLinkCodes: 0,
       letterArchiveGuests: 0,
+      logEntries: 0,
+      webVitals: 0,
+      jobs: 0,
     });
     expect(await deleteExpired(db, now)).toEqual({
       rateLimits: 1,
@@ -137,6 +140,9 @@ describe("expired rows (rate limits, challenges, webhook ids): cron job `expire`
       pageViewVisits: 0,
       whatsappLinkCodes: 0,
       letterArchiveGuests: 0,
+      logEntries: 0,
+      webVitals: 0,
+      jobs: 0,
     });
     expect([...docs.keys()].sort()).toEqual(["rateLimits/new", "webhookEvents/w"]);
   });

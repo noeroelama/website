@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { sendWithProgress } from "@website/ui";
 import type { FeaturedImage } from "@website/domain/content";
 import {
   checkImageFile,
@@ -40,41 +41,6 @@ async function compress(file: File, maxPx: number): Promise<Blob> {
   return blob.size < file.size ? blob : file;
 }
 
-/**
- * POST a file and report how much is sent (0–1). `fetch` cannot report upload progress, so this
- * uses XMLHttpRequest. Resolves "cancelled" when `signal` aborts; rejects on a network error.
- */
-export function sendImage(
-  url: string,
-  body: Blob | string,
-  contentType: string,
-  onProgress: (sent: number) => void,
-  signal?: AbortSignal,
-): Promise<{ ok: boolean; data: unknown } | "cancelled"> {
-  if (signal?.aborted) return Promise.resolve("cancelled");
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", url);
-    xhr.setRequestHeader("content-type", contentType);
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(event.loaded / event.total);
-    };
-    xhr.onload = () => {
-      let data: unknown = {};
-      try {
-        data = JSON.parse(xhr.responseText);
-      } catch {
-        // Not JSON (e.g. a proxy error page): the status still says it failed.
-      }
-      resolve({ ok: xhr.status >= 200 && xhr.status < 300, data });
-    };
-    xhr.onerror = () => reject(new Error("Upload failed"));
-    xhr.onabort = () => resolve("cancelled");
-    signal?.addEventListener("abort", () => xhr.abort(), { once: true });
-    xhr.send(body);
-  });
-}
-
 export function useImageUpload(preset: ImagePresetName) {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -95,13 +61,11 @@ export function useImageUpload(preset: ImagePresetName) {
       setBusy(true);
       try {
         const body = await compress(file, IMAGE_PRESETS[preset].maxPx).catch(() => file);
-        const result = await sendImage(
-          `/api/uploads/${preset}`,
-          body,
-          body.type || file.type,
-          setProgress,
-          controller.signal,
-        );
+        const result = await sendWithProgress(`/api/uploads/${preset}`, body, {
+          contentType: body.type || file.type,
+          onProgress: setProgress,
+          signal: controller.signal,
+        });
         if (result === "cancelled") return null;
         const data = result.data as UploadedImage & { message?: string };
         if (!result.ok) {

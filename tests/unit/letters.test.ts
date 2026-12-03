@@ -186,21 +186,25 @@ describe("letter workflow (draft → review → corrected → desks → approved
   });
 
   it("desk labels as printed, from the period's desk titles", () => {
-    expect(deskLabel("coordinator", type(), null)).toBe("Sekretaris Jenderal PPIDK Asia-Oseania");
+    expect(deskLabel("coordinator", type(), null)).toBe(
+      "Sekretaris Jenderal PPIDK Asia dan Oseania",
+    );
     expect(deskLabel("secretary", type({ requiresCoordinator: true }), "Media")).toBe(
-      "Sekretaris Eksekutif PPIDK Asia-Oseania",
+      "Sekretaris Eksekutif PPIDK Asia dan Oseania",
     );
     expect(deskLabel("secretary", type(), "Direktorat Media")).toBe("Direktorat Media");
-    expect(deskLabel("secretary", type(), null)).toBe("PPIDK Asia-Oseania");
+    expect(deskLabel("secretary", type(), null)).toBe("PPIDK Asia dan Oseania");
     const period = {
       desks: {
         coordinator: { title: "Ketua Umum", orgUnitId: null },
         signer: { title: "Sekretaris Umum", orgUnitId: null },
       },
     };
-    expect(deskLabel("coordinator", type(), null, period)).toBe("Ketua Umum PPIDK Asia-Oseania");
+    expect(deskLabel("coordinator", type(), null, period)).toBe(
+      "Ketua Umum PPIDK Asia dan Oseania",
+    );
     expect(deskLabel("secretary", type({ requiresCoordinator: true }), "Media", period)).toBe(
-      "Sekretaris Umum PPIDK Asia-Oseania",
+      "Sekretaris Umum PPIDK Asia dan Oseania",
     );
   });
 });

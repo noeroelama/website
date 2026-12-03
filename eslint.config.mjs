@@ -16,34 +16,29 @@ const FRAMEWORKS = [
   "@hono/*",
   "@vercel/*",
 ];
-const SDK_ANY = "^(firebase(-admin)?|mysql2)(/.*)?$";
-const SDK_MESSAGE =
-  "Firebase (sign-in) is only accessed via @website/auth/firebase-admin, MySQL via @website/db/sql.";
-const APPS = "^(web|admin|shop|gateway)(/.*)?$|(^|/)apps/";
+const SDK_ANY = "^mysql2(/.*)?$";
+const SDK_MESSAGE = "MySQL is only accessed via @website/db/sql.";
+const APPS = "^(web|admin|store|gateway)(/.*)?$|(^|/)apps/";
 
 const CROSS_APP = {
-  regex: "^(\\.\\./){2,}(apps|web|admin|shop|gateway)(/|$)",
+  regex: "^(\\.\\./){2,}(apps|web|admin|store|gateway)(/|$)",
   message: "Apps must not import other apps.",
 };
 
 const APP_RULES = {
   web: [
     {
-      group: ["@website/audit", "@website/apikeys", "@website/domain/shop"],
-      message: "The public site has no admin tooling and does not depend on the shop domain.",
+      group: ["@website/audit", "@website/apikeys", "@website/domain/store"],
+      message: "The public site has no admin tooling and does not depend on the store domain.",
     },
   ],
   admin: [
     {
-      group: ["@website/domain/shop", "@website/apikeys"],
+      group: ["@website/domain/store", "@website/apikeys"],
       message: "Not part of the admin's approved dependencies yet.",
     },
-    {
-      group: ["firebase/firestore", "firebase/database", "firebase/storage"],
-      message: "Admin data is never read/written from the browser.",
-    },
   ],
-  shop: [
+  store: [
     {
       group: [
         "@website/domain/content",
@@ -52,17 +47,17 @@ const APP_RULES = {
         "@website/domain/newsletter",
         "@website/domain/members",
       ],
-      message: "Shop depends only on @website/domain/shop (extraction boundary).",
+      message: "Store depends only on @website/domain/store (extraction boundary).",
     },
     {
       group: ["@website/audit", "@website/apikeys"],
-      message: "Not part of the shop's approved dependencies.",
+      message: "Not part of the store's approved dependencies.",
     },
   ],
 };
 
 const SERVER_ONLY_INFRA = {
-  group: ["@website/db", "@website/db/*", "@website/auth/firebase-admin", "@website/email"],
+  group: ["@website/db", "@website/db/*", "@website/email"],
   message:
     'Infrastructure is only reachable from src/server/** (modules that import "server-only").',
 };
@@ -144,24 +139,13 @@ export default tseslint.config(
   },
 
   {
-    files: ["packages/auth/src/firebase-admin.ts"],
-    rules: restrict([
-      { group: ["firebase", "firebase/*"], message: "Server adapters use firebase-admin only." },
-      { regex: "^mysql2(/.*)?$", message: "MySQL is only accessed via @website/db/sql." },
-      { regex: APPS, message: "Packages must never import apps." },
-    ]),
-  },
-  {
     files: ["packages/db/src/sql/store.ts"],
-    rules: restrict([
-      { regex: "^firebase(-admin)?(/.*)?$", message: "Firebase is used for sign-in only." },
-      { regex: APPS, message: "Packages must never import apps." },
-    ]),
+    rules: restrict([{ regex: APPS, message: "Packages must never import apps." }]),
   },
 
   {
     files: ["packages/**/*.{ts,tsx}"],
-    ignores: ["packages/auth/src/firebase-admin.ts", "packages/db/src/sql/store.ts"],
+    ignores: ["packages/db/src/sql/store.ts"],
     rules: restrict([
       { regex: APPS, message: "Packages must never import apps." },
       {
@@ -181,7 +165,7 @@ export default tseslint.config(
           group: FRAMEWORKS,
           message: "This package must stay framework-independent (no React/Next/Hono/Vercel).",
         },
-        { regex: SDK_ANY, message: "This package must not depend on Firebase or MySQL." },
+        { regex: SDK_ANY, message: "This package must not depend on MySQL." },
         { regex: APPS, message: "Packages must never import apps." },
       ]),
     },
@@ -193,7 +177,7 @@ export default tseslint.config(
         { group: FRAMEWORKS, message: "Domain must not depend on React/Next/Hono/Vercel." },
         {
           regex: SDK_ANY,
-          message: "Domain must not depend on Firebase or MySQL — declare a port instead.",
+          message: "Domain must not depend on MySQL — declare a port instead.",
         },
         {
           regex: "^@website/(?!security/validation$)",
@@ -220,37 +204,37 @@ export default tseslint.config(
     },
   },
   {
-    files: ["packages/domain/src/shop/**/*.ts"],
+    files: ["packages/domain/src/store/**/*.ts"],
     rules: restrict([
       {
         group: ["../content*", "../events*", "../organizations*", "../newsletter*", "../members*"],
-        message: "domain/shop must stay self-contained (extraction boundary).",
+        message: "domain/store must stay self-contained (extraction boundary).",
       },
       {
         regex: "^@website/(?!security/validation$)",
         message: "Domain imports no other workspace package (except @website/security/validation).",
       },
       { group: FRAMEWORKS, message: "Domain must not depend on frameworks." },
-      { regex: SDK_ANY, message: "Domain must not depend on Firebase or MySQL." },
+      { regex: SDK_ANY, message: "Domain must not depend on MySQL." },
       { regex: APPS, message: "Packages must never import apps." },
     ]),
   },
   {
     files: ["packages/domain/src/{content,events,organizations,newsletter,members,shared}/**/*.ts"],
     rules: restrict([
-      { group: ["../shop*"], message: "Only the shop app may depend on domain/shop." },
+      { group: ["../store*"], message: "Only the store app may depend on domain/store." },
       {
         regex: "^@website/(?!security/validation$)",
         message: "Domain imports no other workspace package (except @website/security/validation).",
       },
       { group: FRAMEWORKS, message: "Domain must not depend on frameworks." },
-      { regex: SDK_ANY, message: "Domain must not depend on Firebase or MySQL." },
+      { regex: SDK_ANY, message: "Domain must not depend on MySQL." },
       { regex: APPS, message: "Packages must never import apps." },
     ]),
   },
 
   {
-    files: ["apps/{web,admin,shop}/**/*.{ts,tsx}"],
+    files: ["apps/{web,admin,store}/**/*.{ts,tsx}"],
     plugins: { "@next/next": nextPlugin, "react-hooks": reactHooks },
     settings: { next: { rootDir: "apps/*/" } },
     languageOptions: { globals: { ...globals.browser } },
@@ -263,19 +247,6 @@ export default tseslint.config(
   },
 
   ...appBoundaryBlocks(),
-
-  {
-    files: ["apps/web/src/lib/firebase-client.ts", "apps/web/src/lib/auth-client.ts"],
-    rules: restrict([
-      ...APP_RULES.web,
-      CROSS_APP,
-      SERVER_ONLY_INFRA,
-      {
-        regex: "^firebase(-admin|/(firestore|database|storage|functions))",
-        message: "Only firebase/app and firebase/auth may be used in the browser.",
-      },
-    ]),
-  },
 
   {
     files: ["apps/gateway/**/*.ts"],
@@ -293,8 +264,8 @@ export default tseslint.config(
           "The gateway must not import staff auth/session, admin authorization, admin audit or UI.",
       },
       {
-        group: ["@website/domain/members", "@website/domain/shop"],
-        message: "Personal data and shop internals never leave through the third-party API.",
+        group: ["@website/domain/members", "@website/domain/store"],
+        message: "Personal data and store internals never leave through the third-party API.",
       },
       {
         group: ["react", "react-dom", "next", "next/*"],
@@ -303,6 +274,32 @@ export default tseslint.config(
       CROSS_APP,
       { regex: SDK_ANY, message: "Use @website/db." },
     ]),
+  },
+
+  {
+    // Shared building blocks (docs/shared-features.md): every app uses the same one.
+    files: ["apps/{web,admin,store}/src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...["confirm", "alert", "prompt"].map((property) => ({
+          object: "window",
+          property,
+          message: "Use the app's ConfirmDialog or an inline message, never the browser's popup.",
+        })),
+      ],
+      "no-restricted-globals": [
+        "error",
+        ...["confirm", "alert", "prompt"].map((name) => ({
+          name,
+          message: "Use the app's ConfirmDialog or an inline message, never the browser's popup.",
+        })),
+        {
+          name: "XMLHttpRequest",
+          message: "Upload with sendWithProgress / UploadBar from @website/ui.",
+        },
+      ],
+    },
   },
 
   {

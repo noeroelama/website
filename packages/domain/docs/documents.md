@@ -229,6 +229,9 @@ Many sheets from one template, from PPIDK `SertifikatService` (the opposite of t
   token and that the batch is issued, then renders the sheet (`attachment`). Bad, expired or
   foreign tokens are 404. Sheets without an e-mail cannot be picked up (the participants page
   says so per sheet).
+- **My certificates (N3.2)**: `/settings/account` runs the same lookup without typing, with the hash of the
+  signed-in account's VERIFIED e-mail (an unverified e-mail finds nothing). Unlike the pickup page it
+  also lists the sheets of a CANCELLED batch, marked cancelled and with no link.
 - **Bulk sending (D5, step 7.10)**: on the participants page of an ISSUED batch (never a draft or
   a cancelled one), staff with `letters.edit` paste the same list with e-mails again (e-mails
   are never stored, so lines are matched to sheets by `emailHash`). Each matched sheet gets a
@@ -246,7 +249,7 @@ Many sheets from one template, from PPIDK `SertifikatService` (the opposite of t
 
 From PPIDK `TandaTanganPengguna`: one image per person, printed on the letters they signed.
 
-- **Own only**: `/account/signature` on the website (any signed-in person; the uid always comes
+- **Own only**: `/settings/signature` on the website (any signed-in person; the uid always comes
   from the session — nobody, not even a superadmin, sees or replaces another person's
   signature). PNG (best with a transparent background) or JPEG, ≤ 2 MB, magic bytes checked.
   Printed width 10-80 mm (default 40) and rotation -180..180 degrees clockwise (to straighten a
@@ -261,7 +264,7 @@ From PPIDK `TandaTanganPengguna`: one image per person, printed on the letters t
   a lost or undecryptable file, or an image pdf-lib cannot read prints the electronic-signature
   box instead — a signature never blocks a letter.
 - Code: `src/documents/signatures.ts`, `packages/db/src/sql/signatures.ts`,
-  `apps/web/src/server/signature.ts`, `apps/web/src/app/account/signature/**`,
+  `apps/web/src/server/signature.ts`, `apps/web/src/app/settings/signature/**`,
   `apps/web/src/app/api/account/signature/route.ts`.
 
 ## Public verification (D7)
@@ -363,7 +366,12 @@ folder> [--files <downloaded PPIDK PDFs>] [--apply]` (dry run by default, writes
   the numbers actually used, and the script never lowers a counter already further on the
   platform. A type code or verification code already used by a platform document stops the import.
 - Statuses: `terkoreksi` → corrected, `menunggu_berkas` → awaiting_file; sources `unggah` →
-  upload, `sertifikat` → certificate. Verification answers exactly as in PPIDK: issued and cancelled
+  upload, `sertifikat` → certificate, `manual` → manual (never turned into another source; an
+  unknown source is reported and the letter skipped). A manual letter keeps only its QR box
+  (`penempatan_qr`, 50 mm shortened to the platform's 40 mm and reported), the signers it recorded
+  (`signature_snapshot` → `signedBy`) and its draft link. Number boxes (`penempatan_nomor`) of an
+  upload letter that is not issued yet are reported: the platform needs a box size PPIDK never
+  stored, so they are placed again. Verification answers exactly as in PPIDK: issued and cancelled
   letters and the sheets of numbered batches resolve, everything else does not.
 - Content digest: when the PPIDK digest still matches the PPIDK text it is frozen again in the
   platform's form (`letterCanonical`); one that no longer matched stays, so the content is shown to

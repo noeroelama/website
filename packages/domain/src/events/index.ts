@@ -3,6 +3,10 @@ import { safeText } from "@website/security/validation";
 import { FeaturedImageSchema, type FeaturedImage } from "../content";
 import { TimezoneSchema } from "../members/profile";
 import { isValidSlug, type EntityMeta } from "../shared";
+import { isLive } from "./lifecycle";
+import type { EventFee, PublicFee } from "./payment";
+import { toPublicFee } from "./payment";
+import type { AttendanceMode, EventRegistrationSetup } from "./registration";
 
 export const EVENT_TYPES = [
   "general",
@@ -56,6 +60,22 @@ export interface EventEntity extends EntityMeta {
   readonly schedule: readonly ScheduleRow[];
   readonly speakers: readonly Speaker[];
   readonly sponsors: readonly Sponsor[];
+  /** A published event stays hidden until this time (a read-time rule, no job). */
+  readonly publishAt: Date | null;
+  readonly approvalRequestedAt: Date | null;
+  readonly approvalRequestedBy: string | null;
+  readonly approvedAt: Date | null;
+  readonly approvedBy: string | null;
+  readonly rejectionNote: string | null;
+  readonly cancelledAt: Date | null;
+  readonly cancelReason: string | null;
+  readonly finalAttendance: number | null;
+  readonly attendanceNote: string | null;
+  readonly recapUrl: string | null;
+  /** The form asked at registration; null = one-click registration. */
+  readonly registration: EventRegistrationSetup | null;
+  /** Fee categories and payment instructions (N1.3); null = a free event. */
+  readonly fee: EventFee | null;
 }
 
 export function sortedSponsors(sponsors: readonly Sponsor[]): Sponsor[] {
@@ -79,6 +99,14 @@ export interface PublicEvent {
   readonly schedule: readonly ScheduleRow[];
   readonly speakers: readonly Speaker[];
   readonly sponsors: readonly Sponsor[];
+  readonly cancelledAt: Date | null;
+  readonly cancelReason: string | null;
+  readonly finalAttendance: number | null;
+  readonly attendanceNote: string | null;
+  readonly recapUrl: string | null;
+  /** Set when the event asks questions: the register button leads to the wizard page. */
+  readonly registration: { readonly attendanceModes: readonly AttendanceMode[] } | null;
+  readonly fee: PublicFee | null;
 }
 
 export function toPublicEvent(e: EventEntity): PublicEvent {
@@ -99,6 +127,13 @@ export function toPublicEvent(e: EventEntity): PublicEvent {
     schedule: e.schedule,
     speakers: e.speakers,
     sponsors: sortedSponsors(e.sponsors),
+    cancelledAt: e.cancelledAt,
+    cancelReason: e.cancelReason,
+    finalAttendance: e.finalAttendance,
+    attendanceNote: e.attendanceNote,
+    recapUrl: e.recapUrl,
+    registration: e.registration && { attendanceModes: e.registration.attendanceModes },
+    fee: toPublicFee(e.fee),
   };
 }
 
@@ -163,16 +198,30 @@ export const EventInputSchema = z
   });
 export type EventInput = z.infer<typeof EventInputSchema>;
 
+/** What the organiser types after the event; shown on the public page. */
+export const EventAfterSchema = z
+  .object({
+    finalAttendance: z.number().int().min(0).max(1_000_000).nullable(),
+    attendanceNote: safeText(200, { allowEmpty: true }).transform((value) => value || null),
+    recapUrl: linkSchema,
+  })
+  .strict();
+export type EventAfterInput = z.infer<typeof EventAfterSchema>;
+
 export function isRegistrationOpen(
-  event: Pick<EventEntity, "published" | "deletedAt" | "startsAt" | "registrationClosesAt">,
+  event: Pick<
+    EventEntity,
+    "published" | "deletedAt" | "publishAt" | "cancelledAt" | "startsAt" | "registrationClosesAt"
+  >,
   now: Date,
 ): boolean {
-  if (!event.published || event.deletedAt !== null) return false;
+  if (!isLive(event, now) || event.cancelledAt !== null) return false;
   const closesAt = event.registrationClosesAt ?? event.startsAt;
   return now < closesAt;
 }
 
-export type RegistrationStatus = "confirmed" | "waitlisted" | "cancelled";
+/** `pending` = a seat held for a paid event until the payment is verified (N1.3). */
+export type RegistrationStatus = "pending" | "confirmed" | "waitlisted" | "cancelled";
 
 export interface EventRegistration {
   readonly id: string;
@@ -222,3 +271,11 @@ export interface MeetingProvider {
 export interface CalendarFeed {
   render(events: readonly EventEntity[]): string;
 }
+
+export * from "./checkin";
+export * from "./committee";
+export * from "./evaluation";
+export * from "./committee-title";
+export * from "./lifecycle";
+export * from "./payment";
+export * from "./registration";

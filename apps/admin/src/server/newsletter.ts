@@ -101,8 +101,8 @@ export function campaignMessage(
 
 function optInMessage(to: string, link: string): Message {
   const body =
-    "PPIDK Asia-Oseania menambahkan alamat ini ke newsletter kami. Buka tautan di bawah untuk " +
-    "mengonfirmasi. / PPIDK Asia-Oseania added this address to our newsletter. Open the link " +
+    "PPIDK Asia dan Oseania menambahkan alamat ini ke newsletter kami. Buka tautan di bawah untuk " +
+    "mengonfirmasi. / PPIDK Asia dan Oseania added this address to our newsletter. Open the link " +
     "below to confirm.";
   const ignore =
     "Abaikan e-mail ini jika Anda tidak ingin berlangganan. / Ignore this e-mail if you do not " +

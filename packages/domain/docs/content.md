@@ -18,7 +18,7 @@ job.
   (list + form in `src/components/articles-page.tsx`, rows mapped in `articles-model.ts`);
   preview `/articles/[id]/preview`
 - Shared article layout (public page and preview): `packages/ui/src/article-view.tsx`
-- Tests: `tests/unit/content.test.ts`, `tests/unit/admin-articles.test.ts`,
+- Tests: `tests/unit/content.test.ts`,
   `tests/security/rich-text.test.ts`, `tests/integration/news.test.ts`
 
 ## Rules and assumptions

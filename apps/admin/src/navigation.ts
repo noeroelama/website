@@ -19,6 +19,8 @@ interface NavEntry extends NavItem {
   readonly also?: readonly AdminPageId[];
   /** Shown only to people with an interview scope (a seat or the extra), whatever their pages. */
   readonly interviewer?: true;
+  /** Shown to every holder of an active seat, and to holders of this permission. */
+  readonly seatHolder?: PagePermission;
 }
 
 export const ADMIN_NAVIGATION: readonly NavEntry[] = [
@@ -37,6 +39,15 @@ export const ADMIN_NAVIGATION: readonly NavEntry[] = [
   { group: "Content", label: "Article", href: "/articles", permission: "articles.read" },
   { group: "Content", label: "Newsletter", href: "/newsletter", permission: "newsletter.read" },
   { group: "Content", label: "Forms", href: "/forms", permission: "forms.read" },
+  { group: "Content", label: "Sponsors", href: "/sponsors", permission: "sponsors.read" },
+  { group: "Content", label: "Public Page", href: "/public-page", permission: "public_page.read" },
+  {
+    group: "Content",
+    label: "Opportunities",
+    href: "/opportunities",
+    permission: "opportunities.read",
+  },
+  { group: "Organization", label: "Inventory", href: "/inventory", permission: "inventory.read" },
   {
     group: "Organization",
     label: "Recruitment",
@@ -49,6 +60,13 @@ export const ADMIN_NAVIGATION: readonly NavEntry[] = [
     href: "/interviews",
     permission: null,
     interviewer: true,
+  },
+  {
+    group: "Organization",
+    label: "Documents",
+    href: "/documents",
+    permission: null,
+    seatHolder: "documents.read",
   },
   {
     group: "Organization",
@@ -79,13 +97,20 @@ export const ADMIN_NAVIGATION: readonly NavEntry[] = [
   },
   { group: "Administration", label: "Audit Log", href: "/audit", permission: "audit.read" },
   { group: "Administration", label: "Email", href: "/emails", permission: "messages.read" },
+  { group: "Administration", label: "Logs", href: "/logs", permission: "logs.read" },
 ];
 
-export function navigationFor(principal: Principal, interviewer = false): NavItem[] {
+export function navigationFor(
+  principal: Principal,
+  interviewer = false,
+  seatHolder = false,
+): NavItem[] {
   if (!canAccessAdmin(principal)) return [];
   return ADMIN_NAVIGATION.filter((entry) =>
     entry.interviewer
       ? interviewer
-      : entry.permission === null || canInSomeScope(principal, entry.permission),
+      : entry.seatHolder
+        ? seatHolder || canInSomeScope(principal, entry.seatHolder)
+        : entry.permission === null || canInSomeScope(principal, entry.permission),
   ).map(({ group, label, href }) => ({ group, label, href }));
 }

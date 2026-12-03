@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createSqlMessageLog } from "@website/db/sql";
+import { createSqlJobStore, createSqlMessageLog } from "@website/db/sql";
 import type { Certificate, Letter } from "@website/domain/documents";
 import { createMessenger, type MessageChannel } from "@website/domain/messaging";
 import { normalizePermissions, type Principal } from "@website/permissions";
@@ -46,6 +46,7 @@ const sheets = (count: number): Certificate[] =>
 
 const sending = (count = 3) => {
   const log = createSqlMessageLog(fake.db as unknown as Db);
+  const jobs = createSqlJobStore(fake.db as unknown as Db);
   const channel: MessageChannel = {
     send: (message, key) => {
       if (failFor.has(key)) return Promise.resolve({ ok: false, error: "down" });
@@ -80,7 +81,7 @@ const sending = (count = 3) => {
       Promise.resolve({ email, phone: email.startsWith("p1@") ? "+6281234567890" : null }),
     log,
     send: (message, key) => messenger.send(message, key),
-    retry: (id) => messenger.retry(id),
+    enqueue: (job) => jobs.enqueue(job, now),
     pickupUrl: "https://ppi.example.org/certificates",
   });
 };
@@ -124,7 +125,7 @@ describe("certificate bulk sending (D5)", () => {
     expect(second).toMatchObject({ data: { sent: 5, remaining: 0 } });
   });
 
-  it("retries only the failed ones", async () => {
+  it("queues a retry for only the failed ones, once per failure", async () => {
     failFor = new Set([certificateSendKey("b1", 2)]);
     await sending().send(...as(editor))({ batchId: "b1", text: list(2) });
     expect(await sending().progress("b1")).toEqual({ not_sent: 1, sent: 1, failed: 1 });
@@ -133,7 +134,12 @@ describe("certificate bulk sending (D5)", () => {
       ok: true,
       data: { retried: 1 },
     });
-    expect(delivered.map((d) => d.key)).toEqual(["cert:b1:1", "cert:b1:2"]);
+    // Queued, not sent: the job carries only the log id, never the address.
+    expect(delivered.map((d) => d.key)).toEqual(["cert:b1:1"]);
+    const queue = createSqlJobStore(fake.db as unknown as Db);
+    const [job] = await queue.claimDue(now, 10);
+    expect(job?.payload).toEqual({ id: expect.any(String) as string });
+    expect(JSON.stringify(job)).not.toContain("@example.org");
     expect(await sending().retryFailed(...as(editor))({ batchId: "b1" })).toMatchObject({
       data: { retried: 0 },
     });

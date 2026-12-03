@@ -27,8 +27,8 @@ ISO 4217), `money`, `addMoney` (refuses mixing currencies), `minorDigits`, `form
 "1,500,000.50" and "1.500.000,50": with both marks the last is the decimal mark, a repeated mark
 groups thousands, a single mark before exactly three digits groups thousands ("150.000"), any
 other single mark is the decimal mark ("12,50"); anything ambiguous is refused, never guessed.
-`@website/domain/shop` re-exports `money`/`addMoney`/`Money`, so the shop API and tests did not
-change and shop still imports nothing but the shared kernel. Minor digits are a fixed table
+`@website/domain/store` re-exports `money`/`addMoney`/`Money`, so the store API and tests did not
+change and store still imports nothing but the shared kernel. Minor digits are a fixed table
 (JPY, KRW, VND = 0, others 2), not Intl: CLDR gives IDR 0 cash digits, ISO and PPIDK store 2, and
 a stored amount must mean the same on every runtime. Amounts of different currencies are never
 added or converted (PPIDK DECISIONS §27).
@@ -86,7 +86,7 @@ incomplete):
 ## Cash book (I2)
 
 `cashEntries/{id}`: lines of money that really moved, per board period, each in its own
-currency (minor units). Two ways in, nothing else writes the book:
+currency (minor units). Three ways in, nothing else writes the book:
 
 - **Mark paid** writes `cashEntries/{requestId}` in the SAME transaction as the request's
   `paid` status (`createSqlFinanceStore().pay`): a paid request without its line, or a line
@@ -94,6 +94,11 @@ currency (minor units). Two ways in, nothing else writes the book:
   map: receipt → in/receipt, disbursement → out/disbursement, reimbursement →
   out/reimbursement; **budget requests write nothing** (a plan, not a money movement). The line
   carries the amount actually paid, the payment day (UTC) and the proof.
+- **Verified event payment** (N1.3, DEC-26) writes `cashEntries/{registrationId}` (in/event, source
+  `event`) in the SAME transaction as the registration's `verified` state
+  (`createSqlRegistrationStore().verifyPayment`); the id makes a second line impossible. The line
+  carries the frozen amount, the event's currency and the verification day (UTC). It needs an
+  active board period. A refund is a manual out line.
 - **Manual lines** (`finance.cashbook`, global): opening balance, member dues, donations,
   receipts, bank interest, other income; activity, operational, reimbursement, disbursement,
   other spending. The category must belong to the kind (in/out); amount > 0; an optional unit of
@@ -168,6 +173,25 @@ Imported with the programmes (`packages/domain/docs/programs.md` → Import from
   imported is reported); manual lines (`keuangan_transaksi` without `pengajuan_id`) become
   `cashEntries/ppidk-cash-<id>` with their category (`saldo_awal` → opening_balance, `lain` →
   other_in / other_out, …) and their first `bukti` PDF as proof.
+
+## Donations (N5.4)
+
+Money is sent outside the platform (DEC-26). `donationChannels` (label, how to send, QR image,
+currency, published) are managed on the admin Finance > Donations page with the extra
+`finance.donations`. A signed-in member opens `/donate`, picks a published channel, types the
+amount (converted to minor units with the channel's currency), an optional message, "show my name"
+and uploads an image or PDF proof (private, up to 5 MB): `donations/{id}` is `pending`. A holder of
+`finance.donations` verifies or rejects it (a rejection needs a reason; the donor is told); the
+verifier is never the donor. Verify is one transaction: the donation becomes `verified` and ONE
+cash book income line (`cashEntryFromDonation`: category donation, source donation, id = donation
+id) is written; a second verify writes nothing. The wall of supporters (`/donate`) lists verified
+donations by name only when the donor chose it (otherwise "Anonymous") and never shows amounts. A
+hidden channel takes no new donation but keeps its past ones. `finance.export` downloads all
+donations as CSV (the export is logged). The dashboard queue "Donations waiting for a check" goes
+to `finance.donations`. Not built: online payment, recurring donations, tax receipts, a new proof
+after a rejection (the donor sends a new donation). Code: `packages/domain/src/organizations/donations.ts`,
+`packages/db/src/sql/donations.ts`, `apps/admin/src/server/donations.ts`,
+`apps/web/src/server/donation-upload.ts`. Tests: `tests/integration/donations.test.ts`.
 
 ## Assumptions
 

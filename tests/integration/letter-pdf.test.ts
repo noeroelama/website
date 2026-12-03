@@ -61,14 +61,14 @@ const letter: Letter = {
   signers: [
     {
       name: "Budi K",
-      desk: "Sekretaris Jenderal PPIDK Asia-Oseania",
+      desk: "Sekretaris Jenderal PPIDK Asia dan Oseania",
       position: null,
       period: "2026/2027",
       at,
     },
     {
       name: "Rina S",
-      desk: "Sekretaris Eksekutif PPIDK Asia-Oseania",
+      desk: "Sekretaris Eksekutif PPIDK Asia dan Oseania",
       position: "Sekjen",
       period: "2026/2027",
       at,
@@ -145,13 +145,13 @@ describe("letter desks as printed", () => {
   it("issued letters print the names frozen at issue; others the current names", () => {
     expect(letterDesks(letter, context)).toEqual([
       {
-        label: "Sekretaris Jenderal PPIDK Asia-Oseania",
+        label: "Sekretaris Jenderal PPIDK Asia dan Oseania",
         name: "Budi K",
         signedOn: "2 November 2026",
         signature: null,
       },
       {
-        label: "Sekretaris Eksekutif PPIDK Asia-Oseania",
+        label: "Sekretaris Eksekutif PPIDK Asia dan Oseania",
         name: "Rina S",
         signedOn: "2 November 2026",
         signature: null,
@@ -160,13 +160,13 @@ describe("letter desks as printed", () => {
     const corrected = { ...letter, status: "corrected" as const, signers: [], coordinator: null };
     expect(letterDesks(corrected, context)).toEqual([
       {
-        label: "Sekretaris Jenderal PPIDK Asia-Oseania",
+        label: "Sekretaris Jenderal PPIDK Asia dan Oseania",
         name: null,
         signedOn: null,
         signature: null,
       },
       {
-        label: "Sekretaris Eksekutif PPIDK Asia-Oseania",
+        label: "Sekretaris Eksekutif PPIDK Asia dan Oseania",
         name: "Now Renamed",
         signedOn: "2 November 2026",
         signature: null,
@@ -176,7 +176,7 @@ describe("letter desks as printed", () => {
       letterDesks({ ...corrected, topDeskOnly: true, coordinator: { uid: "koor", at } }, context),
     ).toEqual([
       {
-        label: "Sekretaris Jenderal PPIDK Asia-Oseania",
+        label: "Sekretaris Jenderal PPIDK Asia dan Oseania",
         name: null,
         signedOn: "2 November 2026",
         signature: null,

@@ -684,12 +684,13 @@ export function createSqlVerificationReader(db: Database) {
           ? toCertificate(sheet.id, sheet.data() as Record<string, unknown>)
           : null,
         type: toLetterType(type.id, type.data() as Record<string, unknown>),
-        unitName: (unit.get("name") as string | undefined) ?? "PPIDK Asia-Oseania",
+        unitName: (unit.get("name") as string | undefined) ?? "PPIDK Asia dan Oseania",
         periodName: (period.get("name") as string | undefined) ?? null,
       };
     },
 
-    async certificatesByEmailHash(emailHash: string) {
+    /** Issued batches only; `withCancelled` also returns the cancelled ones (the account page lists them without a download). */
+    async certificatesByEmailHash(emailHash: string, withCancelled = false) {
       const snapshot = await db
         .collection("certificates")
         .where("emailHash", "==", emailHash)
@@ -704,7 +705,11 @@ export function createSqlVerificationReader(db: Database) {
       return sheets.flatMap((certificate) => {
         const data = batches.get(certificate.batchId);
         const letter = data ? toLetter(certificate.batchId, data) : null;
-        return letter?.status === "issued" && !letter.deletedAt ? [{ letter, certificate }] : [];
+        return letter &&
+          !letter.deletedAt &&
+          (letter.status === "issued" || (withCancelled && letter.status === "cancelled"))
+          ? [{ letter, certificate }]
+          : [];
       });
     },
   };
@@ -762,7 +767,8 @@ export function createSqlLetterArchive(db: Database) {
         subject: l.subject,
         typeId: l.typeId,
         typeName: typeName.get(l.typeId) as string,
-        unitName: (units.get(l.orgUnitId)?.["name"] as string | undefined) ?? "PPIDK Asia-Oseania",
+        unitName:
+          (units.get(l.orgUnitId)?.["name"] as string | undefined) ?? "PPIDK Asia dan Oseania",
         issuedAt: l.issuedAt as Date,
       }));
     },

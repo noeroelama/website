@@ -22,6 +22,18 @@ export function formatEventDate(date: Date, timeZone: string): string {
   }).format(date);
 }
 
+/** Home card date: "Apr 20 - 27" for a multi-day event, "Tue, Jun 16 at 1:00 PM" for a one-day one. */
+export function formatEventCardDate(startsAt: Date, endsAt: Date | null, timeZone: string): string {
+  const fmt = (date: Date, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-US", { timeZone, ...options }).format(date);
+  const day = { month: "short", day: "numeric" } as const;
+  if (endsAt && fmt(endsAt, day) !== fmt(startsAt, day)) {
+    const sameMonth = fmt(endsAt, { month: "short" }) === fmt(startsAt, { month: "short" });
+    return `${fmt(startsAt, day)} - ${fmt(endsAt, sameMonth ? { day: "numeric" } : day)}`;
+  }
+  return `${fmt(startsAt, { weekday: "short", ...day })} at ${fmt(startsAt, { hour: "numeric", minute: "2-digit" })}`;
+}
+
 export function cityOf(location: string): string {
   const city = location.split(",")[0] ?? "";
   return city

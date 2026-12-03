@@ -1,18 +1,23 @@
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ORGANISATION_NAME } from "@website/domain/shared";
+import { canAccessAdmin } from "@website/permissions";
 import { initials } from "@website/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { LEGAL_VERSION } from "@/i18n/dictionaries";
+import { activeChapters } from "@/server/chapters";
 import { getAppUrls } from "@/server/env";
-import { getSignedInUser } from "@/server/session";
-import { LoginChip, SiteAccount } from "./site-account";
+import { getSignedInUser, logger, users } from "@/server/session";
+import { FooterHeight } from "./footer-height";
+import { HeaderScroll } from "./header-scroll";
+import { AccountFallback, LoginChip, SiteAccount } from "./site-account";
 import { SocialLinks } from "./social-links";
 import { SiteNav } from "./site-nav";
 
 const ADDRESS =
   "Perkumpulan Pelajar Indonesia Sedunia Jalan Kirai 07, RT 002/RW 001 Cipete Utara, Kebayoran Baru Kota Administrasi Jakarta Selatan Daerah Khusus Ibukota Jakarta 12150";
-const COMMUNITY = ["PPI Tiongkok", "PPI Singapore", "PPI Australia", "PPI India", "PPI Thailand"];
+const COMMUNITY_LIMIT = 5; // the footer shows the first few chapters; /map lists them all
 
 function Logo({ t }: { t: Dictionary }) {
   return (
@@ -35,14 +40,31 @@ export function SiteHeader({ t }: { t: Dictionary }) {
     ["/events", t.nav.events],
     ["/gallery", t.nav.gallery],
     ["/news", t.nav.news],
-    ["/map", t.nav.map],
   ] as const;
+  const moreLinks = [
+    ["/map", t.nav.map],
+    ["/universities", t.footer.universities],
+    ["/opportunities", t.footer.opportunities],
+    ["/sponsorship", t.footer.sponsorship],
+    ["/donate", t.footer.donate],
+    ["/inventory", t.footer.inventory],
+  ] as const;
+  const storeUrl = getAppUrls().STORE_URL;
   return (
     <header className="site-header">
+      <HeaderScroll />
       <div className="site-frame__inner site-header__inner">
         <Logo t={t} />
-        <SiteNav label={t.nav.label} links={links} />
-        <Suspense fallback={<LoginChip t={t.account} />}>
+        <SiteNav
+          label={t.nav.label}
+          menu={t.nav.menu}
+          more={t.nav.more}
+          links={links}
+          moreLinks={moreLinks}
+          store={storeUrl ? [storeUrl, t.footer.store] : null}
+          home={["/", t.nav.home]}
+        />
+        <Suspense fallback={<AccountFallback t={t.account} />}>
           <HeaderAccount t={t} />
         </Suspense>
       </div>
@@ -52,13 +74,16 @@ export function SiteHeader({ t }: { t: Dictionary }) {
 
 async function HeaderAccount({ t }: { t: Dictionary }) {
   const user = await getSignedInUser();
-  if (!user) return <LoginChip t={t.account} />;
+  if (!user) return <LoginChip t={t.account} forget />;
   const name = user.name ?? user.email ?? t.account.menu;
+  const principal = await users().findPrincipalByUid(user.uid);
+  const adminUrl = principal && canAccessAdmin(principal) ? (getAppUrls().ADMIN_URL ?? null) : null;
   return (
     <SiteAccount
       name={name}
       initials={initials(name)}
       picture={user.picture ?? null}
+      adminUrl={adminUrl}
       t={t.account}
     />
   );
@@ -71,23 +96,45 @@ async function CopyrightYear() {
   return new Date().getFullYear();
 }
 
+/** The chapters' own websites (PPI Country database), loaded at request time like the home page's chapters. */
+async function CommunityLinks() {
+  await connection();
+  const chapters = await activeChapters().catch((error: unknown) => {
+    logger().error("footer_chapters_failed", { error: String(error) });
+    return [];
+  });
+  return chapters
+    .flatMap(({ slug, name, website }) => (website ? [{ slug, name, website }] : []))
+    .slice(0, COMMUNITY_LIMIT)
+    .map(({ slug, name, website }) => (
+      <li key={slug}>
+        <a href={website} target="_blank" rel="noopener noreferrer">
+          {name}
+        </a>
+      </li>
+    ));
+}
+
 export function SiteFooter({ t }: { t: Dictionary }) {
   const explore = [
     ["/", t.nav.home],
     ["/about", t.nav.about],
-    ["/activities", t.pages.activities],
     ["/events", t.nav.events],
     ["/gallery", t.nav.gallery],
     ["/news", t.nav.news],
     ["/map", t.nav.map],
+    ["/universities", t.footer.universities],
+    ["/opportunities", t.footer.opportunities],
   ] as const;
-  const shopUrl = getAppUrls().SHOP_URL;
+  const storeUrl = getAppUrls().STORE_URL;
   return (
     <footer className="site-footer">
+      <FooterHeight />
       <div className="site-frame__inner site-footer__main">
         <div className="site-footer__brand">
           <Logo t={t} />
-          <p>{t.footer.tagline}</p>
+          <address className="site-footer__address">{ADDRESS}</address>
+          <SocialLinks className="site-footer__social" label={t.footer.social} />
         </div>
         <nav aria-label={t.footer.explore}>
           <h2 className="site-footer__heading">{t.footer.explore}</h2>
@@ -98,34 +145,39 @@ export function SiteFooter({ t }: { t: Dictionary }) {
               </li>
             ))}
           </ul>
+        </nav>
+        <nav aria-label={t.footer.services}>
           <h2 className="site-footer__heading">{t.footer.services}</h2>
           <ul className="site-footer__list">
             <li>
-              <a href={shopUrl ?? "#"}>{t.footer.shop}</a>
+              <a href={storeUrl ?? "#"}>{t.footer.store}</a>
+            </li>
+            <li>
+              <a href="/sponsorship">{t.footer.sponsorship}</a>
+            </li>
+            <li>
+              <a href="/donate">{t.footer.donate}</a>
+            </li>
+            <li>
+              <a href="/inventory">{t.footer.inventory}</a>
             </li>
           </ul>
         </nav>
         <nav aria-label={t.footer.community}>
           <h2 className="site-footer__heading">{t.footer.community}</h2>
           <ul className="site-footer__list">
-            {COMMUNITY.map((name) => (
-              <li key={name}>
-                <a href="/map">{name}</a>
-              </li>
-            ))}
+            <Suspense fallback={null}>
+              <CommunityLinks />
+            </Suspense>
           </ul>
         </nav>
-        <div>
-          <h2 className="site-footer__heading">{t.footer.address}</h2>
-          <address className="site-footer__address">{ADDRESS}</address>
-          <SocialLinks className="site-footer__social" label={t.footer.social} />
-        </div>
       </div>
       <div className="site-frame__inner site-footer__bottom">
         <span>
           {t.footer.rights} © <CopyrightYear /> | {ORGANISATION_NAME.id}
         </span>
         <nav className="site-footer__legal">
+          <a href="/documents">{t.footer.documents}</a>
           <a href="/terms">{t.footer.terms}</a>
           <a href="/privacy">{t.footer.privacy}</a>
         </nav>

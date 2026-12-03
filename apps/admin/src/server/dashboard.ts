@@ -1,4 +1,5 @@
 import "server-only";
+import { approvalState, type EventEntity } from "@website/domain/events";
 import { authorizeRequest, reviewRequest, type FinanceRequest } from "@website/domain/finance";
 import {
   LPJ_DESK_PERMISSIONS,
@@ -8,6 +9,7 @@ import {
   type ProgramRevision,
 } from "@website/domain/programs";
 import type { Task } from "@website/domain/tasks";
+import { speedReport, type VitalRow } from "@website/domain/vitals";
 import type { ZoomRequest } from "@website/domain/zoom";
 import { can, canInSomeScope, type PagePermission, type Principal } from "@website/permissions";
 
@@ -25,6 +27,13 @@ interface QueueSources {
   lpj: LpjReport[];
   zoom: ZoomRequest[];
   revisions: ProgramRevision[];
+  events: EventEntity[];
+  /** One item per proof of payment waiting for a check (N1.3). */
+  payments: { chapterId: string | null }[];
+  /** One item per donation waiting for a check (N5.4). */
+  donations: { chapterId: string | null }[];
+  /** One item per borrowing request waiting for a decision or out past its return day (N7.2). */
+  loans: { chapterId: string | null }[];
 }
 type Waiting<K extends keyof QueueSources> = (
   item: QueueSources[K][number],
@@ -40,6 +49,12 @@ interface Queue<K extends keyof QueueSources> {
 }
 const queue = <K extends keyof QueueSources>(q: Queue<K>) =>
   q as unknown as Queue<keyof QueueSources>;
+
+/** Items of a unit carry an org-unit path; an event belongs to a chapter or to nobody (global). */
+const resourceOf = (item: QueueSources[keyof QueueSources][number]) =>
+  "orgUnitPath" in item
+    ? { orgUnitPath: item.orgUnitPath }
+    : { ...(item.chapterId ? { chapterId: item.chapterId } : {}) };
 
 export const DASHBOARD_QUEUES = [
   queue({
@@ -90,6 +105,34 @@ export const DASHBOARD_QUEUES = [
     source: "zoom",
     waiting: (z, _uid, now) => z.status === "pending" && z.startsAt > now,
   }),
+  queue({
+    label: "Events waiting for approval",
+    href: "/events",
+    permission: "events.publish",
+    source: "events",
+    waiting: (e) => e.deletedAt === null && approvalState(e) === "pending",
+  }),
+  queue({
+    label: "Payments waiting for a check",
+    href: "/events",
+    permission: "events.payments",
+    source: "payments",
+    waiting: () => true,
+  }),
+  queue({
+    label: "Donations waiting for a check",
+    href: "/finance/donations",
+    permission: "finance.donations",
+    source: "donations",
+    waiting: () => true,
+  }),
+  queue({
+    label: "Loans waiting or overdue",
+    href: "/inventory",
+    permission: "inventory.approve",
+    source: "loans",
+    waiting: () => true,
+  }),
 ];
 
 export function createDashboard(deps: {
@@ -100,7 +143,13 @@ export function createDashboard(deps: {
   lpj: (periodId: string) => Promise<LpjReport[]>;
   zoom: (from: Date) => Promise<ZoomRequest[]>;
   revisions: (periodId: string) => Promise<ProgramRevision[]>;
+  events: () => Promise<EventEntity[]>;
+  payments: () => Promise<{ chapterId: string | null }[]>;
+  donations: () => Promise<{ chapterId: string | null }[]>;
+  loans: () => Promise<{ chapterId: string | null }[]>;
   myTasks: (uid: string) => Promise<Task[]>;
+  /** Daily Web Vitals rows from this day on (step 17.2). */
+  speedRows: (fromDay: string) => Promise<VitalRow[]>;
   now: () => Date;
 }) {
   return async (principal: Principal) => {
@@ -112,16 +161,45 @@ export function createDashboard(deps: {
     const queues = DASHBOARD_QUEUES.filter((q) => canInSomeScope(principal, q.permission));
     const uses = (source: keyof QueueSources) => queues.some((q) => q.source === source);
     const period = await deps.activePeriod();
-    const [graduated, secretariat, finance, lpj, zoom, revisions, tasks] = await Promise.all([
+    const [
+      graduated,
+      secretariat,
+      finance,
+      lpj,
+      zoom,
+      revisions,
+      events,
+      payments,
+      donationsWaiting,
+      loansWaiting,
+      tasks,
+      speedRows,
+    ] = await Promise.all([
       can(principal, "appointments.edit") ? deps.graduatedOfficers() : null,
       watchesLpj ? deps.lpjSecretariatHolders() : null,
       period && uses("finance") ? deps.finance(period.id) : [],
       period && uses("lpj") ? deps.lpj(period.id) : [],
       uses("zoom") ? deps.zoom(now) : [],
       period && uses("revisions") ? deps.revisions(period.id) : [],
+      uses("events") ? deps.events() : [],
+      uses("payments") ? deps.payments() : [],
+      uses("donations") ? deps.donations() : [],
+      uses("loans") ? deps.loans() : [],
       deps.myTasks(principal.userId),
+      can(principal, "dashboard.speed")
+        ? deps.speedRows(new Date(now.getTime() - 6 * 86_400_000).toISOString().slice(0, 10))
+        : null,
     ]);
-    const sources: QueueSources = { finance, lpj, zoom, revisions };
+    const sources: QueueSources = {
+      finance,
+      lpj,
+      zoom,
+      revisions,
+      events,
+      payments,
+      donations: donationsWaiting,
+      loans: loansWaiting,
+    };
     return {
       queues: queues
         .map((q) => ({
@@ -129,7 +207,7 @@ export function createDashboard(deps: {
           href: q.href,
           count: sources[q.source].filter(
             (item) =>
-              can(principal, q.permission, { orgUnitPath: item.orgUnitPath }) &&
+              can(principal, q.permission, resourceOf(item)) &&
               q.waiting(item, principal.userId, now),
           ).length,
         }))
@@ -137,6 +215,7 @@ export function createDashboard(deps: {
       overdue: tasks.filter((t) => !t.done && t.overdue),
       graduatedOfficers: graduated,
       noLpjSecretariat: secretariat === 0,
+      speed: speedRows && speedReport(speedRows),
     };
   };
 }

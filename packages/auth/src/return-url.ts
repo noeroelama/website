@@ -1,3 +1,6 @@
+import { SESSION_COOKIE } from "./session";
+import { readCookie } from "./session-routes";
+
 const RELATIVE_BASE = "https://relative.invalid";
 // eslint-disable-next-line no-control-regex -- matching control characters is the purpose
 const UNSAFE_IN_PATH = /[\u0000-\u001F\u007F\\]/;
@@ -34,4 +37,19 @@ export function safeReturnUrl(
 
 export function signInUrl(webUrl: string, returnTo: string): string {
   return `${webUrl.replace(/\/+$/, "")}/login?next=${encodeURIComponent(returnTo)}`;
+}
+
+/**
+ * Where a signed-out visitor of a protected page goes: the web sign-in, coming back to `appUrl` +
+ * the page. Null lets the request through; the page itself still verifies the session.
+ */
+export function protectedPageRedirect(
+  request: Request,
+  isProtected: (path: string) => boolean,
+  webUrl: string,
+  appUrl = "",
+): string | null {
+  const { pathname, search } = new URL(request.url);
+  if (!isProtected(pathname) || readCookie(request, SESSION_COOKIE)) return null;
+  return signInUrl(webUrl, `${appUrl}${pathname}${search}`);
 }

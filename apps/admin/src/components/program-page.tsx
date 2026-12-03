@@ -519,23 +519,25 @@ export function ProgramPage({ program, plan, options, checkins, revisions, can }
           defaultValue={milestone?.title ?? ""}
         />
         <Field label="Due on" name="dueOn" type="date" defaultValue={milestone?.dueOn ?? ""} />
-        <Field
-          label="Weight (1-100)"
-          name="weight"
-          type="number"
-          min={1}
-          max={100}
-          required
-          defaultValue={milestone?.weight ?? 1}
-        />
-        <Field
-          label="Order"
-          name="sort"
-          type="number"
-          min={0}
-          max={999}
-          defaultValue={milestone?.sort ?? 0}
-        />
+        <div className="admin-form-grid">
+          <Field
+            label="Weight (1-100)"
+            name="weight"
+            type="number"
+            min={1}
+            max={100}
+            required
+            defaultValue={milestone?.weight ?? 1}
+          />
+          <Field
+            label="Order"
+            name="sort"
+            type="number"
+            min={0}
+            max={999}
+            defaultValue={milestone?.sort ?? 0}
+          />
+        </div>
       </FormModal>
       <FormModal
         open={dialog === "checkin"}

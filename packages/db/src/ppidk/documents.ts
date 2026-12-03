@@ -61,7 +61,10 @@ const SOURCE: Readonly<Record<string, LetterSource>> = {
   editor: "editor",
   unggah: "upload",
   sertifikat: "certificate",
+  manual: "manual",
 };
+// PPIDK allows a QR box up to 50 mm, the platform up to 40 mm.
+const MAX_QR_MM = 40;
 const INCOMING_STATUS: Readonly<Record<string, IncomingStatus>> = {
   baru: "new",
   didisposisi: "disposed",
@@ -237,7 +240,11 @@ export function mapPpidkDocuments(
     const letterId = id("letter", l["id"]);
     const periodId = id("period", l["period_id"]);
     const typeId = id("lettertype", l["letter_type_id"]);
-    const source = SOURCE[l["sumber"] ?? ""] ?? "editor";
+    const source = SOURCE[l["sumber"] ?? "editor"];
+    if (!source) {
+      skip("letters", l, `source "${l["sumber"] ?? ""}" unknown`);
+      continue;
+    }
     const unit = units.get(l["org_unit_id"] ?? "");
     if (!unit) skip("letters", l, "no issuing unit");
     const number = l["number"] ? Number(l["number"]) : null;
@@ -298,6 +305,28 @@ export function mapPpidkDocuments(
       l["penempatan_ttd"],
       null,
     );
+    const qrBox = json<{
+      halaman?: number;
+      x_mm?: number;
+      y_mm?: number;
+      ukuran_mm?: number;
+    } | null>(l["penempatan_qr"], null);
+    const qrSize = Number(qrBox?.ukuran_mm ?? 22);
+    if (qrBox && qrSize > MAX_QR_MM) {
+      skip("letters", l, `QR size ${qrSize} mm shortened to ${MAX_QR_MM} mm`);
+    }
+    if (
+      source !== "manual" &&
+      json<unknown[]>(l["penempatan_nomor"], []).length > 0 &&
+      status !== "issued" &&
+      status !== "cancelled"
+    ) {
+      skip(
+        "letters",
+        l,
+        "number boxes not imported (the platform needs a box size): place them again",
+      );
+    }
 
     const letter = {
       periodId,
@@ -339,26 +368,40 @@ export function mapPpidkDocuments(
             }
           : null,
       placement:
-        waiting && placement
+        waiting && (placement || qrBox)
           ? {
               numbers: [],
-              qr: null,
-              secretary: {
-                page: Number(placement.halaman ?? 1),
-                xMm: Number(placement.x_mm ?? 130),
-                yMm: Number(placement.y_mm ?? 230),
-                wMm: null,
-                withStamp: false,
-              },
+              qr: qrBox
+                ? {
+                    page: Number(qrBox.halaman ?? 1),
+                    xMm: Number(qrBox.x_mm ?? 0),
+                    yMm: Number(qrBox.y_mm ?? 0),
+                    sizeMm: Math.min(MAX_QR_MM, Math.max(15, qrSize)),
+                  }
+                : null,
+              // A manual letter is signed outside the app: it only keeps the QR box.
+              secretary:
+                placement && source !== "manual"
+                  ? {
+                      page: Number(placement.halaman ?? 1),
+                      xMm: Number(placement.x_mm ?? 130),
+                      yMm: Number(placement.y_mm ?? 230),
+                      wMm: null,
+                      withStamp: false,
+                    }
+                  : null,
               coordinator: null,
             }
           : null,
       activityCode: l["kode_kegiatan"] ? l["kode_kegiatan"].trim().toUpperCase() : null,
-      signedBy: [],
+      signedBy:
+        source === "manual"
+          ? signers.map((x) => ({ name: x.name, seat: x.position ?? x.desk }))
+          : [],
       topDeskOnly: l["hanya_sekjen"] === "1",
       initialsBox: l["kotak_paraf"] === "1",
       draftUrl:
-        source === "upload"
+        source === "upload" || source === "manual"
           ? (LetterInputSchema.shape.draftUrl.safeParse(l["tautan_draf"] || null).data ?? null)
           : null,
       sheetNumberTemplate: null as string | null,

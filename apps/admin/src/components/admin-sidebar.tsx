@@ -167,14 +167,20 @@ export function AdminSidebar(props: {
                   const active = isActive(pathname, item.href);
                   return (
                     <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className="admin-nav-link"
-                        aria-current={active ? "page" : undefined}
-                        onClick={() => setDrawerOpen(false)}
-                      >
-                        {item.label}
-                      </Link>
+                      {pathname === item.href ? (
+                        <span className="admin-nav-link" aria-current="page">
+                          {item.label}
+                        </span>
+                      ) : (
+                        <Link
+                          href={item.href}
+                          className="admin-nav-link"
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setDrawerOpen(false)}
+                        >
+                          {item.label}
+                        </Link>
+                      )}
                     </li>
                   );
                 })}
@@ -192,7 +198,7 @@ export function AdminSidebar(props: {
         </div>
       </aside>
 
-      <ViewTransition>
+      <ViewTransition update={{ "admin-tab": "admin-tab-swap", default: "auto" }}>
         <main id="main" className="admin-main admin-dark-page">
           {props.children}
         </main>
@@ -271,7 +277,7 @@ function UserMenu(props: {
         >
           <a
             role="menuitem"
-            href={webPath("/account/profile")}
+            href={webPath("/settings/profile")}
             className="admin-popup-item"
             style={{ "--i": 0 } as CSSProperties}
             onClick={close}
@@ -280,7 +286,7 @@ function UserMenu(props: {
           </a>
           <a
             role="menuitem"
-            href={webPath("/account")}
+            href={webPath("/settings/account")}
             className="admin-popup-item"
             style={{ "--i": 1 } as CSSProperties}
             onClick={close}

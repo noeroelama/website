@@ -194,18 +194,20 @@ export function PlanForm({
             maxLength={2000}
             defaultValue={current?.goal ?? ""}
           />
-          <Field
-            label="Planned start"
-            name="plannedStart"
-            type="date"
-            defaultValue={current?.plannedStart ?? ""}
-          />
-          <Field
-            label="Planned end"
-            name="plannedEnd"
-            type="date"
-            defaultValue={current?.plannedEnd ?? ""}
-          />
+          <div className="admin-form-grid">
+            <Field
+              label="Planned start"
+              name="plannedStart"
+              type="date"
+              defaultValue={current?.plannedStart ?? ""}
+            />
+            <Field
+              label="Planned end"
+              name="plannedEnd"
+              type="date"
+              defaultValue={current?.plannedEnd ?? ""}
+            />
+          </div>
           <Field
             label="Budget"
             name="budgets"

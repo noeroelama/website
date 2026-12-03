@@ -18,7 +18,6 @@ import {
 import { actionMessage } from "@/components/action-message";
 import { formatInZone, formatUtc, timeAgo } from "@/components/format";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, DELETE_HINT } from "@/components/ui/confirm-dialog";
 import type { Column } from "@/components/ui/data-table";
@@ -54,6 +53,7 @@ import {
   type ArticleItem,
   type ArticleTab,
 } from "./articles-model";
+import { UploadBar } from "@website/ui";
 
 const ARTICLE_PATH = "/news/";
 
@@ -362,7 +362,9 @@ function ArticleList({
       render: (r) => (
         <div className="admin-event-title">
           <span className="admin-article-thumb" aria-hidden="true">
-            {r.image ? <img className="admin-article-thumb__img" src={r.image} alt="" /> : null}
+            {r.image ? (
+              <img className="admin-article-thumb__img" src={r.image} alt="" loading="lazy" />
+            ) : null}
           </span>
           <div>
             <div className="admin-table__title">{r.title}</div>

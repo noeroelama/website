@@ -45,7 +45,7 @@ export function CertificateSendPanel({
     setBusy(true);
     const result = await retryCertificateSendsAction({ batchId });
     setBusy(false);
-    setMessage(result.ok ? `${result.data.retried} sent again.` : actionMessage(result));
+    setMessage(result.ok ? `${result.data.retried} queued to send again.` : actionMessage(result));
     router.refresh();
   };
 

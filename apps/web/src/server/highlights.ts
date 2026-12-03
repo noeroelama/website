@@ -19,12 +19,11 @@ export function publicHighlights(
     readonly events: readonly PublicEvent[];
   },
   now: Date,
-  limit = LIMIT,
 ): Highlight[] {
   return [
     ...input.recruitments
       .filter((r) => isRecruitmentOpen(r, now))
-      .slice(0, limit)
+      .slice(0, LIMIT)
       .map((r) => ({
         kind: "recruitment" as const,
         title: r.title,
@@ -33,7 +32,7 @@ export function publicHighlights(
       })),
     ...input.forms
       .filter((f) => publicAnswerState(f, now) === "open")
-      .slice(0, limit)
+      .slice(0, LIMIT)
       .map((f) => ({
         kind: "form" as const,
         title: f.title,
@@ -43,7 +42,7 @@ export function publicHighlights(
     ...input.events
       .filter((e) => e.startsAt >= now)
       .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
-      .slice(0, limit)
+      .slice(0, LIMIT)
       .map((e) => ({
         kind: "event" as const,
         title: e.title,

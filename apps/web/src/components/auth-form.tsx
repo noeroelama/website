@@ -1,33 +1,83 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { continueWithGoogle } from "@/lib/auth-client";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { continueWithGoogle, renderGoogleButton, signInWithPasskey } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
+import {
+  readSignInMethod,
+  rememberSignInMethod,
+  type SignInMethod,
+} from "@/lib/remembered-account";
+import { COUNTRIES } from "@/lib/ppi-countries";
 
 export const formClass = "ui-form";
 
-/** The page of every sign-in screen: one centred card, no site header or footer (globals.css). */
-export function AuthCard(props: { title: string; subtitle: string; children: ReactNode }) {
+/** The page of every sign-in screen: logo, content and legal links, no site header or footer (globals.css). */
+export function AuthCard(props: { title?: string; subtitle?: string; children: ReactNode }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setShown((i) => (i + 1) % COUNTRIES.length), 5000);
+    return () => clearInterval(id);
+  }, []);
   return (
     <main className="auth-page">
-      <div className="auth-card">
-        <div className="auth-card__head">
-          <h1>{props.title}</h1>
-          <p>{props.subtitle}</p>
-        </div>
-        {props.children}
+      {/* Phones only: the home page's country photos, fading from one to the next every 5 s. */}
+      <div className="auth-art" aria-hidden="true">
+        {COUNTRIES.map((country, i) => (
+          <Image
+            key={country.mapNo}
+            className="auth-art__photo"
+            data-shown={i === shown || undefined}
+            src={`/home/${country.mapNo}.png`}
+            alt=""
+            width={800}
+            height={600}
+            sizes="100vw"
+          />
+        ))}
       </div>
-      <Link href="/" className="auth-home">
-        ← Back to home
-      </Link>
+      <div className="auth-card">
+        <a href="/" className="auth-logo">
+          {/* eslint-disable-next-line @next/next/no-img-element -- same static file as the site header logo */}
+          <img src="/logo.webp" alt="PPIDK Asia dan Oseania" width={3286} height={1024} />
+        </a>
+        {props.title && (
+          <div className="auth-card__head">
+            <h1>{props.title}</h1>
+            <p>{props.subtitle}</p>
+          </div>
+        )}
+        {props.children}
+        <p className="auth-footer auth-legal">
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/terms">Terms of Use</Link>
+        </p>
+      </div>
     </main>
   );
 }
 
-export function AuthSeparator() {
-  return <p className="auth-separator">Or</p>;
+/** "Continue with email" button that reveals the email form in its place. */
+export function EmailOption(props: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (open) return props.children;
+  return (
+    <Button type="button" busy={false} onClick={() => setOpen(true)}>
+      Continue with email
+      <LastUsed method="email" />
+    </Button>
+  );
 }
 
 export function Field(props: {
@@ -105,26 +155,32 @@ export function Button(props: {
 
 type Navigate = (path: string) => void;
 
-export function useAuthAction(next: string | null = null) {
-  const router = useRouter();
+const noSubscribe = () => () => {};
+
+/** "Last used" on the button this browser last signed in with; nothing on the server render. */
+function LastUsed(props: { method: SignInMethod }) {
+  const last = useSyncExternalStore(noSubscribe, readSignInMethod, () => null);
+  return last === props.method ? <span className="auth-badge">Last used</span> : null;
+}
+
+/** `method` is remembered after a successful sign-in, for the "Last used" badge. */
+export function useAuthAction(next: string | null = null, method?: SignInMethod) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const go: Navigate = (path) => {
-    if (!path.startsWith("/")) {
-      window.location.assign(path);
-      return;
-    }
-    router.push(path);
-    router.refresh();
+    // Full load: the header lives in the root layout and is hidden on auth pages, so a client
+    // transition leaves it stale (no navigation) until the next refresh.
+    window.location.assign(path);
   };
   async function run(
     action: () => Promise<void>,
-    onSuccess: (go: Navigate) => void = () => go(next ?? "/account"),
+    onSuccess: (go: Navigate) => void = () => go(next ?? "/settings/account"),
   ) {
     setBusy(true);
     setError("");
     try {
       await action();
+      if (method) rememberSignInMethod(method);
       onSuccess(go);
     } catch (e) {
       setError(authErrorMessage(e));
@@ -158,15 +214,74 @@ function GoogleLogo() {
   );
 }
 
-export function GoogleButton(props: { next?: string | null }) {
-  const { busy, error, run } = useAuthAction(props.next ?? null);
+function FingerprintIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+      <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+      <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+      <path d="M2 12a10 10 0 0 1 18-6" />
+      <path d="M2 16h.01" />
+      <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+      <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+      <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+      <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+    </svg>
+  );
+}
+
+export function PasskeyButton(props: { next?: string | null }) {
+  const { busy, error, run } = useAuthAction(props.next ?? null, "passkey");
   return (
     <>
-      <Button type="button" outline busy={busy} onClick={() => void run(continueWithGoogle)}>
-        <GoogleLogo />
-        Continue with Google
+      <Button type="button" outline busy={busy} onClick={() => void run(signInWithPasskey)}>
+        <FingerprintIcon />
+        Continue with passkey
+        <LastUsed method="passkey" />
       </Button>
       <Message text={error} />
+    </>
+  );
+}
+
+/**
+ * Google Identity Services only takes clicks on its own button (an iframe), so that button lies
+ * invisibly over one drawn like the others; it hands back an ID token for the server.
+ */
+export function GoogleButton(props: { next?: string | null }) {
+  const { busy, error, run } = useAuthAction(props.next ?? null, "google");
+  const [unavailable, setUnavailable] = useState("");
+  const slot = useRef<HTMLDivElement>(null);
+  const onCredential = useEffectEvent((credential: string) => {
+    void run(() => continueWithGoogle(credential));
+  });
+  useEffect(() => {
+    if (!slot.current) return;
+    renderGoogleButton(slot.current, (credential) => onCredential(credential)).catch((e: unknown) =>
+      setUnavailable(authErrorMessage(e)),
+    );
+  }, []);
+  return (
+    <>
+      <div className="auth-google" aria-busy={busy}>
+        <span className="ui-button" data-variant="outline" aria-hidden="true">
+          <GoogleLogo />
+          Continue with Google
+          <LastUsed method="google" />
+        </span>
+        <div ref={slot} className="auth-google__slot" />
+      </div>
+      <Message text={error || unavailable} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeReturnUrl, signInUrl } from "@website/auth";
+import { protectedPageRedirect, safeReturnUrl, SESSION_COOKIE, signInUrl } from "@website/auth";
 
 const apps = ["https://web.ppiasiania.id", "https://admin.ppiasiania.id", "http://localhost:3001"];
 
@@ -50,5 +50,35 @@ describe("sign-in redirect URL", () => {
     expect(signInUrl("https://web.ppiasiania.id/", "/account")).toBe(
       "https://web.ppiasiania.id/login?next=%2Faccount",
     );
+  });
+});
+
+describe("signed-out visitor of a protected page (shared by web, admin and store)", () => {
+  const isProtected = (path: string) => path.startsWith("/account");
+  const signedIn = { headers: { cookie: `${SESSION_COOKIE}=x` } };
+
+  it("goes to the web sign-in and comes back to the same page on the app", () => {
+    expect(
+      protectedPageRedirect(
+        new Request("https://store.example/account/orders?page=2"),
+        isProtected,
+        "https://web.example",
+        "https://store.example",
+      ),
+    ).toBe(
+      `https://web.example/login?next=${encodeURIComponent("https://store.example/account/orders?page=2")}`,
+    );
+    expect(protectedPageRedirect(new Request("https://web.example/account"), isProtected, "")).toBe(
+      "/login?next=%2Faccount",
+    );
+  });
+
+  it("lets open pages and visitors with a session cookie through", () => {
+    expect(
+      protectedPageRedirect(new Request("https://web.example/news"), isProtected, ""),
+    ).toBeNull();
+    expect(
+      protectedPageRedirect(new Request("https://web.example/account", signedIn), isProtected, ""),
+    ).toBeNull();
   });
 });

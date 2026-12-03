@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { UploadBar } from "@website/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { useUpload } from "@/lib/use-upload";
 
 export function LateUploads(props: {
   recruitmentId: string;
@@ -13,23 +15,21 @@ export function LateUploads(props: {
   const t = props.labels;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const sending = useUpload();
 
   const upload = async (questionId: string, file: File) => {
     setBusy(true);
-    setMessage(t.uploading);
+    setMessage(null);
     try {
-      const response = await fetch(
+      const response = await sending.send(
         `/api/recruitment/${props.recruitmentId}/portfolio?question=${encodeURIComponent(questionId)}`,
+        file,
         {
-          method: "POST",
-          body: file,
-          headers: {
-            "Content-Type": "application/pdf",
-            "X-File-Name": encodeURIComponent(file.name),
-          },
+          contentType: "application/pdf",
+          headers: { "X-File-Name": encodeURIComponent(file.name) },
         },
       );
-      const body = (await response.json()) as { ok?: boolean; error?: string; message?: string };
+      const body = response.data as { ok?: boolean; error?: string; message?: string };
       setMessage(
         body.ok
           ? t.uploadLaterDone
@@ -68,6 +68,7 @@ export function LateUploads(props: {
           />
         </div>
       ))}
+      <UploadBar upload={sending} label={t.uploading} />
       {message && (
         <p role="status" className="ui-message">
           {message}

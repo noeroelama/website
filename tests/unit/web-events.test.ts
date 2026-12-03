@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { PublicEvent } from "@website/domain/events";
-import { formatEventTimeRange } from "../../apps/web/src/lib/event-time";
+import { formatEventCardDate, formatEventTimeRange } from "../../apps/web/src/lib/event-time";
 import {
   albumQuery,
   type EventQuery,
   eventQuery,
   eventsHref,
+  homeEvents,
   pageOfEvents,
+  pastEvents,
 } from "../../apps/web/src/lib/event-query";
 
 const event = (slug: string, start: string, extra: Partial<PublicEvent> = {}): PublicEvent => ({
@@ -26,6 +28,13 @@ const event = (slug: string, start: string, extra: Partial<PublicEvent> = {}): P
   schedule: [],
   speakers: [],
   sponsors: [],
+  cancelledAt: null,
+  cancelReason: null,
+  finalAttendance: null,
+  attendanceNote: null,
+  recapUrl: null,
+  registration: null,
+  fee: null,
   ...extra,
 });
 
@@ -180,5 +189,53 @@ describe("event time on the event page", () => {
     const end = new Date("2026-11-20T12:00:00Z");
     expect(formatEventTimeRange(start, end, "Asia/Tokyo")).toBe("7:00 PM - 9:00 PM (GMT+9)");
     expect(formatEventTimeRange(start, null, "Asia/Jakarta")).toBe("5:00 PM (GMT+7)");
+  });
+});
+
+describe("home page past events", () => {
+  const now = new Date("2026-11-30T00:00:00Z");
+
+  it("lists finished, non-cancelled events newest first, at most 5", () => {
+    const all = [
+      event("upcoming", "2026-12-05T00:00:00Z"),
+      event("ongoing", "2026-11-29T00:00:00Z", { endsAt: new Date("2026-12-01T00:00:00Z") }),
+      event("old", "2026-01-10T00:00:00Z"),
+      event("recent", "2026-11-20T00:00:00Z"),
+      event("cancelled", "2026-11-10T00:00:00Z", { cancelledAt: new Date("2026-11-01T00:00:00Z") }),
+    ];
+    expect(pastEvents(all, now).map((e) => e.slug)).toEqual(["recent", "old"]);
+
+    const many = Array.from({ length: 12 }, (_, i) =>
+      event(`e${i}`, `2026-10-${10 + i}T00:00:00Z`),
+    );
+    const shown = pastEvents(many, now).map((e) => e.slug);
+    expect(shown).toHaveLength(5);
+    expect(shown[0]).toBe("e11");
+  });
+
+  it("with no finished event the row shows the coming ones, soonest first, and never a cancelled one", () => {
+    const all = [
+      event("later", "2026-12-20T00:00:00Z"),
+      event("ongoing", "2026-11-29T00:00:00Z", { endsAt: new Date("2026-12-01T00:00:00Z") }),
+      event("soon", "2026-12-05T00:00:00Z"),
+      event("cancelled", "2026-12-06T00:00:00Z", { cancelledAt: new Date("2026-11-01T00:00:00Z") }),
+    ];
+    expect(homeEvents(all, now)).toMatchObject({ kind: "upcoming" });
+    expect(homeEvents(all, now).items.map((e) => e.slug)).toEqual(["ongoing", "soon", "later"]);
+    expect(homeEvents([...all, event("done", "2026-01-10T00:00:00Z")], now)).toMatchObject({
+      kind: "past",
+      items: [{ slug: "done" }],
+    });
+    expect(homeEvents([], now)).toEqual({ kind: "upcoming", items: [] });
+  });
+
+  it("card date: a range for multi-day events, weekday and time for one-day events", () => {
+    const at = (start: string, end: string | null, zone = "UTC") =>
+      formatEventCardDate(new Date(start), end ? new Date(end) : null, zone);
+    expect(at("2026-07-24T00:00:00Z", "2026-07-31T00:00:00Z")).toBe("Jul 24 - 31");
+    expect(at("2026-04-28T00:00:00Z", "2026-05-02T00:00:00Z")).toBe("Apr 28 - May 2");
+    expect(at("2026-06-16T13:00:00Z", null)).toBe("Tue, Jun 16 at 1:00 PM");
+    expect(at("2026-06-16T13:00:00Z", "2026-06-16T15:00:00Z")).toBe("Tue, Jun 16 at 1:00 PM");
+    expect(at("2026-06-16T23:00:00Z", null, "Asia/Jakarta")).toBe("Wed, Jun 17 at 6:00 AM");
   });
 });

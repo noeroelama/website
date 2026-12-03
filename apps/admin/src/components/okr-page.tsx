@@ -345,20 +345,22 @@ export function OkrPage({ period, periods, objectives, units }: Props) {
           maxLength={2000}
           defaultValue={objective?.description ?? ""}
         />
-        <ChoiceField
-          label="Unit"
-          name="orgUnitId"
-          defaultValue={objective?.orgUnitId ?? unitOptions[0]?.value ?? ""}
-          options={unitOptions}
-        />
-        <Field
-          label="Order"
-          name="sort"
-          type="number"
-          min={0}
-          max={999}
-          defaultValue={objective?.sort ?? 0}
-        />
+        <div className="admin-form-grid">
+          <ChoiceField
+            label="Unit"
+            name="orgUnitId"
+            defaultValue={objective?.orgUnitId ?? unitOptions[0]?.value ?? ""}
+            options={unitOptions}
+          />
+          <Field
+            label="Order"
+            name="sort"
+            type="number"
+            min={0}
+            max={999}
+            defaultValue={objective?.sort ?? 0}
+          />
+        </div>
       </FormModal>
 
       <FormModal
@@ -390,53 +392,55 @@ export function OkrPage({ period, periods, objectives, units }: Props) {
           maxLength={200}
           defaultValue={kr?.title ?? ""}
         />
-        <Field
-          label="Unit (people, events, %)"
-          name="unit"
-          maxLength={32}
-          defaultValue={kr?.unit ?? ""}
-        />
-        <Field
-          label="Baseline"
-          name="baseline"
-          type="number"
-          step="any"
-          required
-          defaultValue={kr?.baseline ?? 0}
-        />
-        <Field
-          label="Target"
-          name="target"
-          type="number"
-          step="any"
-          required
-          defaultValue={kr?.target ?? ""}
-        />
-        <Field
-          label="Current value"
-          name="current"
-          type="number"
-          step="any"
-          required
-          defaultValue={kr?.current ?? 0}
-        />
-        <ChoiceField
-          label="Direction"
-          name="direction"
-          defaultValue={kr?.direction ?? "up"}
-          options={[
-            { value: "up", label: "Higher is better" },
-            { value: "down", label: "Lower is better" },
-          ]}
-        />
-        <Field
-          label="Order"
-          name="sort"
-          type="number"
-          min={0}
-          max={999}
-          defaultValue={kr?.sort ?? 0}
-        />
+        <div className="admin-form-grid">
+          <Field
+            label="Unit (people, events, %)"
+            name="unit"
+            maxLength={32}
+            defaultValue={kr?.unit ?? ""}
+          />
+          <ChoiceField
+            label="Direction"
+            name="direction"
+            defaultValue={kr?.direction ?? "up"}
+            options={[
+              { value: "up", label: "Higher is better" },
+              { value: "down", label: "Lower is better" },
+            ]}
+          />
+          <Field
+            label="Baseline"
+            name="baseline"
+            type="number"
+            step="any"
+            required
+            defaultValue={kr?.baseline ?? 0}
+          />
+          <Field
+            label="Target"
+            name="target"
+            type="number"
+            step="any"
+            required
+            defaultValue={kr?.target ?? ""}
+          />
+          <Field
+            label="Current value"
+            name="current"
+            type="number"
+            step="any"
+            required
+            defaultValue={kr?.current ?? 0}
+          />
+          <Field
+            label="Order"
+            name="sort"
+            type="number"
+            min={0}
+            max={999}
+            defaultValue={kr?.sort ?? 0}
+          />
+        </div>
       </FormModal>
 
       <ConfirmDialog

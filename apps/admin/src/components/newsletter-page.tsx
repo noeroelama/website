@@ -15,7 +15,6 @@ import {
 } from "@/app/(panel)/newsletter/actions";
 import { actionMessage } from "@/components/action-message";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import type { Column } from "@/components/ui/data-table";
 import { FieldError } from "@/components/ui/field-error";
@@ -47,6 +46,7 @@ import { timeAgo } from "@/components/format";
 import { countText } from "./list-model";
 import type { CampaignItem as NewsletterItem, SubscriberItem } from "./newsletter-model";
 import { Select } from "@/components/ui/select";
+import { UploadBar } from "@website/ui";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayMonth = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;

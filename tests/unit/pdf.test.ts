@@ -136,7 +136,7 @@ describe("text layout", () => {
 const base: LetterPdfInput = {
   letterhead: {
     parentName: "PERHIMPUNAN PELAJAR INDONESIA DUNIA",
-    mainName: "PPIDK ASIA-OSEANIA",
+    mainName: "PPIDK ASIA DAN OSEANIA",
     address: "Tokyo",
     period: "2026/2027",
     header: null,
@@ -157,7 +157,7 @@ const base: LetterPdfInput = {
     "<p>Dengan hormat,</p><ul><li>Hari: Sabtu</li></ul><h2>Agenda</h2><hr><blockquote><p>Kutipan</p></blockquote>",
   desks: [
     {
-      label: "Sekretaris Jenderal PPIDK Asia-Oseania",
+      label: "Sekretaris Jenderal PPIDK Asia dan Oseania",
       name: "Rina",
       signedOn: "2 November 2026",
       signature: null,
@@ -198,9 +198,14 @@ describe("letter PDF", () => {
         80,
       ),
       desks: [
-        { label: "Koordinator PPIDK Asia-Oseania", name: null, signedOn: null, signature: null },
         {
-          label: "Sekretaris Jenderal PPIDK Asia-Oseania",
+          label: "Koordinator PPIDK Asia dan Oseania",
+          name: null,
+          signedOn: null,
+          signature: null,
+        },
+        {
+          label: "Sekretaris Jenderal PPIDK Asia dan Oseania",
           name: null,
           signedOn: null,
           signature: null,
@@ -235,13 +240,13 @@ describe("letter PDF", () => {
       bodyHtml: "<p>x</p>".repeat(60),
       desks: [
         {
-          label: "Koordinator PPIDK Asia-Oseania",
+          label: "Koordinator PPIDK Asia dan Oseania",
           name: "Budi",
           signedOn: "2 November 2026",
           signature: { image: png, widthMm: 40, rotation: -12 },
         },
         {
-          label: "Sekretaris Jenderal PPIDK Asia-Oseania",
+          label: "Sekretaris Jenderal PPIDK Asia dan Oseania",
           name: "Rina",
           signedOn: "2 November 2026",
           signature: { image: jpeg, widthMm: 35, rotation: 0 },

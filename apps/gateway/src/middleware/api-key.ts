@@ -1,5 +1,6 @@
 import { createMiddleware } from "hono/factory";
 import { hasScope, verifyApiKey, type ApiScope } from "@website/apikeys";
+import { logSecurityEvent } from "@website/observability";
 import { DEFAULT_RATE_LIMIT } from "@website/security";
 import { problem } from "../http/problem";
 import type { GatewayDeps, GatewayVariables } from "../types";
@@ -16,9 +17,10 @@ export function requireApiKey(deps: GatewayDeps) {
       now: deps.now(),
     });
     if (!result.ok) {
-      deps.logger.info("api_key_rejected", {
-        reason: result.reason,
-        requestId: c.get("requestId"),
+      logSecurityEvent(deps.logger, {
+        type: "apikey.rejected",
+        actorId: null,
+        details: { reason: result.reason, requestId: c.get("requestId") },
       });
       return problem(c, "unauthorized");
     }

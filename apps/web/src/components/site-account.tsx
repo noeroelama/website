@@ -1,13 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from "react";
 import { shortName } from "@website/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { parseAccount, readAccount, rememberAccount } from "@/lib/remembered-account";
 
 type Labels = Dictionary["account"];
 
-export function LoginChip(props: { t: Labels }) {
+/** `forget` is set when the server answered "signed out": the remembered account is dropped. */
+export function LoginChip(props: { t: Labels; forget?: boolean }) {
+  useEffect(() => {
+    if (props.forget) rememberAccount(null);
+  }, [props.forget]);
   return (
     <a className="site-account-chip" href="/login">
       {props.t.login}
@@ -15,10 +28,24 @@ export function LoginChip(props: { t: Labels }) {
   );
 }
 
+const onStorage = (change: () => void) => {
+  window.addEventListener("storage", change);
+  return () => window.removeEventListener("storage", change);
+};
+
+/** Shown while the server checks the session: the last signed-in account, else the login chip. */
+export function AccountFallback(props: { t: Labels }) {
+  const raw = useSyncExternalStore(onStorage, readAccount, () => null);
+  const account = useMemo(() => parseAccount(raw), [raw]);
+  return account ? <SiteAccount {...account} t={props.t} /> : <LoginChip t={props.t} />;
+}
+
 export function SiteAccount(props: {
   name: string;
   initials: string;
   picture: string | null;
+  /** Set only for people who can open the admin app: adds its Dashboard to the menu. */
+  adminUrl?: string | null;
   t: Labels;
 }) {
   const [open, setOpen] = useState(false);
@@ -28,6 +55,9 @@ export function SiteAccount(props: {
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { name, initials, picture } = props;
+
+  useEffect(() => rememberAccount({ name, initials, picture }), [name, initials, picture]);
 
   useEffect(() => {
     if (!open) return;
@@ -112,10 +142,15 @@ export function SiteAccount(props: {
           className="site-account-menu"
           onKeyDown={onMenuKeyDown}
         >
-          <a role="menuitem" href="/account/profile">
+          {props.adminUrl ? (
+            <a role="menuitem" href={props.adminUrl}>
+              {props.t.dashboard}
+            </a>
+          ) : null}
+          <a role="menuitem" href="/settings/profile">
             {props.t.profile}
           </a>
-          <a role="menuitem" href="/account">
+          <a role="menuitem" href="/settings/account">
             {props.t.account}
           </a>
           <button role="menuitem" type="button" onClick={() => void signOut()}>

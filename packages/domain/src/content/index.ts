@@ -11,6 +11,7 @@ export const NEWS_CATEGORIES = [
   "community",
   "announcement",
   "international",
+  "career",
 ] as const;
 export type NewsCategory = (typeof NEWS_CATEGORIES)[number];
 
@@ -101,6 +102,16 @@ export const FeaturedImageSchema = z
     height: z.number().int().positive(),
   })
   .strict();
+
+/** The home page welcome (sambutan): one photo, name and text for both languages. */
+export const WelcomeInputSchema = z
+  .object({
+    photo: FeaturedImageSchema.nullable(),
+    name: safeText(120, { allowEmpty: true }),
+    text: safeText(6000, { multiline: true, allowEmpty: true }),
+  })
+  .strict();
+export type Welcome = z.infer<typeof WelcomeInputSchema>;
 
 export const NewsInputSchema = z
   .object({

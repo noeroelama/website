@@ -61,7 +61,7 @@ const upload = (owner: { uid: string } | null, bytes: Uint8Array, query: string)
     owner,
     new Request(`https://web.test/api/account/student-proof${query}`, {
       method: "POST",
-      body: bytes,
+      body: bytes as unknown as ArrayBuffer,
     }),
   );
 const load = async () => (await profiles().findByUserId("siti")) as MemberProfile;

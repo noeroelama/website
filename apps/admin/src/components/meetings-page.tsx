@@ -130,35 +130,37 @@ export function MeetingForm({
         maxLength={200}
         defaultValue={current?.title ?? ""}
       />
-      <ChoiceField
-        label="Unit"
-        name="orgUnitId"
-        defaultValue={current?.orgUnitId ?? units[0]?.id ?? ""}
-        options={units.map((u) => ({ value: u.id, label: u.name }))}
-      />
-      <Field
-        label="Start"
-        name="startsAtLocal"
-        type="datetime-local"
-        required
-        defaultValue={current?.startsAtLocal ?? ""}
-      />
-      <Field
-        label="Time zone"
-        name="timeZone"
-        required
-        hint="IANA zone of the start time, e.g. Asia/Tokyo"
-        defaultValue={zone}
-      />
-      <Field
-        label="Duration (minutes)"
-        name="durationMinutes"
-        type="number"
-        min={5}
-        max={720}
-        required
-        defaultValue={current?.durationMinutes ?? 60}
-      />
+      <div className="admin-form-grid">
+        <ChoiceField
+          label="Unit"
+          name="orgUnitId"
+          defaultValue={current?.orgUnitId ?? units[0]?.id ?? ""}
+          options={units.map((u) => ({ value: u.id, label: u.name }))}
+        />
+        <Field
+          label="Duration (minutes)"
+          name="durationMinutes"
+          type="number"
+          min={5}
+          max={720}
+          required
+          defaultValue={current?.durationMinutes ?? 60}
+        />
+        <Field
+          label="Start"
+          name="startsAtLocal"
+          type="datetime-local"
+          required
+          defaultValue={current?.startsAtLocal ?? ""}
+        />
+        <Field
+          label="Time zone"
+          name="timeZone"
+          required
+          hint="IANA zone of the start time, e.g. Asia/Tokyo"
+          defaultValue={zone}
+        />
+      </div>
       <Field
         label="Agenda"
         name="agenda"
