@@ -18,3 +18,9 @@ export async function addHolidayAction(input: unknown) {
 export async function removeHolidayAction(input: unknown) {
   return done(await calendar().removeHoliday(getPrincipal, getAuditContext)(input));
 }
+export async function addEntryAction(input: unknown) {
+  return done(await calendar().addEntry(getPrincipal, getAuditContext)(input));
+}
+export async function removeEntryAction(input: unknown) {
+  return done(await calendar().removeEntry(getPrincipal, getAuditContext)(input));
+}

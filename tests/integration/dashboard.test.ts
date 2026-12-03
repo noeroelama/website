@@ -1,3 +1,4 @@
+import type { VitalRow } from "@website/domain/vitals";
 import { describe, expect, it } from "vitest";
 import type { EventEntity } from "@website/domain/events";
 import type { FinanceRequest } from "@website/domain/finance";
@@ -42,8 +43,23 @@ describe("admin dashboard: only what needs the viewer", () => {
     donations: () => Promise.resolve([{ chapterId: null }, { chapterId: null }]),
     loans: () => Promise.resolve([{ chapterId: null }]),
     myTasks: () => Promise.resolve(tasks),
+    speedRows: (from) => {
+      speedFrom = from;
+      return Promise.resolve(speedRows);
+    },
     now: () => now,
   });
+  let speedFrom = "";
+  const speedRows: VitalRow[] = [
+    {
+      day: "2026-12-02",
+      app: "web",
+      route: "/",
+      name: "LCP",
+      count: 3,
+      histogram: [0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    },
+  ] as const;
   let period: { id: string; name: string } | null = null;
   let secretariatHolders = 0;
 
@@ -53,6 +69,7 @@ describe("admin dashboard: only what needs the viewer", () => {
       overdue: [tasks[0]],
       graduatedOfficers: null,
       noLpjSecretariat: false,
+      speed: null,
     });
     expect((await dashboard(staff(["appointments.edit"]))).graduatedOfficers).toEqual([
       {
@@ -63,6 +80,14 @@ describe("admin dashboard: only what needs the viewer", () => {
         orgUnitId: "media",
       },
     ]);
+  });
+
+  it("the Site speed card (7 days) is for holders of dashboard.speed only", async () => {
+    expect((await dashboard(staff(["dashboard.read"]))).speed).toBeNull();
+    expect(speedFrom).toBe("");
+    const speed = (await dashboard(staff(["dashboard.speed"]))).speed;
+    expect(speed?.apps[0]?.metrics[0]).toMatchObject({ name: "LCP", count: 3, p75: 1000 });
+    expect(speedFrom).toBe(new Date(now.getTime() - 6 * 86_400_000).toISOString().slice(0, 10));
   });
 
   it("warns LPJ desks, approvers and role editors when nobody holds the secretariat desk", async () => {

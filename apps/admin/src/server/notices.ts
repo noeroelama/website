@@ -11,7 +11,7 @@ import type { Application, ApplicationStatus } from "@website/domain/recruitment
 import type { PagePermission } from "@website/permissions";
 
 const both = (id: string, en: string) => `${id}\n\n${en}`;
-const html = (text: string) =>
+export const html = (text: string) =>
   `<p>${text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\n/g, "<br>")}</p>`;
 
 const APPLICATION_NOTICES: Partial<Record<ApplicationStatus, readonly [string, string]>> = {

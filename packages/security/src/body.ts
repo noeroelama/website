@@ -1,3 +1,5 @@
+import { jsonError } from "./errors";
+
 export async function readBodyLimited(
   request: Request,
   maxBytes: number,
@@ -23,4 +25,27 @@ export async function readBodyLimited(
     offset += chunk.byteLength;
   }
   return bytes;
+}
+
+/**
+ * A POST endpoint for `navigator.sendBeacon`: reads a small body, parses it (null = invalid), stores it,
+ * answers 204. Errors are the generic ones; the cause is never sent.
+ */
+export function createBeaconRoute<T>(options: {
+  maxBytes: number;
+  parse: (text: string) => T | null;
+  record: (value: T) => Promise<void>;
+}): (request: Request) => Promise<Response> {
+  return async (request) => {
+    const bytes = await readBodyLimited(request, options.maxBytes);
+    const value =
+      bytes && bytes.byteLength > 0 ? options.parse(new TextDecoder().decode(bytes)) : null;
+    if (value === null) return jsonError("invalid_input");
+    try {
+      await options.record(value);
+    } catch {
+      return jsonError("internal");
+    }
+    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  };
 }

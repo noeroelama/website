@@ -293,6 +293,7 @@ describe("PPIDK people import (block J)", () => {
     ]);
     expect(plan.skipped).toEqual([
       { table: "users", id: "3", reason: "no e-mail" },
+      { table: "org_units", id: "103", reason: 'unknown unit type "unit_aneh"' },
       { table: "profiles", id: "2", reason: "user not imported" },
       { table: "appointments", id: "503", reason: "unit not imported" },
       { table: "appointments", id: "504", reason: "user not imported" },
@@ -331,7 +332,9 @@ describe("PPIDK people import (block J)", () => {
       code: "MED-DSN",
       type: "bidang",
     });
-    expect(doc("orgUnits/ppidk-unit-103")).toMatchObject({ type: "staf", active: false });
+    // An unknown unit type is reported and left out, never turned into another type.
+    expect(doc("orgUnits/ppidk-unit-103")).toBeUndefined();
+    expect(doc("orgUnitCodes/ppidk-period-2_OLD")).toBeUndefined();
     expect(doc("orgUnitCodes/ppidk-period-2_KOOR")).toEqual({ id: "ppidk-unit-100" });
     expect(doc("universities/057zh3y96_JP")).toMatchObject({
       status: "approved",

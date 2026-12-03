@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { CALENDAR_KIND_LABELS, type CalendarKind } from "@website/domain/tasks";
 import {
+  addEntryAction,
   addHolidayAction,
+  removeEntryAction,
   removeHolidayAction,
   revokeFeedAction,
 } from "@/app/(panel)/calendar/actions";
 import { actionMessage, type ActionFailure } from "@/components/action-message";
-import { Field, FormModal, text } from "@/components/program-ui";
+import { ChoiceField, Field, FormModal, text } from "@/components/program-ui";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
@@ -23,6 +25,7 @@ interface Item {
   time: string | null;
   href: string | null;
   warnings: string[];
+  removable: boolean;
 }
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -50,15 +53,19 @@ export function CalendarPage({
   items,
   feedUrl,
   holidays,
+  places,
 }: {
   month: string;
   items: Item[];
   feedUrl: string | null;
   holidays: Array<{ id: string; date: string; name: string }> | null;
+  /** Where this person may add entries: "region", "unit:<id>" or "chapter:<id>". */
+  places: Array<{ value: string; label: string }>;
 }) {
   const router = useRouter();
   const toast = useToastMessage();
   const [adding, setAdding] = useState(false);
+  const [addingEntry, setAddingEntry] = useState(false);
   const byDay = new Map<string, Item[]>();
   for (const item of items) byDay.set(item.day, [...(byDay.get(item.day) ?? []), item]);
   const run = async (action: Promise<{ ok: true } | ActionFailure>, done: string) => {
@@ -130,7 +137,16 @@ export function CalendarPage({
         </CardBody>
       </Card>
       <Card>
-        <CardHeader title="List" />
+        <CardHeader
+          title="List"
+          actions={
+            places.length ? (
+              <Button size="sm" variant="primary" icon="plus" onClick={() => setAddingEntry(true)}>
+                Add entry
+              </Button>
+            ) : undefined
+          }
+        />
         <CardBody>
           {items.length === 0 ? <p>Nothing this month.</p> : null}
           <ul>
@@ -139,6 +155,24 @@ export function CalendarPage({
                 {item.day} {item.time ?? "(all day)"} · {CALENDAR_KIND_LABELS[item.kind]} ·{" "}
                 {item.href ? <a href={item.href}>{item.title}</a> : item.title}
                 {item.warnings.length ? ` · Warning: ${item.warnings.join("; ")}` : ""}
+                {item.removable ? (
+                  <>
+                    {" "}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      icon="trash"
+                      onClick={() =>
+                        run(
+                          removeEntryAction({ id: item.id.slice("entry:".length) }),
+                          "Entry removed",
+                        )
+                      }
+                    >
+                      Remove
+                    </Button>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -199,6 +233,50 @@ export function CalendarPage({
           </CardBody>
         </Card>
       ) : null}
+      <FormModal
+        open={addingEntry}
+        title="Add calendar entry"
+        onClose={() => setAddingEntry(false)}
+        onSubmit={(form) => {
+          const [scope = "region", scopeId = null] = text(form, "place").split(":");
+          const allDay = text(form, "kind") === "allDay";
+          return addEntryAction({
+            title: text(form, "title"),
+            note: text(form, "note"),
+            scope,
+            scopeId,
+            allDay,
+            date: allDay ? text(form, "date") : null,
+            startsAtLocal: allDay ? null : text(form, "startsAtLocal"),
+            endsAtLocal: allDay ? null : text(form, "endsAtLocal"),
+            timeZone: allDay ? null : text(form, "timeZone"),
+          });
+        }}
+      >
+        <Field label="Title" name="title" required maxLength={120} />
+        <div className="admin-form-grid">
+          <ChoiceField
+            label="For"
+            name="place"
+            defaultValue={places[0]?.value ?? ""}
+            options={places}
+          />
+          <ChoiceField
+            label="When"
+            name="kind"
+            defaultValue="allDay"
+            options={[
+              { value: "allDay", label: "All day (date only)" },
+              { value: "timed", label: "Start and end time" },
+            ]}
+          />
+          <Field label="Date (all day)" name="date" type="date" />
+          <Field label="Time zone (timed)" name="timeZone" hint="e.g. Asia/Tokyo" />
+          <Field label="Start (timed)" name="startsAtLocal" type="datetime-local" />
+          <Field label="End (timed)" name="endsAtLocal" type="datetime-local" />
+        </div>
+        <Field label="Note" name="note" rows={3} maxLength={500} />
+      </FormModal>
       <FormModal
         open={adding}
         title="Add holiday"

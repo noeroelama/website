@@ -220,9 +220,15 @@ export function mapPpidk(
   };
   const unitType = new Map<string, OrgUnitType>();
   for (const u of tables.org_units) {
-    const type = (ORG_UNIT_TYPES as readonly string[]).includes(u["type"] ?? "")
-      ? (u["type"] as OrgUnitType)
-      : "staf";
+    if (!(ORG_UNIT_TYPES as readonly string[]).includes(u["type"] ?? "")) {
+      skipped.push({
+        table: "org_units",
+        id: u["id"] ?? "",
+        reason: `unknown unit type "${u["type"] ?? ""}"`,
+      });
+      continue;
+    }
+    const type = u["type"] as OrgUnitType;
     const docId = id("unit", u["id"]);
     const periodId = id("period", u["period_id"]);
     unitType.set(docId, type);

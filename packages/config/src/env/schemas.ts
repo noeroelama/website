@@ -7,6 +7,8 @@ const optionalUrl = z.url().optional();
 export const baseEnv = z.object({
   APP_ENV: z.enum(APP_ENVIRONMENTS),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  /** A request slower than this is logged with its three slowest steps (step 17.1). */
+  SLOW_REQUEST_MS: z.coerce.number().int().min(100).max(60_000).default(1000),
 });
 
 export const databaseEnv = z.object({

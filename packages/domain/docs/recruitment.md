@@ -27,7 +27,7 @@ shows ONE next action.
   `/recruitment` goes straight to the recruitment when exactly one is open (`soleOpen`);
   upload route `POST /api/recruitment/[id]/portfolio[?question=q_…]`; logic
   `apps/web/src/server/recruitment.ts`, wiring `recruitment-wiring.ts`.
-- Tests: `tests/unit/recruitment.test.ts`,
+- Tests: `tests/unit/recruitment.test.ts`, `tests/unit/admin-recruitment.test.ts`,
   `tests/integration/recruitment.test.ts`, `tests/integration/selection.test.ts`,
   `tests/integration/interviews.test.ts`, `tests/integration/ratification.test.ts`,
   `tests/unit/personality.test.ts`, `tests/integration/personality.test.ts`,
@@ -272,8 +272,15 @@ storage>] [--apply]` (dry run by default, writes `import-recruitment-report.json
 - Forms keep their versions and responses; guest forms get two extra questions (name and e-mail
   of the respondent). PPIDK `url` fields become short answers.
 - Only the latest application per person and recruitment is imported, with its ranked choices,
-  revision rounds, the interview (one booking, for the booking's own choice) and pact; seat counters are rebuilt from the applications that hold
-  a seat. Personality results keep the scores only.
+  revision rounds, its interviews (one booking per choice, `interviews.choice_id`, the booking's
+  own choice, else the first one; `perubahan_pelamar` → `interviewChanged`), the assessments of
+  those interviews (`interview_assessments`: `sangat/ya/ragu/tidak` → strongly_recommended /
+  recommended / unsure / not_recommended; a declared conflict becomes the relation text) and pact;
+  seat counters are rebuilt from the applications that hold a seat.
+- Per recruitment: the personality-test switch, the document deadline, the interview rubric and
+  the WhatsApp group are kept. Positions (`asks_position`, a choice's or an offer's `position`) are
+  reported and not imported (the platform sets the seat when it makes the offer);
+  `appointment_id` links the application to `ppidk-appointment-<id>`. Personality results keep the scores only.
 - Files: only real PDFs (checked by their first bytes) found under `--files` are referenced and
   copied privately to `FILE_STORAGE_DIR`; other files are listed in the report as skipped.
 

@@ -100,4 +100,8 @@ export const COLLECTIONS = [
   "opportunities",
   "opportunityClicks",
   "opportunityApplications",
+  "logEntries",
+  "webVitals",
+  "jobs",
+  "calendarEvents",
 ] as const;

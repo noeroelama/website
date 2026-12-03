@@ -37,7 +37,8 @@ import { createEventActions } from "./events";
 import { createEventRegistrationActions } from "./event-registration";
 import { createFinanceActions } from "./finance";
 import { createFormActions } from "./forms";
-import { createGalleryActions } from "./gallery";
+import { createAlbumPurge, createGalleryActions } from "./gallery";
+import { createLogRecorder } from "./logs";
 import { createOrgDocumentActions } from "./org-documents";
 import { createUnitDocumentActions } from "./unit-documents";
 import { getAdminEnv, getAppUrls } from "./env";
@@ -53,6 +54,7 @@ import { createLetterActions } from "./letters";
 import {
   createCertificateActions,
   createCertificateSending,
+  MESSAGE_RETRY_JOB,
   createCertificateFileRoute,
   createCertificatePickupRoute,
 } from "./certificates";
@@ -72,7 +74,7 @@ import {
   recruitmentRecap,
   type InterviewScope,
 } from "@website/domain/recruitment";
-import { can, scopedOrgUnitIds } from "@website/permissions";
+import { can, scopedOrgUnitIds, SUPERADMIN_ROLE_ID } from "@website/permissions";
 import { createNewsletterActions } from "./newsletter";
 import { createNewsActions } from "./news";
 import { createOrgUnitActions } from "./org-units";
@@ -80,6 +82,7 @@ import { createPeriodActions } from "./periods";
 import { createCheckInActions } from "./event-checkin";
 import { createCommitteeActions, createCommitteeRoles } from "./event-committee";
 import { createEventCertificateActions } from "./event-certificates";
+import { createJobRunner } from "./jobs";
 import { committeeRole } from "@website/domain/events";
 import { createDonationActions } from "./donations";
 import { createInventoryActions } from "./inventory";
@@ -340,6 +343,14 @@ export const galleryActions = lazyEnv(() =>
   }),
 );
 
+export const albumPurge = lazyEnv(() =>
+  createAlbumPurge({
+    albums: adminStores().galleries,
+    storage: imageStorage(),
+    now: () => new Date(),
+  }),
+);
+
 export const chapterActions = lazyEnv(() =>
   createChapterActions({ chapters: adminStores().chapters, now: () => new Date() }),
 );
@@ -476,7 +487,7 @@ export const certificateSending = lazyEnv(() =>
     },
     log: adminStores().messageLog,
     send: (message, key) => messenger().send(message, key),
-    retry: (id) => messenger().retry(id),
+    enqueue: (job) => adminStores().jobs.enqueue(job, new Date()),
     pickupUrl: `${getAppUrls().WEB_URL ?? ""}/certificates`,
   }),
 );
@@ -718,6 +729,7 @@ export const cronRoute = lazyEnv(() =>
       expire: async () => ({
         ...(await deleteExpired(adminDb(), new Date())),
         unitDocuments: await unitDocumentActions().purge(),
+        albumsPurged: await albumPurge()(),
       }),
       "meeting-reminders": async () => ({
         ...(await meetingActions().sendReminders()),
@@ -727,11 +739,38 @@ export const cronRoute = lazyEnv(() =>
       "recording-archive": () => recordingArchive()(),
       "deadline-reminders": () => deadlineReminders()(),
       "ai-jobs": () => analysisActions().runNext(),
+      jobs: () => jobRunner()(),
     },
     log: ({ message, ...fields }) =>
       message === "cron_job_failed"
         ? adminStores().logger.error(String(message), fields)
         : adminStores().logger.info(String(message), fields),
+  }),
+);
+
+export const jobRunner = lazyEnv(() =>
+  createJobRunner({
+    store: adminStores().jobs,
+    handlers: {
+      [MESSAGE_RETRY_JOB]: async ({ id }) => {
+        // null: the message is no longer failed (already sent), nothing to do.
+        if ((await messenger().retry(String(id))) === "failed")
+          throw new Error("send failed again");
+      },
+    },
+    now: () => new Date(),
+  }),
+);
+
+export const logRecorder = lazyEnv(() =>
+  createLogRecorder({
+    store: adminStores().logs,
+    superadmins: async () =>
+      (await adminStores().accounts.listRoleHolders([SUPERADMIN_ROLE_ID])).map((u) => u.uid),
+    contacts: adminStores().contacts,
+    send: (message, key) => messenger().send(message, key),
+    adminUrl: getAppUrls().ADMIN_URL ?? "",
+    now: () => new Date(),
   }),
 );
 
@@ -968,6 +1007,7 @@ export const dashboard = lazyEnv(() =>
       ];
       return open.map((l) => ({ chapterId: chapterOf.get(l.itemId) ?? null }));
     },
+    speedRows: (fromDay) => adminStores().vitals.since(fromDay),
     myTasks: (uid) => tasks().mine(uid),
     now: () => new Date(),
   }),
@@ -1318,6 +1358,10 @@ export const calendar = lazyEnv(() =>
       return period ? adminStores().lpj.listForPeriod(period.id) : [];
     },
     store: adminStores().calendar,
+    unitPath: async (id) => {
+      const unit = await adminStores().orgUnits.get(id);
+      return unit ? orgUnitPath(unit) : null;
+    },
     principalOf: (uid) => userDirectoryStore().findPrincipalByUid(uid),
     secret: getAdminEnv().CALENDAR_FEED_SIGNING_SECRET ?? null,
     adminUrl: getAppUrls().ADMIN_URL ?? "",
@@ -1462,6 +1506,7 @@ export const adminReads = {
   zoomSettings: () => adminStores().zoom.readSettings(),
   activePeriod,
   listHolidays: () => adminStores().calendar.listHolidays(),
+  listLogs: (level?: "warn" | "error") => adminStores().logs.list(level ? { level } : {}),
   sharedBoards: (uid: string) => adminStores().taskShares.listForUser(uid),
   boardShares: (orgUnitId: string) => adminStores().taskShares.listForUnit(orgUnitId),
   surveysLastYear: () => adminStores().surveys.since(new Date(Date.now() - 365 * 86_400_000)),

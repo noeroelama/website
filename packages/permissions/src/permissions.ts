@@ -91,6 +91,8 @@ export const ADMIN_PAGES = {
   roles: { label: "Roles & permissions" },
   audit: { label: "Audit Log", extras: { revert: "Revert changes" } },
   messages: { label: "Messages (failed e-mails, retry)" },
+  logs: { label: "Logs (errors and slow requests, read only)" },
+  dashboard: { label: "Dashboard", extras: { speed: "See the Site speed card" } },
   apikeys: { label: "API keys" },
   store_products: { label: "Store products" },
   store_orders: { label: "Store orders", extras: { refund: "Refund" } },
@@ -132,7 +134,10 @@ export const ADMIN_PAGES = {
   },
   tasks: { label: "Unit task boards", extras: { share: "Share unit boards with a person" } },
   ai: { label: "AI settings (model per feature, usage and cost)" },
-  calendar: { label: "Calendar (own items, .ics feed)", extras: { holidays: "Manage holidays" } },
+  calendar: {
+    label: "Calendar (own items, free entries, .ics feed)",
+    extras: { holidays: "Manage holidays" },
+  },
 } as const satisfies Record<string, AdminPageDefinition>;
 
 export type AdminPageId = keyof typeof ADMIN_PAGES;

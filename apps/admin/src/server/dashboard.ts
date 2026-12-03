@@ -9,6 +9,7 @@ import {
   type ProgramRevision,
 } from "@website/domain/programs";
 import type { Task } from "@website/domain/tasks";
+import { speedReport, type VitalRow } from "@website/domain/vitals";
 import type { ZoomRequest } from "@website/domain/zoom";
 import { can, canInSomeScope, type PagePermission, type Principal } from "@website/permissions";
 
@@ -147,6 +148,8 @@ export function createDashboard(deps: {
   donations: () => Promise<{ chapterId: string | null }[]>;
   loans: () => Promise<{ chapterId: string | null }[]>;
   myTasks: (uid: string) => Promise<Task[]>;
+  /** Daily Web Vitals rows from this day on (step 17.2). */
+  speedRows: (fromDay: string) => Promise<VitalRow[]>;
   now: () => Date;
 }) {
   return async (principal: Principal) => {
@@ -170,6 +173,7 @@ export function createDashboard(deps: {
       donationsWaiting,
       loansWaiting,
       tasks,
+      speedRows,
     ] = await Promise.all([
       can(principal, "appointments.edit") ? deps.graduatedOfficers() : null,
       watchesLpj ? deps.lpjSecretariatHolders() : null,
@@ -182,6 +186,9 @@ export function createDashboard(deps: {
       uses("donations") ? deps.donations() : [],
       uses("loans") ? deps.loans() : [],
       deps.myTasks(principal.userId),
+      can(principal, "dashboard.speed")
+        ? deps.speedRows(new Date(now.getTime() - 6 * 86_400_000).toISOString().slice(0, 10))
+        : null,
     ]);
     const sources: QueueSources = {
       finance,
@@ -208,6 +215,7 @@ export function createDashboard(deps: {
       overdue: tasks.filter((t) => !t.done && t.overdue),
       graduatedOfficers: graduated,
       noLpjSecretariat: secretariat === 0,
+      speed: speedRows && speedReport(speedRows),
     };
   };
 }

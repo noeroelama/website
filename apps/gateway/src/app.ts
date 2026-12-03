@@ -8,6 +8,7 @@ import { requireApiKey, requireScope } from "./middleware/api-key";
 import { requireIdempotencyKey } from "./middleware/idempotency";
 import { requestGuard } from "./middleware/request-guard";
 import { requestId } from "./middleware/request-id";
+import { slowRequests } from "./middleware/slow-requests";
 import { eventRoutes } from "./routes/events";
 import { healthRoutes } from "./routes/health";
 import type { GatewayDeps, GatewayVariables } from "./types";
@@ -24,6 +25,7 @@ export function createGatewayApp(deps: GatewayDeps) {
     },
   });
 
+  app.use("*", slowRequests);
   app.use("*", requestId);
   app.use("*", secureHeaders());
   app.use("*", requestGuard(deps));

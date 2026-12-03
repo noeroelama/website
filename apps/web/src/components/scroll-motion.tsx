@@ -85,7 +85,9 @@ function aboutTally(gsap: typeof Gsap) {
   const sources = gsap.utils.toArray<HTMLElement>(title.children);
   const countries = document.querySelector<HTMLElement>(".site-about__countries");
   const target = countries?.querySelector<HTMLElement>(".site-about__countries-title");
-  const lines = countries ? gsap.utils.toArray<HTMLElement>(".site-about__countries-side > *", countries) : [];
+  const lines = countries
+    ? gsap.utils.toArray<HTMLElement>(".site-about__countries-side > *", countries)
+    : [];
   const total = count.textContent ?? "";
   const tally = { value: 0 };
   const number = section.querySelector<HTMLElement>(".site-about__count");
@@ -105,7 +107,12 @@ function aboutTally(gsap: typeof Gsap) {
   });
   steps
     // 0-1: hidden until the section fills the screen (no cut edge slides in), then the zero shrinks to size around the middle of the screen
-    .fromTo(".site-about__count", { scale: 14, transformOrigin: middle }, { scale: 1, transformOrigin: middle, duration: 1, ease: "power3.out" }, 0)
+    .fromTo(
+      ".site-about__count",
+      { scale: 14, transformOrigin: middle },
+      { scale: 1, transformOrigin: middle, duration: 1, ease: "power3.out" },
+      0,
+    )
     .fromTo(".site-about__count", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0)
     .fromTo(sources, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7)
     // 1-2: the count
@@ -127,8 +134,11 @@ function aboutTally(gsap: typeof Gsap) {
       .to(
         sources,
         {
-          x: (i) => lines[i].getBoundingClientRect().left - section.getBoundingClientRect().left - sources[i].offsetLeft,
-          y: (i) => lines[i].offsetTop - sources[i].offsetTop,
+          x: (i) =>
+            lines[i]!.getBoundingClientRect().left -
+            section.getBoundingClientRect().left -
+            sources[i]!.offsetLeft,
+          y: (i) => lines[i]!.offsetTop - sources[i]!.offsetTop,
           duration: 1,
         },
         2,
@@ -142,29 +152,73 @@ function aboutTally(gsap: typeof Gsap) {
   };
 }
 
-/** Kolaborasi is pinned while its cards travel sideways; the outline word behind drifts the other way. */
+/**
+ * Kolaborasi is pinned. The title springs in as you scroll, then its two halves part like a door (Kolaborasi to the left, ASIANIA
+ * to the right). The first card grows in the gap; each next card rises from below and stacks on the one before, which sinks back.
+ */
 function aboutKolaborasi(gsap: typeof Gsap) {
-  const track = document.querySelector<HTMLElement>(".site-about__track");
-  const section = track?.closest<HTMLElement>(".site-about__kolaborasi");
-  if (!track || !section) return;
-  track.classList.add("is-sliding");
-  const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
-  gsap
-    .timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: section,
-        start: "top top",
-        end: () => `+=${distance()}`,
-        pin: true,
-        scrub: 0.5,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-      },
-    })
-    .to(track, { x: () => -distance() }, 0)
-    .fromTo(section.querySelector(".site-about__outline"), { xPercent: 0 }, { xPercent: 25 }, 0);
-  return () => track.classList.remove("is-sliding");
+  const section = document.querySelector<HTMLElement>(".site-about__kolaborasi");
+  const halves = section
+    ? gsap.utils.toArray<HTMLElement>(".site-about__kolaborasi-title > span", section)
+    : [];
+  const cards = section ? gsap.utils.toArray<HTMLElement>(".site-about__card", section) : [];
+  const [left, right] = halves;
+  if (!section || !left || !right || cards.length === 0) return;
+  section.classList.add("is-stacking");
+  const reach = (half: HTMLElement) => (window.innerWidth + half.offsetWidth) / 2; // far enough to leave the screen
+
+  const timeline = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: section,
+      start: "top top",
+      end: `+=${(cards.length + 2) * 70}%`,
+      pin: true,
+      scrub: 0.5,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+    },
+  });
+  timeline
+    .fromTo(
+      halves,
+      { autoAlpha: 0, y: 80, scale: 0.85 },
+      { autoAlpha: 1, y: 0, scale: 1, duration: 1, stagger: 0.25, ease: "back.out(2)" },
+    )
+    .to(left, { x: () => -reach(left), duration: 1, ease: "power2.inOut" }, 1.6)
+    .to(right, { x: () => reach(right), duration: 1, ease: "power2.inOut" }, 1.6);
+  cards.forEach((card, i) => {
+    if (i === 0) {
+      timeline.fromTo(
+        card,
+        { scale: 0.5, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 1, ease: "power2.out" },
+        2.2,
+      );
+      return;
+    }
+    const at = 3.5 + (i - 1) * 1.1;
+    timeline.fromTo(
+      card,
+      { yPercent: 120, autoAlpha: 0 },
+      { yPercent: 0, autoAlpha: 1, duration: 0.8, ease: "power2.out" },
+      at,
+    );
+    cards.slice(0, i).forEach((before, j) => {
+      const depth = i - j; // the further back, the smaller and the higher
+      timeline.to(
+        before,
+        { scale: 1 - 0.06 * depth, y: -28 * depth, duration: 0.8, ease: "power2.out" },
+        at,
+      );
+    });
+  });
+  timeline.to(
+    section.querySelector(".site-about__outline"),
+    { xPercent: 25, duration: timeline.duration() },
+    0,
+  );
+  return () => section.classList.remove("is-stacking");
 }
 
 /** The profile and VISI are each pinned while their words light up one by one. */
@@ -227,17 +281,18 @@ function aboutOrg(gsap: typeof Gsap) {
   const stage = section?.querySelector<HTMLElement>(".site-about__org-stage");
   if (!section || !stage) return;
   const nodes = gsap.utils.toArray<HTMLElement>(".site-about__node", stage);
-  const fits = window.matchMedia("(min-width: 80rem)").matches && section.offsetHeight <= window.innerHeight;
+  const fits =
+    window.matchMedia("(min-width: 80rem)").matches && section.offsetHeight <= window.innerHeight;
   if (!fits) {
-    nodes.forEach((node) =>
+    nodes.forEach((node) => {
       gsap.from(node, {
         x: -24,
         opacity: 0,
         duration: 0.6,
         ease: "power3.out",
         scrollTrigger: { trigger: node, start: "top 90%" },
-      }),
-    );
+      });
+    });
     return;
   }
   const steps = nodes.map((node) => Number(node.dataset["step"]));

@@ -6,6 +6,7 @@ export { NavigationProgress } from "./navigation-progress";
 export { PageScrollbar } from "./page-scrollbar";
 export { SmoothScroll } from "./smooth-scroll";
 export { RouteProgress } from "./route-progress";
+export { WebVitals } from "./web-vitals";
 export { initials, shortName } from "./user-name";
 export { CountryMap, type CountryMapHandle } from "./country-map";
 export { sendWithProgress } from "./upload";

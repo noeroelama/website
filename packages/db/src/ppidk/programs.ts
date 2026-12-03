@@ -22,6 +22,7 @@ import {
   type Milestone,
   type Program,
   type ProgramStatus,
+  type RevisionStatus,
 } from "@website/domain/programs";
 import { decimalToMinor, type Money } from "@website/domain/shared";
 import type { PpidkFileInfo } from "./documents";
@@ -33,6 +34,8 @@ export const PPIDK_PROGRAM_TABLES = [
   "objectives",
   "key_results",
   "programs",
+  "key_result_program",
+  "program_revisions",
   "program_members",
   "program_milestones",
   "program_checkins",
@@ -59,6 +62,22 @@ const PROGRAM_STATUS: Readonly<Record<string, ProgramStatus>> = {
   selesai: "finished",
   dibatalkan: "cancelled",
 };
+const REVISION_STATUS: Readonly<Record<string, RevisionStatus>> = {
+  menunggu: "pending",
+  disetujui: "approved",
+  ditolak: "rejected",
+};
+// Plan columns a revision can change (`RevisiProker::rencanaSekarang`) that the platform keeps.
+const REVISION_COLUMNS = new Set([
+  "name",
+  "goal",
+  "org_unit_id",
+  "planned_start",
+  "planned_end",
+  "key_results",
+  "budget_estimate",
+  "budget_currency",
+]);
 const HEALTH: Readonly<Record<string, HealthStatus>> = {
   on_track: "on_track",
   at_risk: "at_risk",
@@ -261,6 +280,14 @@ export function mapPpidkPrograms(
     milestonesOf.set(m["program_id"] as string, list);
   }
 
+  // A programme supports many key results (pivot `key_result_program`, no column on `programs`).
+  const keyResultsOf = new Map<string, string[]>();
+  for (const link of tables.key_result_program) {
+    const list = keyResultsOf.get(link["program_id"] as string) ?? [];
+    list.push(link["key_result_id"] as string);
+    keyResultsOf.set(link["program_id"] as string, list);
+  }
+
   const programs = new Map<string, Program>();
   for (const r of tables.programs) {
     const status = PROGRAM_STATUS[r["status"] as string];
@@ -270,8 +297,10 @@ export function mapPpidkPrograms(
       continue;
     }
     const programId = id("program", r["id"]);
-    const objective = objectiveOf.get(r["key_result_id"] as string);
-    if (r["key_result_id"] && !objective) skip("programs", r, "key result not imported");
+    const keyResultIds = (keyResultsOf.get(r["id"] as string) ?? []).filter((k) => {
+      if (!objectiveOf.has(k)) skip("programs", r, `key result ${k} not imported`);
+      return objectiveOf.has(k);
+    });
     const budget = r["budget_estimate"]
       ? amount("programs", r, r["budget_estimate"], r["budget_currency"] as string, "budget")
       : null;
@@ -289,7 +318,7 @@ export function mapPpidkPrograms(
         periodId: id("period", r["period_id"]),
         orgUnitId: id("unit", r["org_unit_id"]),
         orgUnitPath: path,
-        keyResultIds: objective ? [id("keyresult", r["key_result_id"])] : [],
+        keyResultIds: keyResultIds.map((k) => id("keyresult", k)),
         name: r["name"] as string,
         goal: r["goal"] ?? "",
         description: [r["background"], extras.join("\n")]
@@ -321,7 +350,7 @@ export function mapPpidkPrograms(
         finishedAt: at(r["completed_at"]),
         cancelledAt: at(r["cancelled_at"]),
         cancelReason: r["cancel_reason"] ?? null,
-        createdBy: "ppidk",
+        createdBy: who(r["created_by_user_id"]),
         ...meta(r),
       },
       milestonesOf.get(r["id"] as string) ?? [],
@@ -335,6 +364,82 @@ export function mapPpidkPrograms(
     }
     programs.set(r["id"] as string, program);
     set(`programs/${programId}`, withoutId(program));
+  }
+
+  for (const link of tables.key_result_program) {
+    if (!programs.has(link["program_id"] as string))
+      skip("key_result_program", link, "programme not imported");
+  }
+
+  for (const v of tables.program_revisions) {
+    const program = programs.get(v["program_id"] as string);
+    const status = REVISION_STATUS[v["status"] as string];
+    if (!program || !status) {
+      skip("program_revisions", v, program ? `status ${v["status"]}` : "programme not imported");
+      continue;
+    }
+    const diff = json<Record<string, { baru?: unknown }>>(v["changes"], {});
+    const to = (column: string) => diff[column]?.baru;
+    const changes: Record<string, unknown> = {};
+    for (const column of Object.keys(diff)) {
+      if (!REVISION_COLUMNS.has(column))
+        skip("program_revisions", v, `change of ${column} not imported`);
+    }
+    // Each plan column is absent (unchanged), null (cleared) or the new value.
+    for (const [column, key] of [
+      ["name", "name"],
+      ["goal", "goal"],
+      ["planned_start", "plannedStart"],
+      ["planned_end", "plannedEnd"],
+    ] as const) {
+      const next = to(column);
+      if (typeof next === "string" || (next === null && key.startsWith("planned"))) {
+        changes[key] = next;
+      }
+    }
+    const unit = to("org_unit_id");
+    if (typeof unit === "number" || typeof unit === "string") {
+      changes["orgUnitId"] = id("unit", String(unit));
+    }
+    const wanted = (Array.isArray(to("key_results")) ? (to("key_results") as unknown[]) : []).map(
+      String,
+    );
+    if ("key_results" in diff) {
+      changes["keyResultIds"] = wanted
+        .filter((k) => objectiveOf.has(k))
+        .map((k) => id("keyresult", k));
+      for (const k of wanted.filter((k) => !objectiveOf.has(k))) {
+        skip("program_revisions", v, `key result ${k} not imported`);
+      }
+    }
+    const budget = to("budget_estimate");
+    if (budget === null) changes["budgets"] = [];
+    if (typeof budget === "string") {
+      const revised = to("budget_currency");
+      const currency = typeof revised === "string" ? revised : (program.budgets[0]?.currency ?? "");
+      const minor = amount("program_revisions", v, budget, currency, "budget");
+      if (minor !== null) changes["budgets"] = [{ amountMinor: minor, currency }];
+    }
+    if ("budget_currency" in diff && !("budget_estimate" in diff)) {
+      skip("program_revisions", v, "change of the budget currency alone not imported");
+    }
+    if (Object.keys(changes).length === 0) {
+      skip("program_revisions", v, "no change it can import");
+      continue;
+    }
+    set(`programRevisions/${id("revision", v["id"])}`, {
+      programId: id("program", v["program_id"]),
+      periodId: program.periodId,
+      orgUnitPath: program.orgUnitPath,
+      changes,
+      reason: v["reason"] ?? "",
+      requestedBy: who(v["requested_by_user_id"]),
+      status,
+      decidedBy: person(v["decided_by_user_id"]),
+      decidedAt: at(v["decided_at"]),
+      createdAt: at(v["created_at"]) ?? now,
+      updatedAt: now,
+    });
   }
 
   const weeks = new Set<string>();

@@ -119,6 +119,8 @@ fixed, note, by, at }`. Only `updateProof` / `proofsOf` (`packages/db/src/sql/me
   dry run unless `--apply`; writes `import-report.json` with counts and every
   skipped row). Ids come from PPIDK (`ppidk-<table>-<id>`; ROR campuses keep `{rorKey}_{country}`),
   so running it again writes the same documents.
+- Units: a PPIDK unit whose `type` the platform does not know (`ORG_UNIT_TYPES`) is reported
+  in the skipped list and left out (appointments in it are reported too), never guessed as `staf`.
 - Accounts: matched by e-mail to an existing sign-in account (`authAccounts`; its roles are kept
   and the imported ones added), otherwise created as `ppidk-<id>` without a password — people sign in
   with Google or reset the password, and register passkeys again.

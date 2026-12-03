@@ -366,7 +366,12 @@ folder> [--files <downloaded PPIDK PDFs>] [--apply]` (dry run by default, writes
   the numbers actually used, and the script never lowers a counter already further on the
   platform. A type code or verification code already used by a platform document stops the import.
 - Statuses: `terkoreksi` → corrected, `menunggu_berkas` → awaiting_file; sources `unggah` →
-  upload, `sertifikat` → certificate. Verification answers exactly as in PPIDK: issued and cancelled
+  upload, `sertifikat` → certificate, `manual` → manual (never turned into another source; an
+  unknown source is reported and the letter skipped). A manual letter keeps only its QR box
+  (`penempatan_qr`, 50 mm shortened to the platform's 40 mm and reported), the signers it recorded
+  (`signature_snapshot` → `signedBy`) and its draft link. Number boxes (`penempatan_nomor`) of an
+  upload letter that is not issued yet are reported: the platform needs a box size PPIDK never
+  stored, so they are placed again. Verification answers exactly as in PPIDK: issued and cancelled
   letters and the sheets of numbered batches resolve, everything else does not.
 - Content digest: when the PPIDK digest still matches the PPIDK text it is frozen again in the
   platform's form (`letterCanonical`); one that no longer matched stays, so the content is shown to
@@ -385,11 +390,12 @@ folder> [--files <downloaded PPIDK PDFs>] [--apply]` (dry run by default, writes
 
 `tests/unit/documents.test.ts`, `tests/integration/numbering.test.ts`,
 `tests/security/field-encryption.test.ts`, `tests/unit/admin-tools.test.ts` (QR rules),
-`tests/unit/letters.test.ts`, `tests/integration/letters.test.ts`,
+`tests/unit/letters.test.ts`, `tests/unit/admin-letters.test.ts`, `tests/integration/letters.test.ts`,
 `tests/unit/pdf.test.ts`, `tests/integration/letter-pdf.test.ts`, `tests/unit/verification.test.ts`,
 `tests/integration/verification.test.ts`, `tests/unit/incoming.test.ts`,
-`tests/integration/incoming.test.ts`,
+`tests/unit/admin-incoming.test.ts`, `tests/integration/incoming.test.ts`,
 `tests/integration/signatures.test.ts`, `tests/unit/pdf-stamp.test.ts`,
 `tests/unit/certificates.test.ts`, `tests/unit/certificate-pdf.test.ts`,
 `tests/integration/certificates.test.ts`, `tests/unit/ppidk-documents-import.test.ts`,
-`tests/unit/letter-archive.test.ts`, `tests/integration/letter-archive.test.ts`.
+`tests/unit/letter-archive.test.ts`, `tests/integration/letter-archive.test.ts`,
+`tests/unit/admin-placement.test.ts`.

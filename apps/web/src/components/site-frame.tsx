@@ -1,12 +1,14 @@
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ORGANISATION_NAME } from "@website/domain/shared";
 import { canAccessAdmin } from "@website/permissions";
 import { initials } from "@website/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { LEGAL_VERSION } from "@/i18n/dictionaries";
+import { activeChapters } from "@/server/chapters";
 import { getAppUrls } from "@/server/env";
-import { getSignedInUser, users } from "@/server/session";
+import { getSignedInUser, logger, users } from "@/server/session";
 import { FooterHeight } from "./footer-height";
 import { HeaderScroll } from "./header-scroll";
 import { AccountFallback, LoginChip, SiteAccount } from "./site-account";
@@ -15,7 +17,7 @@ import { SiteNav } from "./site-nav";
 
 const ADDRESS =
   "Perkumpulan Pelajar Indonesia Sedunia Jalan Kirai 07, RT 002/RW 001 Cipete Utara, Kebayoran Baru Kota Administrasi Jakarta Selatan Daerah Khusus Ibukota Jakarta 12150";
-const COMMUNITY = ["PPI Tiongkok", "PPI Singapore", "PPI Australia", "PPI India", "PPI Thailand"];
+const COMMUNITY_LIMIT = 5; // the footer shows the first few chapters; /map lists them all
 
 function Logo({ t }: { t: Dictionary }) {
   return (
@@ -94,6 +96,25 @@ async function CopyrightYear() {
   return new Date().getFullYear();
 }
 
+/** The chapters' own websites (PPI Country database), loaded at request time like the home page's chapters. */
+async function CommunityLinks() {
+  await connection();
+  const chapters = await activeChapters().catch((error: unknown) => {
+    logger().error("footer_chapters_failed", { error: String(error) });
+    return [];
+  });
+  return chapters
+    .flatMap(({ slug, name, website }) => (website ? [{ slug, name, website }] : []))
+    .slice(0, COMMUNITY_LIMIT)
+    .map(({ slug, name, website }) => (
+      <li key={slug}>
+        <a href={website} target="_blank" rel="noopener noreferrer">
+          {name}
+        </a>
+      </li>
+    ));
+}
+
 export function SiteFooter({ t }: { t: Dictionary }) {
   const explore = [
     ["/", t.nav.home],
@@ -145,11 +166,9 @@ export function SiteFooter({ t }: { t: Dictionary }) {
         <nav aria-label={t.footer.community}>
           <h2 className="site-footer__heading">{t.footer.community}</h2>
           <ul className="site-footer__list">
-            {COMMUNITY.map((name) => (
-              <li key={name}>
-                <a href="/map">{name}</a>
-              </li>
-            ))}
+            <Suspense fallback={null}>
+              <CommunityLinks />
+            </Suspense>
           </ul>
         </nav>
       </div>

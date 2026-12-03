@@ -100,7 +100,7 @@ Also add these two as **Variables** (public values, not secret): `NEXT_PUBLIC_GO
 10. **Files** (nothing to set up): uploads and copied files live in the MySQL `files` collection
     (`packages/db/docs/files.md`), so they are covered by the database backup. `FILE_STORAGE_DIR`
     is no longer read by web, admin or the ops scripts.
-11. **Cron Jobs**: add the `expire` job (once a day) next to the others (`apps/admin/docs/cron.md`),
+11. **Cron Jobs**: add the `expire` job (once a day) and the `jobs` job (every minute) next to the others (`apps/admin/docs/cron.md`),
     and the nightly backup lines from [disaster-recovery.md](disaster-recovery.md).
 12. **Sign in with Google**: Google Cloud Console → APIs & Services → OAuth consent screen
     (External, app name, support e-mail, the main domain as authorized domain), then Credentials →
@@ -221,7 +221,7 @@ file (they live in the cPanel app screens and the password manager).
       interval, Passenger processes per app).
 - [ ] After the first deploy that ships image uploads, `node -e "require('sharp')"` in the admin app
       root (if it fails, install the WebAssembly build of sharp: `packages/db/docs/files.md` → Configuration).
-- [ ] Cron: create `~/.config/ppidk/cron-secret`, add the `expire` line next to the others
+- [ ] Cron: create `~/.config/ppidk/cron-secret`, add the `expire` and `jobs` lines next to the others
       (One-time setup step 11) and call `noop` once to check it.
 - [ ] Nightly `mysqldump` + files backup and a weekly off-server copy
       ([disaster-recovery.md](disaster-recovery.md)).

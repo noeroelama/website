@@ -3,11 +3,11 @@
 ## What it does
 
 Every public page has the same dark header and footer (Figma design). Header: logo (links home),
-About Us, Events, Gallery, News, the highlighted E-Commerce link (only when `STORE_URL` is set) and a **More** dropdown (Map, Universities, Opportunities, Sponsors, Support Us, Inventory). As soon as those do not fit next to the logo and account chip (measured, not a fixed breakpoint) they become one burger menu with every link, store first; the current section is bold (`aria-current="page"`). The header is sticky: it hides on scroll down and returns on scroll up (`header-scroll.tsx`); on Home and About it floats over the universe and is transparent until the page scrolls. Footer:
+About Us, Events, Gallery, News, the Store link (only when `STORE_URL` is set) and a **More** dropdown (Map, Universities, Opportunities, Sponsors, Support Us, Inventory). As soon as those do not fit next to the logo and account chip (measured, not a fixed breakpoint) they become one burger menu with every link, store first; the current section is bold (`aria-current="page"`). The header is sticky: it hides on scroll down and returns on scroll up (`header-scroll.tsx`); on wide screens, once the page is scrolled, it floats as a rounded, blurred bar, and the burger menu opens as a full-width sheet under it (page scroll locked while open); on Home and About it floats over the universe and is transparent until the page scrolls. Footer:
 logo, address and social icons (new tab); Explore (Home … Map, Universities, Opportunities); Our
-Community (five PPIs, linking to `/map`); Services (E-Commerce = `STORE_URL`, Sponsors, Donate,
+Community (the first five active chapters that have a website in the PPI Country database, linking to that website in a new tab; loaded at request time); Services (Store = `STORE_URL`, Sponsors, Donate,
 Inventory); copyright year, Organisation documents, Terms of Use, Privacy Policy. The four blocks sit in one row from 64rem; below that each takes a full row (never two side by side). On phones (up to 48rem) the footer type, logo, headings and social icons are larger. All labels come from the dictionaries, so they follow the page
-language. The header has no language switch; on the right it streams a **Log in** chip for
+language. The header has no language switch; on the right it streams a **Get Started** chip (links to `/login`) for
 signed-out visitors, or the signed-in member's account menu (Dashboard — only for people who can open the admin app, linking to `ADMIN_URL` —
 Profile, Account, Log out). The
 sign-in, sign-up and password-reset pages are the exception: one centred column, no box (`AuthCard` in
@@ -294,14 +294,14 @@ interactive Asia–Oceania dot map (`ChapterMap`) still exists for them. Rules:
 
 - Dictionaries: `src/i18n/dictionaries.ts` (`DICTIONARIES.id` / `.en`, `languageFrom`, `LEGAL_VERSION`).
 - Rendering helper: `src/i18n/localized.tsx` (`<Localized render={(t, language) => …} />`).
-- Frame: `src/components/site-frame.tsx` (header, footer, legal page; address, community list and
-  social profile URLs are constants at the top), `site-nav.tsx` (header links, More dropdown, burger switch, current section).
+- Frame: `src/components/site-frame.tsx` (header, footer, legal page; address and
+  social profile URLs are constants at the top; the community list comes from `activeChapters()`), `site-nav.tsx` (header links, More dropdown, burger switch, current section).
   Logo: `public/logo.webp` (shield and name in one image; the admin app has the same file).
-- Header account (`src/components/site-account.tsx`): Log in chip, or photo/initials, short name
+- Header account (`src/components/site-account.tsx`): Get Started chip, or photo/initials, short name
   and a menu (Profile, Account, Log out); streamed, never prerendered. While the session check
   streams in, the header shows the last signed-in account kept in this browser
   (`src/lib/remembered-account.ts`, `localStorage` key `site-account`: name, initials, photo URL);
-  a signed-out answer from the server replaces it with the Log in chip and forgets it.
+  a signed-out answer from the server replaces it with the Get Started chip and forgets it.
 - Pages: `src/app/{page,about,terms,privacy,news}/…`, styles `src/app/globals.css`.
 - Events: cached reads and registration wiring `src/server/events.ts`, rules
   `src/server/registrations.ts`, captcha `src/server/captcha.ts`, e-mails
@@ -441,8 +441,9 @@ slides (on a fine pointer every `[data-depth]` layer also leans with the mouse);
 (`.site-about__reveal`) rise in; the profile and VISI are each pinned while their words light up one by one (`lightWords`); the tally (`aboutTally`) is pinned as soon as it fills the screen (hidden until then, so no cut edge slides in), three screens of scroll: the number opens as a zero scaled 14x, so large it fills the screen, and shrinks to size; it counts up; then
 the PPI Country section rises over it (`is-handoff`: pulled up one screen) while the two title lines under the number (centred) each travel to their twin in that
 section (left-aligned), which takes over at the end (the scrub is unsmoothed so the two meet exactly; without logos there is no hand-off step);
-Kolaborasi is pinned while its cards travel sideways
-(`is-sliding` on `.site-about__track` lays them in a row); MISI is pinned (`missionLetters`, 60% of a screen of scrolling per mission) and nothing in it scrolls: the missions are stacked in one place (`is-tracking` on `.site-about__mission`) and the scroll only swaps the text, moving `is-active` (mission: the slogan and then the text rise in) and `is-lit` (its one letter of AKSI) to the next one; unlit letters are pale outlines set back, the lit one solid gold and slightly larger (the only gold in the section; title, slogan and text are cream), and the text comes into focus from a blur; no backdrop or background letter, the section keeps the story's own background; four screens of white space follow the section (without the motion all four letters are lit and the missions are a plain list); the chart opens from a small window; the AD/ART window tilts flat
+Kolaborasi is pinned (`is-stacking` on `.site-about__kolaborasi` puts the title and the cards in one cell): the title
+springs in as you scroll, its two halves part like a door (Kolaborasi to the left, ASIANIA to the right), the first card
+grows in the gap and each next card rises from below and stacks on the one before, which sinks back; MISI is pinned (`missionLetters`, 60% of a screen of scrolling per mission) and nothing in it scrolls: the missions are stacked in one place (`is-tracking` on `.site-about__mission`) and the scroll only swaps the text, moving `is-active` (mission: the slogan and then the text rise in) and `is-lit` (its one letter of AKSI) to the next one; unlit letters are pale outlines set back, the lit one solid gold and slightly larger (the only gold in the section; title, slogan and text are cream), and the text comes into focus from a blur; no backdrop or background letter, the section keeps the story's own background; four screens of white space follow the section (without the motion all four letters are lit and the missions are a plain list); the chart opens from a small window; the AD/ART window tilts flat
 (`documentScroll`). With reduced motion none of the classes are added and every chapter is plain content.
 Transforms and opacity only; `ignoreMobileResize` keeps the phone address bar from re-measuring
 the page.

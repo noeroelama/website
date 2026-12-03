@@ -13,7 +13,7 @@ type Props = {
   links: readonly Link[];
   /** Links kept in the "More" dropdown. */
   moreLinks: readonly Link[];
-  /** Highlighted link (the store), shown after `links`; first in the burger menu. */
+  /** The store link, shown after `links`; first in the burger menu. */
   store: Link | null;
   /** Only in the burger menu: the logo already links home on wide screens. */
   home: Link;
@@ -81,6 +81,15 @@ function NavMenu({
     };
   }, [open, collapsed]);
 
+  // The open burger menu fills the screen: the page behind it must not scroll (it would hide the header).
+  useEffect(() => {
+    if (!(open && collapsed)) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open, collapsed]);
+
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const item = ([href, text]: Link) => (
     <li key={href}>
@@ -89,13 +98,7 @@ function NavMenu({
       </a>
     </li>
   );
-  const storeItem = store && (
-    <li>
-      <a className="site-header__store" href={store[0]}>
-        {store[1]}
-      </a>
-    </li>
-  );
+  const storeItem = store && item(store);
 
   return (
     <nav
@@ -147,7 +150,9 @@ function NavMenu({
             aria-hidden="true"
             focusable="false"
           >
-            <path d={open ? "m4 4 8 8m0-8-8 8" : "M2.5 4.5h11m-11 3.5h11m-11 3.5h11"} />
+            <path d="M2.5 4.5h11" />
+            <path d="M2.5 8h11" />
+            <path d="M2.5 11.5h11" />
           </svg>
         </button>
       )}

@@ -40,6 +40,15 @@ tests `tests/integration/tasks.test.ts`.
 - Warnings: a holiday is judged on the item's own clock (the meeting's or booking's zone); a
   meeting without a Zoom room at a time when every licence is booked gets "No Zoom licence is
   free".
+- **Free entries** (16.1, `calendarEvents`): a title, an optional note and ONE of: an all-day
+  date (stored as a date, never an instant, so it cannot shift with a time zone; the .ics writes
+  `VALUE=DATE`) or a start and end typed in the entry's own zone. Scope is the whole region, one
+  unit or one chapter; `calendar.edit` in that scope adds or removes it (a unit or chapter editor
+  cannot write for the region), and `calendar.read` in that scope sees it (the region's entries
+  are seen by every calendar reader). They join the same read model, so the screen and the .ics
+  feed carry them, the note goes into the .ics description. Clashes only warn, never block: a
+  holiday on the day, or a timed entry at the same time as a meeting. Entries never reach the
+  public activities page. Not built: editing in place (remove and add again).
 - **Feed** `GET /calendar/<uid>.<signature>.ics` (outside `/api`, no session; the sign-in
   redirect skips it): signature = HMAC-SHA256(`CALENDAR_FEED_SIGNING_SECRET`,
   `calendar:{uid}:{version}`); "Revoke" bumps `calendarFeeds/{uid}.version`, so every older link

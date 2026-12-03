@@ -62,12 +62,22 @@ import {
   createSqlConversationStore,
   createSqlTaskShareStore,
   createSqlCalendarStore,
+  createSqlJobStore,
+  createSqlLogStore,
+  createSqlVitalsStore,
   createSqlProgramStore,
   createSqlLpjStore,
   createSqlPeriodReport,
 } from "@website/db/sql";
-import { createLogger } from "@website/observability";
+import { createLogger, type LogSinkEntry } from "@website/observability";
 import { getAdminEnv } from "./env";
+
+// Declared with its types so the lazy import of wiring.ts does not make adminStores' type circular.
+// Security events have their own trail (audit).
+async function recordLog(entry: LogSinkEntry): Promise<void> {
+  if (entry.message === "security_event") return;
+  await (await import("./wiring")).logRecorder()(entry);
+}
 
 export const adminDb = lazyEnv(() => {
   const env = getAdminEnv();
@@ -97,6 +107,7 @@ export const adminStores = lazyEnv(() => {
     audit: createSqlAuditWriter(db),
     auditLog: createSqlAuditStore(db),
     messageLog: createSqlMessageLog(db),
+    jobs: createSqlJobStore(db),
     contacts: createSqlContactReader(db),
     content: createSqlContentStore(db),
     events: createSqlEventStore(db),
@@ -139,7 +150,13 @@ export const adminStores = lazyEnv(() => {
       ...createSqlSubscriberStore(db),
     },
     authAdmin: createAccountAdmin(createSqlAuthAccountStore(db)),
-    logger: createLogger({ service: "admin", level: env.LOG_LEVEL }),
+    logs: createSqlLogStore(db),
+    vitals: createSqlVitalsStore(db),
+    logger: createLogger({
+      service: "admin",
+      level: env.LOG_LEVEL,
+      sink: recordLog,
+    }),
     objectives: createSqlObjectiveStore(db),
     meetings: createSqlMeetingStore(db),
     actionItems: createSqlActionItemStore(db),

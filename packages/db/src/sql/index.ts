@@ -24,6 +24,31 @@ export {
 } from "./audit";
 export { getDocumentsByIds } from "./batch";
 export { deleteExpired, EXPIRING_COLLECTIONS } from "./expiry";
+export { setQueryTrace, type QueryTrace } from "./store";
+export {
+  createSqlJobStore,
+  JOB_BACKOFF_MS,
+  JOB_LEASE_MS,
+  JOB_MAX_ATTEMPTS,
+  type ClaimedJob,
+  type JobInput,
+  type JobStatus,
+  type SqlJobStore,
+} from "./jobs";
+export {
+  createSqlVitalsStore,
+  parseVitalBatch,
+  VITAL_RETENTION_DAYS,
+  VITAL_ROUTES_PER_DAY,
+  type SqlVitalsStore,
+} from "./web-vitals";
+export {
+  createSqlLogStore,
+  LOG_RETENTION_DAYS,
+  type LogEntryRow,
+  type LogRecord,
+  type SqlLogStore,
+} from "./log-entries";
 export {
   createSqlPageViewStore,
   periodsOf,

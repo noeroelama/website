@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as Auth from "@website/auth";
 
 const calls = vi.hoisted((): string[] => []);
 const cookie = vi.hoisted((): { value: string | undefined } => ({ value: undefined }));
@@ -14,7 +15,7 @@ vi.mock("../../apps/web/node_modules/next/server.js", () => ({
   },
 }));
 vi.mock("@website/auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@website/auth")>()),
+  ...(await importOriginal<typeof Auth>()),
   createIdentityProvider: () => ({
     verifySessionCookie: () => {
       calls.push("verify");
@@ -23,8 +24,8 @@ vi.mock("@website/auth", async (importOriginal) => ({
   }),
 }));
 vi.mock("@website/config/env", () => ({ lazyEnv: <T>(make: () => T) => make }));
-vi.mock("@website/db/sql", () => ({}));
-vi.mock("../../apps/web/src/server/db", () => ({}));
+vi.mock("@website/db/sql", () => ({ createSqlAuthAccountStore: () => ({}) }));
+vi.mock("../../apps/web/src/server/db", () => ({ webDb: () => ({}) }));
 vi.mock("../../apps/web/src/server/env", () => ({
   getWebEnv: () => ({ SESSION_SECRET: "s" }),
 }));

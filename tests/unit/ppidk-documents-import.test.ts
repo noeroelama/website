@@ -203,6 +203,36 @@ const tables: PpidkDocumentTables = {
       berkas_sha256: "0".repeat(64),
     },
     { ...issued, id: "107", status: "arsip" },
+    {
+      ...issued,
+      id: "108",
+      status: "menunggu_berkas",
+      sumber: "manual",
+      number: "8",
+      number_formatted: "008/UND/SEKJEN/PPIDK-ASIANIA/VIII/2026",
+      verification_code: "MANUA-22222",
+      issued_at: "",
+      pdf_path: "surat/3/108.pdf",
+      berkas_sha256: "e".repeat(64),
+      tautan_draf: "https://docs.google.com/document/d/manual/edit",
+      penempatan_qr: JSON.stringify({ halaman: 2, x_mm: 150, y_mm: 240, ukuran_mm: 50 }),
+      // A draft moved to the manual path still carries its old boxes; they are ignored.
+      penempatan_nomor: JSON.stringify([{ halaman: 1, x_mm: 10, y_mm: 10 }]),
+      penempatan_ttd: JSON.stringify({ halaman: 1, x_mm: 10, y_mm: 20 }),
+      signature_snapshot: JSON.stringify([
+        { nama: "Ana Putri", meja: "Sekretariat Jenderal", jabatan: "Sekretaris Eksekutif" },
+        { nama: "Rio", meja: "Biro", jabatan: null },
+      ]),
+    },
+    {
+      ...issued,
+      id: "109",
+      status: "approved",
+      sumber: "unggah",
+      issued_at: "",
+      penempatan_nomor: JSON.stringify([{ halaman: 1, x_mm: 10, y_mm: 10 }]),
+    },
+    { ...issued, id: "110", sumber: "cetak" },
   ]),
   certificates: table([
     {
@@ -289,6 +319,7 @@ const files: Record<string, { size: number; sha256: string }> = {
   "surat/3/100.pdf": { size: 2048, sha256: "a".repeat(64) },
   "surat/3/105.pdf": { size: 4096, sha256: "b".repeat(64) },
   "surat/3/106.pdf": { size: 4096, sha256: "c".repeat(64) },
+  "surat/3/108.pdf": { size: 1024, sha256: "e".repeat(64) },
   "masuk/300.pdf": { size: 1024, sha256: "d".repeat(64) },
 };
 const plan = mapPpidkDocuments(tables, {
@@ -432,6 +463,24 @@ describe("PPIDK documents import (step 4.10)", () => {
       initialsBox: true,
       draftUrl: "https://docs.google.com/document/d/abc/edit",
     });
+    // The manual path stays manual: only the QR box, the typed signers and the draft link.
+    expect(doc("letters/ppidk-letter-108")).toMatchObject({
+      status: "awaiting_file",
+      source: "manual",
+      upload: { sha256: "e".repeat(64) },
+      placement: {
+        numbers: [],
+        qr: { page: 2, xMm: 150, yMm: 240, sizeMm: 40 },
+        secretary: null,
+        coordinator: null,
+      },
+      signedBy: [
+        { name: "Ana Putri", seat: "Sekretaris Eksekutif" },
+        { name: "Rio", seat: "Biro" },
+      ],
+      draftUrl: "https://docs.google.com/document/d/manual/edit",
+    });
+    expect(doc("letters/ppidk-letter-110")).toBeUndefined();
     expect(doc("letters/ppidk-letter-103")).toMatchObject({
       topDeskOnly: false,
       initialsBox: false,
@@ -447,6 +496,7 @@ describe("PPIDK documents import (step 4.10)", () => {
     expect(plan.files.map((f) => f.from)).toEqual([
       "surat/3/100.pdf",
       "surat/3/105.pdf",
+      "surat/3/108.pdf",
       "masuk/300.pdf",
     ]);
     expect(reasons).toEqual(
@@ -455,6 +505,9 @@ describe("PPIDK documents import (step 4.10)", () => {
         "letters/106: archive changed since PPIDK stored it (sha256): not imported",
         "letters/106: no issuing unit",
         "letters/107: status arsip",
+        "letters/108: QR size 50 mm shortened to 40 mm",
+        "letters/109: number boxes not imported (the platform needs a box size): place them again",
+        'letters/110: source "cetak" unknown',
         "letters/102: stored text no longer matches its PPIDK digest: shown to nobody",
         "certificates/902: batch not imported",
         "certificates/903: verification code 8F3KM-QRTVW is already used",
@@ -464,7 +517,7 @@ describe("PPIDK documents import (step 4.10)", () => {
         "letter_dispositions/402: letter not imported",
       ]),
     );
-    expect(plan.counts).toMatchObject({ letters: 7, certificates: 2, files: 3 });
+    expect(plan.counts).toMatchObject({ letters: 9, certificates: 2, files: 4 });
   });
 
   it("imports the agenda book with its disposition chain", () => {

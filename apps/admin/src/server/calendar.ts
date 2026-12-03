@@ -1,18 +1,29 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import type { Snapshot } from "@website/audit";
 import type { SqlCalendarStore } from "@website/db/sql";
 import type { Meeting } from "@website/domain/meetings";
 import type { LpjReport, Program } from "@website/domain/programs";
+import { RuleViolationError } from "@website/domain/shared";
 import {
   calendarItems,
+  CalendarEntryInputSchema,
+  entryFields,
   HolidayInputSchema,
   toIcs,
+  type CalendarEntry,
   type CalendarItem,
   type HolidayInput,
 } from "@website/domain/tasks";
 import type { ZoomRequest, ZoomSettings } from "@website/domain/zoom";
-import { can, canAccessAdmin, canInSomeScope, type Principal } from "@website/permissions";
+import {
+  can,
+  canAccessAdmin,
+  canInSomeScope,
+  type Principal,
+  type ResourceContext,
+} from "@website/permissions";
 import { safeId } from "@website/security/validation";
 import { createGuardedAction, type AuditBuilder } from "./guarded-action";
 import { canSeeMeeting } from "./meetings";
@@ -29,8 +40,15 @@ export interface CalendarDeps {
   readonly lpj: () => Promise<LpjReport[]>;
   readonly store: Pick<
     SqlCalendarStore,
-    "listHolidays" | "saveHoliday" | "feedVersion" | "revokeFeed"
+    | "listHolidays"
+    | "saveHoliday"
+    | "listEntries"
+    | "getEntry"
+    | "saveEntry"
+    | "feedVersion"
+    | "revokeFeed"
   >;
+  readonly unitPath: (orgUnitId: string) => Promise<readonly string[] | null>;
   readonly principalOf: (uid: string) => Promise<Principal | null>;
   readonly secret: string | null;
   readonly adminUrl: string;
@@ -62,6 +80,13 @@ function visibleTo(
   };
 }
 
+/** Where an entry belongs, for the permission check. The region is global only (no unit, no chapter). */
+const entryScope = (entry: Pick<CalendarEntry, "chapterId" | "orgUnitPath">): ResourceContext =>
+  entry.chapterId !== null ? { chapterId: entry.chapterId } : { orgUnitPath: entry.orgUnitPath };
+
+const canSeeEntry = (principal: Principal, entry: CalendarEntry) =>
+  entry.scope === "region" || can(principal, "calendar.read", entryScope(entry));
+
 const inRange = (item: CalendarItem, from: Date, to: Date) => {
   const fromDay = from.toISOString().slice(0, 10);
   const toDay = to.toISOString().slice(0, 10);
@@ -72,19 +97,22 @@ const inRange = (item: CalendarItem, from: Date, to: Date) => {
 
 export function createCalendar(deps: CalendarDeps) {
   async function items(principal: Principal, from: Date, to: Date): Promise<CalendarItem[]> {
-    const [meetings, zoom, settings, programs, lpj, holidays, chapterNames] = await Promise.all([
-      deps.meetings(from, to),
-      deps.zoom(new Date(from.getTime() - DAY), to),
-      deps.zoomSettings(),
-      deps.programs(),
-      deps.lpj(),
-      deps.store.listHolidays(),
-      deps.chapterNames?.(),
-    ]);
+    const [meetings, zoom, settings, programs, lpj, holidays, entries, chapterNames] =
+      await Promise.all([
+        deps.meetings(from, to),
+        deps.zoom(new Date(from.getTime() - DAY), to),
+        deps.zoomSettings(),
+        deps.programs(),
+        deps.lpj(),
+        deps.store.listHolidays(),
+        deps.store.listEntries(),
+        deps.chapterNames?.(),
+      ]);
     const mine = visibleTo(principal, { meetings, zoom, programs, lpj });
     return calendarItems({
       ...mine,
       holidays,
+      entries: entries.filter((e) => canSeeEntry(principal, e)),
       ...(chapterNames && { chapterNames }),
       zoomCapacity: settings.licences * settings.concurrentPerLicence,
     })
@@ -188,5 +216,65 @@ export function createCalendar(deps: CalendarDeps) {
     }),
   });
 
-  return { items, feedUrl, feed, revokeFeed, addHoliday, removeHoliday };
+  const entryAudit =
+    (audit: AuditBuilder, action: "CREATE" | "DELETE", title: string, after: Snapshot | null) =>
+    (id: string) =>
+      audit({
+        module: "calendar",
+        action,
+        resourceType: "calendar_entry",
+        resourceId: id,
+        title,
+        before: null,
+        after,
+        versionBefore: null,
+        versionAfter: null,
+        revertible: false,
+      });
+
+  /** Unit scope: the unit's path (it must exist); region and chapter have none. */
+  const pathOf = async (scope: string, scopeId: string | null): Promise<readonly string[]> => {
+    if (scope !== "unit") return [];
+    const path = await deps.unitPath(scopeId as string);
+    if (!path) throw new RuleViolationError("Choose a unit of this board period.");
+    return path;
+  };
+
+  const addEntry = createGuardedAction({
+    permission: "calendar.edit",
+    input: CalendarEntryInputSchema,
+    resource: async (input) =>
+      input.scope === "chapter"
+        ? { chapterId: input.scopeId as string }
+        : { orgUnitPath: await pathOf(input.scope, input.scopeId) },
+    handler: async (input, _principal, audit) => {
+      const fields = entryFields(input, await pathOf(input.scope, input.scopeId));
+      return {
+        id: await deps.store.saveEntry(
+          null,
+          fields,
+          entryAudit(audit, "CREATE", input.title, {
+            scope: input.scope,
+            scopeId: input.scopeId,
+            when: fields.day ?? (fields.startsAt as Date).toISOString(),
+          }),
+        ),
+      };
+    },
+  });
+
+  const removeEntry = createGuardedAction({
+    permission: "calendar.edit",
+    input: z.object({ id: safeId }).strict(),
+    resource: async ({ id }) => {
+      const entry = await deps.store.getEntry(id);
+      if (!entry) throw new RuleViolationError("This entry does not exist.");
+      return entryScope(entry);
+    },
+    handler: async ({ id }, _principal, audit) => ({
+      id: await deps.store.saveEntry(id, null, entryAudit(audit, "DELETE", id, null)),
+    }),
+  });
+
+  return { items, feedUrl, feed, revokeFeed, addHoliday, removeHoliday, addEntry, removeEntry };
 }

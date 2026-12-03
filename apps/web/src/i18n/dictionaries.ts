@@ -30,7 +30,7 @@ const id = {
     about: "Tentang Kami",
   },
   account: {
-    login: "Masuk",
+    login: "Mulai",
     menu: "Akun",
     profile: "Profil",
     account: "Akun",
@@ -67,7 +67,7 @@ const id = {
   footer: {
     explore: "Jelajahi",
     services: "Layanan",
-    store: "E-Commerce",
+    store: "Store",
     community: "Komunitas Kami",
     social: "Media sosial",
     rights: "Hak cipta dilindungi",
@@ -1066,7 +1066,7 @@ const id = {
   about: {
     title: "Tentang kami",
     profilParagraphs: [
-      "PPIDK Asia dan Oseania adalah bagian dari PPI Dunia yang menjadi wadah koordinasi, komunikasi, dan kolaborasi 16 PPI Negara di kawasan Asia dan Oseania, untuk memperkuat sinergi pelajar Indonesia yang menempuh pendidikan di sana.",
+      "PPIDK Asia dan Oseania adalah bagian dari PPI Dunia yang menjadi wadah koordinasi, komunikasi, dan kolaborasi 16 PPI Negara di kawasan Asia dan Oseania.",
     ],
     kolaborasiHeading: "Kolaborasi ASIANIA",
     kolaborasiParagraphs: [
@@ -1435,7 +1435,7 @@ const en: Dictionary = {
     about: "About Us",
   },
   account: {
-    login: "Log in",
+    login: "Get Started",
     menu: "Account",
     profile: "Profile",
     account: "Account",
@@ -1472,7 +1472,7 @@ const en: Dictionary = {
   footer: {
     explore: "Explore",
     services: "Services",
-    store: "E-Commerce",
+    store: "Store",
     community: "Our Community",
     social: "Social media",
     rights: "All Rights Reserved",
@@ -2470,7 +2470,7 @@ const en: Dictionary = {
   about: {
     title: "About us",
     profilParagraphs: [
-      "PPIDK Asia and Oceania is part of PPI Worldwide and serves as a hub for coordination, communication and collaboration among the 16 national PPIs in Asia and Oceania, strengthening synergy among the Indonesian students studying there.",
+      "PPIDK Asia and Oceania is part of PPI Worldwide and serves as a hub for coordination, communication and collaboration among the 16 national PPIs in Asia and Oceania.",
     ],
     kolaborasiHeading: "KOLABORASI ASIANIA",
     kolaborasiParagraphs: [

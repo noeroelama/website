@@ -37,6 +37,7 @@ function Words({ text }: { text: string }) {
 
 async function AboutContent() {
   const t = DICTIONARIES[languageFrom((await cookies()).get(LANG_COOKIE)?.value)];
+  const kolaborasiTitle = t.about.kolaborasiHeading.split(" ");
   const [documents, chapters] = await Promise.all([
     publicOrgDocuments().catch((error: unknown) => {
       logger().error("about_statutes_failed", { error: String(error) });
@@ -115,8 +116,11 @@ async function AboutContent() {
           <p className="site-about__outline" aria-hidden="true">
             KOLABORASI
           </p>
-          <div className="site-about__track">
-            <h2 className="site-about__track-title">{t.about.kolaborasiHeading}</h2>
+          <h2 className="site-about__kolaborasi-title">
+            {/* two halves so AboutStory can open them like a door */}
+            <span>{kolaborasiTitle[0]}</span> <span>{kolaborasiTitle.slice(1).join(" ")}</span>
+          </h2>
+          <div className="site-about__cards">
             {t.about.kolaborasiParagraphs.map((paragraph, i) => (
               <article className="site-about__card" key={paragraph.slice(0, 24)}>
                 <span className="site-about__card-number">{pad(i + 1)}</span>
