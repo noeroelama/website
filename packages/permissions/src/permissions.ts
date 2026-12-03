@@ -5,7 +5,7 @@ export const SELF_SERVICE_PERMISSIONS = [
   "registrations.read_own",
   "applications.read_own",
   "applications.write_own",
-  "shop.orders.read_own",
+  "store.orders.read_own",
 ] as const;
 export type SelfServicePermission = (typeof SELF_SERVICE_PERMISSIONS)[number];
 
@@ -16,9 +16,23 @@ interface AdminPageDefinition {
 
 export const ADMIN_PAGES = {
   tools: { label: "Tools" },
-  events: { label: "Event" },
+  events: {
+    label: "Event",
+    extras: {
+      publish: "Publish events (approve requests, schedule, make public)",
+      payments: "Verify or reject payment proofs of paid events",
+      checkin: "Check people in at the door (scan or by hand; undo only your own for 10 minutes)",
+    },
+  },
   registrants: { label: "Event registrants", extras: { export: "Export registrants" } },
   gallery: { label: "Gallery" },
+  sponsors: { label: "Sponsors (directory and sponsorship page)" },
+  public_page: { label: "Public page (home page content)" },
+  opportunities: { label: "Opportunities (jobs, internships, scholarships)" },
+  inventory: {
+    label: "Inventory (items, stock, loans)",
+    extras: { approve: "Approve or reject requests, hand items over and take them back" },
+  },
   articles: { label: "Article", extras: { publish: "Publish" } },
   newsletter: {
     label: "Newsletter",
@@ -60,6 +74,7 @@ export const ADMIN_PAGES = {
     extras: { dispose: "Dispose letters and complete dispositions" },
   },
   organizations: { label: "Organizations" },
+  documents: { label: "Unit documents (working files per unit)" },
   periods: { label: "Board periods" },
   structure: { label: "Organisation structure" },
   universities: { label: "Universities (campus proposals)" },
@@ -76,9 +91,11 @@ export const ADMIN_PAGES = {
   roles: { label: "Roles & permissions" },
   audit: { label: "Audit Log", extras: { revert: "Revert changes" } },
   messages: { label: "Messages (failed e-mails, retry)" },
+  logs: { label: "Logs (errors and slow requests, read only)" },
+  dashboard: { label: "Dashboard", extras: { speed: "See the Site speed card" } },
   apikeys: { label: "API keys" },
-  shop_products: { label: "Shop products" },
-  shop_orders: { label: "Shop orders", extras: { refund: "Refund" } },
+  store_products: { label: "Store products" },
+  store_orders: { label: "Store orders", extras: { refund: "Refund" } },
   okr: { label: "OKR (vision, mission, objectives, key results)" },
   programs: {
     label: "Work programmes",
@@ -100,6 +117,7 @@ export const ADMIN_PAGES = {
       pay: "Mark requests paid with proof of transfer",
       cashbook: "Write manual cash book entries (treasurer)",
       export: "Export the cash report (CSV, PDF)",
+      donations: "Manage donation channels and verify or reject donations",
     },
   },
   meetings: {
@@ -116,7 +134,10 @@ export const ADMIN_PAGES = {
   },
   tasks: { label: "Unit task boards", extras: { share: "Share unit boards with a person" } },
   ai: { label: "AI settings (model per feature, usage and cost)" },
-  calendar: { label: "Calendar (own items, .ics feed)", extras: { holidays: "Manage holidays" } },
+  calendar: {
+    label: "Calendar (own items, free entries, .ics feed)",
+    extras: { holidays: "Manage holidays" },
+  },
 } as const satisfies Record<string, AdminPageDefinition>;
 
 export type AdminPageId = keyof typeof ADMIN_PAGES;

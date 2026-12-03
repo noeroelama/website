@@ -12,7 +12,7 @@
     "start": "turbo run start",
     "lint": "turbo run lint && eslint tests scripts infrastructure/scripts --max-warnings=0 && node scripts/check-boundaries.mjs",
     "lint:boundaries": "node scripts/check-boundaries.mjs",
-    "typecheck": "turbo run typecheck && tsc -p tsconfig.json --noEmit && tsc -p tests/unit/browser --noEmit",
+    "typecheck": "turbo run typecheck && tsc -p tsconfig.json --noEmit",
     "test": "vitest run --coverage",
     "test:security": "vitest run --project security",
     "test:watch": "vitest",
@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
-    "@next/eslint-plugin-next": "16.3.8",
+    "@next/eslint-plugin-next": "16.4.6",
     "@playwright/test": "1.63.0",
     "@simplewebauthn/server": "14.0.3",
     "@types/node": "24.19.1",
@@ -51,6 +51,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.0",
     "vitest": "5.0.3",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   }
 }

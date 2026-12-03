@@ -13,6 +13,29 @@ export function dayIn(instant: Date, timeZone: string): string {
 }
 
 export const EVENT_PAGE_SIZE = 12;
+const PAST_EVENTS_LIMIT = 5;
+
+/** Home "Our Past Events": finished events that were not cancelled, newest first. */
+export function pastEvents(all: readonly PublicEvent[], now: Date): PublicEvent[] {
+  return all
+    .filter((e) => e.cancelledAt === null && (e.endsAt ?? e.startsAt) < now)
+    .sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime())
+    .slice(0, PAST_EVENTS_LIMIT);
+}
+
+/** The home events row: the finished events, or, until there are any, the coming ones (soonest first). */
+export function homeEvents(
+  all: readonly PublicEvent[],
+  now: Date,
+): { kind: "past" | "upcoming"; items: PublicEvent[] } {
+  const past = pastEvents(all, now);
+  if (past.length > 0) return { kind: "past", items: past };
+  const items = all
+    .filter((e) => e.cancelledAt === null && (e.endsAt ?? e.startsAt) >= now)
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+    .slice(0, PAST_EVENTS_LIMIT);
+  return { kind: "upcoming", items };
+}
 
 export const TIME_RANGES = ["upcoming", "week", "month", "year", "custom"] as const;
 export type TimeRange = (typeof TIME_RANGES)[number];

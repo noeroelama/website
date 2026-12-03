@@ -40,10 +40,12 @@ export const IMAGE_PRESETS = {
   newsletter: { folder: "newsletter/images", maxPx: 1600, visibility: "public" },
   gallery: { folder: "galleries", maxPx: 2400, visibility: "public" },
   logo: { folder: "chapters/logos", maxPx: 1024, visibility: "public" },
+  scenery: { folder: "chapters/scenery", maxPx: 2400, visibility: "public" },
   cabinet: { folder: "structure/photos", maxPx: 1024, visibility: "public" },
   ktm: { folder: "members/ktm", maxPx: 2400, visibility: "private" },
   signature: { folder: "members/signatures", maxPx: 1200, visibility: "private" },
   letterhead: { folder: "letters/letterhead", maxPx: 2400, visibility: "public" },
+  welcome: { folder: "home", maxPx: 1600, visibility: "public" },
 } as const satisfies Record<string, ImagePreset>;
 export type ImagePresetName = keyof typeof IMAGE_PRESETS;
 

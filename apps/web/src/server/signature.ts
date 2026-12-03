@@ -6,7 +6,9 @@ import {
   signaturePath,
   type SignatureSettings,
 } from "@website/domain/documents";
+import { isRecentSignIn } from "@website/auth";
 import { detectImageType } from "@website/domain/shared";
+import type { SecurityEvent } from "@website/observability";
 import { decryptField, encryptField, jsonError, readBodyLimited } from "@website/security";
 
 export interface SignatureDeps {
@@ -23,16 +25,23 @@ export interface SignatureDeps {
   readonly key: () => string | null;
   readonly now: () => Date;
   readonly uuid: () => string;
+  readonly securityEvent: (event: SecurityEvent) => void;
 }
 
-export type SignatureOwner = { readonly uid: string } | null;
+export type SignatureOwner = { readonly uid: string; readonly authTime: number } | null;
 
 const noStore = { "Cache-Control": "private, no-store" };
-type Refusal = "off" | "settings" | "too_large" | "not_image";
+type Refusal = "off" | "settings" | "too_large" | "not_image" | "reauthenticate";
 const refused = (error: Refusal, status = 400) =>
   Response.json({ ok: false, error }, { status, headers: noStore });
 
 export function createOwnSignature(deps: SignatureDeps) {
+  /** The image is printed on letters in the person's name: changing it needs a fresh sign-in. */
+  const recent = (owner: { authTime: number }) =>
+    isRecentSignIn(owner, deps.now().getTime() / 1000);
+  const changed = (uid: string) =>
+    deps.securityEvent({ type: "account.signature_changed", actorId: uid });
+
   async function settings(
     owner: SignatureOwner,
   ): Promise<(SignatureSettings & { version: number }) | null> {
@@ -49,6 +58,7 @@ export function createOwnSignature(deps: SignatureDeps) {
 
   async function upload(owner: SignatureOwner, request: Request): Promise<Response> {
     if (!owner) return jsonError("unauthenticated");
+    if (!recent(owner)) return refused("reauthenticate", 401);
     const key = deps.key();
     if (!key) return refused("off", 503);
     const query = new URL(request.url).searchParams;
@@ -72,6 +82,7 @@ export function createOwnSignature(deps: SignatureDeps) {
       deps.now(),
     );
     if (previous && previous !== path) await deps.storage.remove(previous);
+    changed(owner.uid);
     return Response.json({ ok: true }, { status: 201, headers: noStore });
   }
 
@@ -100,8 +111,12 @@ export function createOwnSignature(deps: SignatureDeps) {
 
   async function remove(owner: SignatureOwner) {
     if (!owner) return { ok: false as const, error: "signin" as const };
+    if (!recent(owner)) return { ok: false as const, error: "reauthenticate" as const };
     const path = await deps.store.remove(owner.uid);
-    if (path) await deps.storage.remove(path);
+    if (path) {
+      await deps.storage.remove(path);
+      changed(owner.uid);
+    }
     return { ok: true as const };
   }
 

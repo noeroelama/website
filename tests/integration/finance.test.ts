@@ -284,7 +284,7 @@ describe("documents and the proof of transfer (private PDFs, checksum on read)",
       id,
       new Request(`https://admin.test/api/finance/${id}/files?${query}`, {
         method: "POST",
-        body,
+        body: body as unknown as ArrayBuffer,
         headers: name === null ? {} : { "x-file-name": name },
       }),
     );

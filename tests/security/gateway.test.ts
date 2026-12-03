@@ -85,7 +85,7 @@ describe("gateway security", () => {
         now: () => new Date("2026-10-07T10:00:00Z"),
       },
       events: {
-        listPublished: () => Promise.reject(new Error("firestore password=hunter2 at /srv")),
+        listPublished: () => Promise.reject(new Error("mysql password=hunter2 at /srv")),
         findById: () => Promise.resolve(null),
       },
     });
@@ -114,5 +114,29 @@ describe("gateway rate-limit store outage", () => {
     });
     expect((await a.request("/health")).status).toBe(200);
     expect(lines.join()).toContain("rate_limit_store_error");
+  });
+});
+
+describe("gateway API key rejections", () => {
+  it("are logged as security events (with the reason, never the key)", async () => {
+    const lines: string[] = [];
+    const a = createGatewayApp({
+      logger: createLogger({ service: "t", level: "warn", write: (line) => lines.push(line) }),
+      apiKeys: repos.apiKeys,
+      events: repos.events,
+      rateLimitStore: createMemoryRateLimitStore(),
+      rateLimitSecret: "gateway-rate-limit-secret-0123456789abcd",
+      apiKeyPepper: pepper,
+      keyEnvironment: "test",
+      defaultRateLimitPerMinute: 1000,
+      now: () => new Date("2026-10-07T10:00:00Z"),
+    });
+    const res = await a.request("/v1/events", {
+      headers: { authorization: "Bearer pk_test_not-a-real-key" },
+    });
+    expect(res.status).toBe(401);
+    const logged = lines.join();
+    expect(logged).toContain('"securityEvent":"apikey.rejected"');
+    expect(logged).not.toContain("not-a-real-key");
   });
 });

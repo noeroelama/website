@@ -9,6 +9,9 @@ export const EXPIRING_COLLECTIONS = [
   "pageViewVisits",
   "whatsappLinkCodes",
   "letterArchiveGuests",
+  "logEntries",
+  "webVitals",
+  "jobs",
 ] as const;
 
 export async function deleteExpired(
@@ -25,6 +28,9 @@ export async function deleteExpired(
     pageViewVisits: 0,
     whatsappLinkCodes: 0,
     letterArchiveGuests: 0,
+    logEntries: 0,
+    webVitals: 0,
+    jobs: 0,
   };
   for (const name of EXPIRING_COLLECTIONS) {
     deleted[name] = await db.runTransaction(async (tx) => {

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { toAssessmentPanel } from "../../apps/admin/src/components/applications-model";
 import {
   AssessmentInputSchema,
   assessmentSummary,
@@ -108,35 +107,6 @@ describe("assessment rules", () => {
 
   it("needs a relation statement", () => {
     expect(AssessmentInputSchema.safeParse(input({ relation: "" })).success).toBe(false);
-  });
-});
-
-describe("application page panel", () => {
-  it('shows "3.2 (2)" and the list label, with a form per booked interview', () => {
-    const panel = toAssessmentPanel({
-      booked: ["finance"],
-      assessments: [made("a", 3, 3, 3, 3, 3), made("b", 4, 3, 3, 3, 4)],
-      rubric: DEFAULT_RUBRIC,
-      names: new Map([["a", "Ayu"]]),
-      viewerUid: "a",
-      canAssess: true,
-    });
-    expect(panel).toMatchObject({ score: "3.2 (2)", listLabel: "Score 3.2 (2 assessors)" });
-    expect(panel.items[0]).toMatchObject({ interviewer: "Ayu", average: "3.0", relation: null });
-    expect(panel.forms).toHaveLength(1);
-    expect(panel.forms[0]!.mine).not.toBeNull();
-    expect(
-      toAssessmentPanel({
-        ...{
-          booked: [],
-          assessments: [],
-          rubric: DEFAULT_RUBRIC,
-          names: new Map(),
-          viewerUid: "a",
-        },
-        canAssess: false,
-      }),
-    ).toMatchObject({ score: null, forms: [] });
   });
 });
 

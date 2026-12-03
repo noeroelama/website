@@ -17,7 +17,7 @@ async function FromCookie({ render }: { render: Render }) {
 
 export function Localized({ render }: { render: Render }) {
   return (
-    <Suspense fallback={render(DICTIONARIES.id, "id")}>
+    <Suspense fallback={render(DICTIONARIES.en, "en")}>
       <FromCookie render={render} />
     </Suspense>
   );

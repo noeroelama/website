@@ -3,8 +3,8 @@
 ## What it does
 
 Staff keep the list of member councils (PPI Negara) on the admin **Organizations → PPI** tab:
-name, country, time zone, logo, public contact person, website, e-mail, Instagram and other
-links, and the marker position on the map. The national board also notes, for the admin list
+name, country, time zone, logo, scenery image, public contact person, website, e-mail, Instagram,
+Facebook, X, YouTube, LinkedIn and up to 2 other links, and the marker position on the map. The national board also notes, for the admin list
 only, the chapter's member count, up to 5 conditions (e.g. "Belum ada pengurus inti yang
 tercatat") and a risk rating ("At risk of a vacuum" chip). Chapters are deleted softly, one at a
 time or in bulk ("Select all N ppis"). The website
@@ -52,30 +52,29 @@ These members are display data for the cabinet page only — not accounts and no
 
 ## Rules and assumptions
 
-- Every stored field is public except `memberCount`, `conditions` and `risk` (admin only;
+- Every stored field is public (the home globe cards use the scenery image and the Facebook, X, YouTube and LinkedIn links) except `memberCount`, `conditions` and `risk` (admin only;
   `toPublicChapter` does not copy them). The contact person is entered with the contact details
   the chapter agreed to publish only; nothing private is kept on a chapter. Chapters saved before
   these fields existed read as 0 / none / "none".
-- Country: 2-letter ISO code (upper-cased); time zone: IANA name; links http(s); at most 5 other
-  links; latitude/longitude in degrees (the marker, e.g. the country's centre).
-- Public chapter profile (the detail page `/map/[slug]`, user): `description` (long text),
+- Country: 2-letter ISO code (upper-cased); time zone: IANA name; links http(s) (Facebook, X, YouTube, LinkedIn, other
+  links); at most 2 other links. Chapters saved before the Facebook/X/YouTube/LinkedIn and scenery fields read as none.
+- Public chapter profile (the chapter card on `/map`, user): `description` (long text),
   `role` (the contact person's role, e.g. "Ketua", shown with the name) and `phone` are chapter
   fields like the rest — the page reads only the chapter document, nothing is hardcoded.
-- `mapPosition(lat, lng)` turns the coordinates into percent of the map box. The map is
-  equirectangular; the constants are fitted to the PPIDK map (Astana, Tokyo, Wellington).
-- One reader list (`listActive`) drives the markers, the About list, the count and the `/map`
+- One reader list (`listActive`) drives the map, the About list, the count and the `/map`
   country table, so they never disagree; inactive chapters are hidden everywhere
   (`PublicChapter` carries `active`).
-- Each chapter has a `region` (`CHAPTER_REGIONS`: oceania, southeastAsia, eastAsia, southAsia,
-  middleAsia, others; empty = hidden from the table) and a `mapNo` (badge number on the
-  `/map` table; empty = no badge) set by the national board: they decide the `/map` group and
-  number of the chapter, so moving a chapter to another group (e.g. Middle Asia → Others) or
-  giving a new PPI the next free number is a data change. Only the heading order lives in
-  `apps/web/src/lib/country-names.ts`, not in the data.
+- The map pin is the chapter's country: the national board clicks the country on the map in the
+  chapter form (shared `CountryMap` from `@website/ui`), which sets `countryCode` (user). There is
+  no map number, region field or latitude/longitude any more (user); old rows that still carry
+  them are ignored. The `/map` group is automatic: `chapterRegion(countryCode)` returns oceania,
+  southeastAsia, eastAsia, southAsia or middleAsia (UN subregions; Iran under South Asia) and
+  `others` for any other country, and `toPublicChapter` puts it in `region`. Change a country's
+  group in `REGION_COUNTRIES` (code), not in the data.
 - Permission `organizations.edit` (global) to add, edit and delete;
   `organizations.read` to see the page. A chapter admin (`organizations.edit` for one chapter)
-  edits only that chapter's contact person, public contact, website, e-mail, Instagram and links;
-  name, country, region, map number, time zone, logo, URL, map position, member count, conditions and risk stay with
+  edits only that chapter's contact person, public contact, website, e-mail, Instagram, Facebook, X,
+  YouTube, LinkedIn and links; name, country (the map pin), time zone, logo, scenery image, URL, member count, conditions and risk stay with
   the national board (refused on the server, disabled in the form). Audit module `organizations`,
   resource `chapter`; revertible for 14 days except edits that changed the URL.
 - Delete (chapters, periods, units) is soft: `deletedAt` is set, the item leaves the admin lists
@@ -153,7 +152,7 @@ The statutes renamed the top seats; people and powers did not move, only names d
   `wakil_sekretaris_eksekutif`, `bendahara` (label "Bendahara Eksekutif") and `wakil_bendahara`.
   The old ids `koordinator`, `wakil_koordinator`, `sekjen`, `wasekjen` are removed, not swapped: a
   stored unit with an old id fails the schema instead of silently changing meaning, and the PPIDK
-  import maps an unknown type to `staf`. Role ids in `SUGGESTED_APPOINTMENT_ROLES` are data and
+  import reports a unit of an unknown type and leaves it out (never turned into `staf`). Role ids in `SUGGESTED_APPOINTMENT_ROLES` are data and
   kept (`coordinator`, `secretary_general`).
 - **Owner task**: run `infrastructure/scripts/rename-core-unit-types.mjs` once (needs
   `DATABASE_URL`; dry run by default, `--apply` writes). It renames the stored unit types and the
@@ -186,6 +185,45 @@ The statutes renamed the top seats; people and powers did not move, only names d
   from 2026Q3 count. Missed in a row up to the last finished quarter: 0 = Active, 1 = Needs
   checking, 2+ = At risk of vacancy, with the quarters as the reason. Inactive chapters are not
   rated.
+
+## Organisation documents (statutes, guidelines)
+
+Admin: Organizations > **Documents** tab (`organizations.edit`, global). A row has a type
+(statutes / guideline / other), a title, a version label, a date and EITHER a PDF OR an https link,
+and is Public or Private. The PDF goes through `POST /api/org-documents` (PDF magic bytes, at most
+10 MB) into the public file store under `documents/`; the save action accepts only such a path.
+A new version of the same title is a new row; nothing ever deletes a file, so older versions
+stay downloadable. Public page `/documents` (footer link) groups by type, shows the newest version
+of each title and folds the older ones (`groupOrgDocuments`). Code: `packages/domain/src/organizations/documents.ts`,
+`packages/db/src/sql/org-documents.ts` (`orgDocuments`), `apps/admin/src/server/org-documents.ts`.
+Tests: `tests/unit/org-documents.test.ts`, `tests/integration/org-documents.test.ts`.
+
+## Unit documents (admin Documents page)
+
+Working files per unit (`unitDocuments`, private files under `unit-documents/{periodId}/`).
+Everything goes through one rule, `unitDocumentRights`: a holder of an active seat in the unit
+reads and writes that unit's folder; any other officer of the active period reads; the
+period-level folder, every folder and other periods need `documents.edit` (global). The period is
+read on the server (`activePeriod`), never from the request, so a forged period is ignored. The
+page is in the menu for every seat holder and for `documents.read`. Files: up to 10 MB; PDF, Word,
+Excel, PowerPoint or images, the extension must match the real bytes; a per-unit cap
+(`settings/documents.unitCapMb`, default 200 MB). Open = the 15-minute signed link. Delete is soft;
+`expire` removes the file and the row after 30 days. The next board reads last period's folders
+through `documents.edit`. Code: `packages/domain/src/organizations/unit-documents.ts`,
+`packages/db/src/sql/unit-documents.ts`, `apps/admin/src/server/unit-documents.ts`. Tests:
+`tests/unit/unit-documents.test.ts`, `tests/integration/unit-documents.test.ts`.
+
+## Sponsors directory (admin Sponsors page)
+
+`sponsors` rows (name, tier platinum/gold/silver/partner, logo, https link, order inside the tier,
+published) belong to the board period that was active when the sponsor was added; an edit keeps
+that period. The public pages show the sponsors of the active period only, so activating a new
+period empties the home strip until the new board adds its own (there is no copy feature). Writes
+need `sponsors.edit`; delete is soft; the audit entries are not revertible. `reachRows` lists the
+past, uncancelled events of the period with their `finalAttendance` (else the number checked in) for the sponsorship page. Code:
+`packages/domain/src/organizations/sponsors.ts`, `packages/db/src/sql/sponsors.ts`,
+`apps/admin/src/server/sponsors.ts`. Tests: `tests/unit/sponsors.test.ts`,
+`tests/integration/sponsors.test.ts`.
 
 ## Configuration
 

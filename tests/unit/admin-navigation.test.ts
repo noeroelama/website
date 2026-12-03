@@ -85,6 +85,13 @@ describe("admin side panel navigation", () => {
     ]);
   });
 
+  it("shows Documents to seat holders and to holders of documents.read only", () => {
+    const officer = staff("viewer");
+    expect(labels(officer)).not.toContain("Documents");
+    expect(navigationFor(officer, false, true).map((item) => item.label)).toContain("Documents");
+    expect(labels(staff(SUPERADMIN_ROLE_ID))).toContain("Documents");
+  });
+
   it("adds My interview times only for people with an interview scope", () => {
     const officer = staff("viewer");
     expect(labels(officer)).not.toContain("My interview times");
@@ -131,5 +138,15 @@ describe("dashboard page views and setup check", () => {
     expect(source).toMatch(/const superadmin = isSuperadmin\(viewer\.principal\);/);
     expect(source).toMatch(/superadmin\s*\?\s*await pageViewReport\(/);
     expect(source).toMatch(/superadmin \? integrationStatus\(/);
+  });
+});
+
+describe("admin side panel: current page", () => {
+  it("is shown as text with aria-current, not as a link", () => {
+    const source = readFileSync(
+      join(import.meta.dirname, "../../apps/admin/src/components/admin-sidebar.tsx"),
+      "utf8",
+    );
+    expect(source).toMatch(/<span[^>]*aria-current="page"/);
   });
 });

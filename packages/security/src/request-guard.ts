@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { jsonError } from "./errors";
+import { jsonError, rateLimitedPage } from "./errors";
 import {
   createMemoryRateLimitStore,
   DEFAULT_RATE_LIMIT,
@@ -69,6 +69,15 @@ function originAllowed(request: Request, options: GuardOptions, path: string): b
   return !mustBeOwn || isOwnOrigin(request);
 }
 
+/** A person opening a page in the browser (not a script, an API call or the gateway). */
+function wantsPage(request: Request, options: GuardOptions, path: string): boolean {
+  return (
+    options.mode === "same-site" &&
+    !path.startsWith("/api/") &&
+    (request.headers.get("accept") ?? "").includes("text/html")
+  );
+}
+
 export async function guardRequest(request: Request, options: GuardOptions): Promise<GuardResult> {
   const path = new URL(request.url).pathname;
   const headers: Record<string, string> = {};
@@ -87,10 +96,15 @@ export async function guardRequest(request: Request, options: GuardOptions): Pro
     const decision = await options.store.consume(key, policy, now);
     headers["RateLimit-Limit"] = String(decision.limit);
     headers["RateLimit-Remaining"] = String(decision.remaining);
-    const refused = (retryAfterSeconds: number) => ({
-      blocked: jsonError("rate_limited", { ...headers, "Retry-After": String(retryAfterSeconds) }),
-      headers,
-    });
+    const refused = (retryAfterSeconds: number) => {
+      const limited = { ...headers, "Retry-After": String(retryAfterSeconds) };
+      return {
+        blocked: wantsPage(request, options, path)
+          ? rateLimitedPage(retryAfterSeconds, limited)
+          : jsonError("rate_limited", limited),
+        headers,
+      };
+    };
     if (!decision.allowed) return refused(decision.retryAfterSeconds);
     for (const extra of options.extraLimits ?? []) {
       if (!extra.applies(request, path)) continue;

@@ -2,18 +2,19 @@
 
 import { useRef, useState, type InputHTMLAttributes } from "react";
 import type { FeaturedImage } from "@website/domain/content";
+import { CountryMap, UploadBar } from "@website/ui";
 import {
-  CHAPTER_REGIONS,
   CHAPTER_RISKS,
+  chapterRegion,
   type ChapterRisk,
   type SocialLink,
 } from "@website/domain/organizations";
 import { saveChapterAction, setChapterActiveAction } from "@/app/(panel)/organizations/actions";
 import { actionMessage } from "@/components/action-message";
 import { publicImage, useImageUpload } from "@/components/image-upload";
-import { UploadBar } from "@/components/ui/upload-bar";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
+import { Icon } from "@/components/ui/icon";
 import { Modal } from "@/components/ui/modal";
 import { CHAPTER_REGION_LABELS, CHAPTER_RISK_LABELS, label } from "@/labels";
 import type { ChapterItem } from "./chapters-model";
@@ -22,10 +23,9 @@ import { Select } from "@/components/ui/select";
 interface Form {
   name: string;
   countryCode: string;
-  region: string;
-  mapNo: string;
   timezone: string;
   logo: FeaturedImage | null;
+  scenery: FeaturedImage | null;
   contactName: string;
   contactPublic: string;
   description: string;
@@ -34,9 +34,11 @@ interface Form {
   website: string;
   email: string;
   instagram: string;
+  facebook: string;
+  x: string;
+  youtube: string;
+  linkedin: string;
   socials: SocialLink[];
-  latitude: string;
-  longitude: string;
   slug: string;
   memberCount: string;
   conditions: string;
@@ -44,13 +46,101 @@ interface Form {
   active: boolean;
 }
 
-const fromChapter = (c: ChapterItem | null, suggestedMapNo?: number): Form => ({
+const TIMEZONES = Intl.supportedValuesOf("timeZone");
+const MAX_LINKS = 2;
+
+/** One image as the album does it: a dropzone while empty, a removable tile once filled. */
+function ImageField(props: {
+  label: string;
+  noun: string;
+  upload: ReturnType<typeof useImageUpload>;
+  value: FeaturedImage | null;
+  disabled?: boolean | undefined;
+  error?: string | undefined;
+  onChange: (image: FeaturedImage | null) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const pick = (file: File | undefined) => {
+    if (!file || props.disabled) return;
+    void props.upload.upload(file).then((image) => {
+      const uploaded = image ? publicImage(image) : null;
+      if (uploaded) props.onChange(uploaded);
+    });
+  };
+  return (
+    <div className="admin-field admin-form-grid__full admin-image-field">
+      <span className="admin-field__label">{props.label}</span>
+      {props.value ? (
+        <div className="admin-gallery-grid">
+          <div className="admin-gallery-tile">
+            <button
+              type="button"
+              className="admin-pick"
+              aria-label={`Replace ${props.noun}`}
+              disabled={props.disabled}
+              onClick={() => input.current?.click()}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- Storage thumbnail (WebP) */}
+            <img src={props.value.thumbUrl} alt="" className="admin-gallery-tile__img" />
+            {!props.disabled && (
+              <button
+                type="button"
+                className="admin-gallery-tile__clear"
+                aria-label={`Remove ${props.noun}`}
+                onClick={() => props.onChange(null)}
+              >
+                <Icon name="x" size={14} />
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div
+          className="admin-dropzone"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            pick(e.dataTransfer.files[0]);
+          }}
+        >
+          <button
+            type="button"
+            className="admin-pick"
+            aria-label={`Upload ${props.noun}`}
+            disabled={props.disabled}
+            onClick={() => input.current?.click()}
+          />
+          <Icon name="upload" size={34} />
+          <span className="admin-dropzone__title">
+            Drag &amp; drop the {props.noun} or click to browse
+          </span>
+          <span className="admin-card__subtitle">
+            JPEG, PNG or WebP • Converted to WebP • Max 5MB
+          </span>
+        </div>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        style={{ display: "none" }}
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      <UploadBar upload={props.upload} />
+      <FieldError id={`chapter-${props.noun}-error`} message={props.upload.error ?? props.error} />
+    </div>
+  );
+}
+
+const fromChapter = (c: ChapterItem | null): Form => ({
   name: c?.name ?? "",
   countryCode: c?.countryCode ?? "",
-  region: c?.region ?? "",
-  mapNo: c ? String(c.mapNo ?? "") : String(suggestedMapNo ?? ""),
   timezone: c?.timezone ?? "",
   logo: c?.logo ?? null,
+  scenery: c?.scenery ?? null,
   contactName: c?.contactName ?? "",
   contactPublic: c?.contactPublic ?? "",
   description: c?.description ?? "",
@@ -59,9 +149,11 @@ const fromChapter = (c: ChapterItem | null, suggestedMapNo?: number): Form => ({
   website: c?.website ?? "",
   email: c?.email ?? "",
   instagram: c?.instagram ?? "",
+  facebook: c?.facebook ?? "",
+  x: c?.x ?? "",
+  youtube: c?.youtube ?? "",
+  linkedin: c?.linkedin ?? "",
   socials: c?.socials ?? [],
-  latitude: c ? String(c.latitude) : "",
-  longitude: c ? String(c.longitude) : "",
   slug: c?.slug ?? "",
   memberCount: String(c?.memberCount ?? 0),
   conditions: c?.conditions.join("\n") ?? "",
@@ -71,17 +163,16 @@ const fromChapter = (c: ChapterItem | null, suggestedMapNo?: number): Form => ({
 
 export function ChapterForm(props: {
   chapter: ChapterItem | null;
-  suggestedMapNo?: number;
   contactOnly?: boolean;
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
-  const [form, setForm] = useState<Form>(() => fromChapter(props.chapter, props.suggestedMapNo));
+  const [form, setForm] = useState<Form>(() => fromChapter(props.chapter));
   const [errors, setErrors] = useState<Readonly<Record<string, string>>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const logo = useImageUpload("logo");
-  const logoInput = useRef<HTMLInputElement>(null);
+  const scenery = useImageUpload("scenery");
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -120,8 +211,6 @@ export function ChapterForm(props: {
       ...(props.chapter ? { id: props.chapter.id } : {}),
       version: props.chapter?.version ?? null,
       ...fields,
-      latitude: Number(form.latitude),
-      longitude: Number(form.longitude),
       memberCount: Number(memberCount),
       conditions: conditions
         .split("\n")
@@ -165,7 +254,7 @@ export function ChapterForm(props: {
             type="submit"
             variant="primary"
             icon="cloud"
-            disabled={busy || logo.busy}
+            disabled={busy || logo.busy || scenery.busy}
             onClick={() => save()}
           >
             Save
@@ -180,9 +269,65 @@ export function ChapterForm(props: {
           pattern: "[A-Za-z]{2}",
           title: "A 2-letter country code, e.g. JP",
         })}
-        {field("timezone", "Time zone *", "IANA name, e.g. Australia/Sydney", "text", true, {
-          required: true,
-        })}
+        <ImageField
+          label="Logo"
+          noun="logo"
+          upload={logo}
+          value={form.logo}
+          disabled={props.contactOnly}
+          error={errors["logo"]}
+          onChange={(image) => set("logo", image)}
+        />
+        <div className="admin-field admin-form-grid__full">
+          <span className="admin-field__label">Map pin *</span>
+          <div className="admin-country-map">
+            <CountryMap
+              locale="en"
+              labels={{
+                map: "Choose the PPI's country",
+                zoomIn: "Zoom in",
+                zoomOut: "Zoom out",
+                reset: "Reset map",
+              }}
+              marked={[]}
+              selected={form.countryCode.toUpperCase() || null}
+              focus={props.chapter?.countryCode ?? null}
+              onSelect={(code) => {
+                if (!props.contactOnly) set("countryCode", code);
+              }}
+            />
+          </div>
+          <FieldError
+            id="chapter-map-error"
+            hint={`Click the country to pin the PPI there (sets Country). Region, automatic: ${label(CHAPTER_REGION_LABELS, chapterRegion(form.countryCode.toUpperCase()))}`}
+          />
+        </div>
+        <div className="admin-field">
+          <label className="admin-field__label" htmlFor="chapter-timezone">
+            Time zone *
+          </label>
+          <Select
+            id="chapter-timezone"
+            className="admin-select"
+            required
+            disabled={props.contactOnly}
+            value={form.timezone}
+            onChange={(e) => set("timezone", e.target.value)}
+            aria-invalid={errors["timezone"] ? true : undefined}
+            aria-describedby="chapter-timezone-error"
+          >
+            <option value="">Select a time zone</option>
+            {(TIMEZONES.includes(form.timezone) || !form.timezone
+              ? TIMEZONES
+              : [form.timezone, ...TIMEZONES]
+            ).map((zone) => (
+              <option key={zone} value={zone}>
+                {zone}
+              </option>
+            ))}
+          </Select>
+          <FieldError id="chapter-timezone-error" message={errors["timezone"]} />
+        </div>
         {field("memberCount", "Members", "Registered members", "number", true, { min: 0 })}
         <div className="admin-field">
           <label className="admin-field__label" htmlFor="chapter-active">
@@ -199,41 +344,6 @@ export function ChapterForm(props: {
             <option value="inactive">Inactive (hidden from the map)</option>
           </Select>
         </div>
-        <div className="admin-field">
-          <label className="admin-field__label" htmlFor="chapter-region">
-            Map region
-          </label>
-          <Select
-            id="chapter-region"
-            className="admin-select"
-            disabled={props.contactOnly}
-            value={form.region}
-            onChange={(e) => set("region", e.target.value)}
-          >
-            <option value="">Not shown on the map</option>
-            {CHAPTER_REGIONS.map((region) => (
-              <option key={region} value={region}>
-                {label(CHAPTER_REGION_LABELS, region)}
-              </option>
-            ))}
-          </Select>
-          <FieldError
-            id="chapter-region-error"
-            message={errors["region"]}
-            hint="The group on /map's country table"
-          />
-        </div>
-        {field(
-          "mapNo",
-          "Map number",
-          "№ on /map's country table (next free: pre-filled)",
-          "number",
-          true,
-          {
-            min: 1,
-            step: 1,
-          },
-        )}
         <div className="admin-field">
           <label className="admin-field__label" htmlFor="chapter-risk">
             Risk
@@ -272,23 +382,19 @@ export function ChapterForm(props: {
             hint="One per line, at most 5"
           />
         </div>
-        {field("slug", "URL", "Built from the name when empty", "text", true)}
-        {field("latitude", "Map latitude *", "Marker position, e.g. 36.2", "number", true, {
-          required: true,
-          min: -90,
-          max: 90,
-          step: "any",
-        })}
-        {field("longitude", "Map longitude *", "e.g. 138.25", "number", true, {
-          required: true,
-          min: -180,
-          max: 180,
-          step: "any",
-        })}
         {field("contactName", "Contact person", "Shown publicly")}
         {field("contactPublic", "Public contact", "E-mail or phone the contact allows to publish")}
         {field("role", "Role", "e.g. Ketua — shown with the contact person")}
         {field("phone", "Phone", "+64 …", "tel")}
+        <ImageField
+          label="Scenery image"
+          noun="scenery image"
+          upload={scenery}
+          value={form.scenery}
+          disabled={props.contactOnly}
+          error={errors["scenery"]}
+          onChange={(image) => set("scenery", image)}
+        />
         <div className="admin-field admin-form-grid__full">
           <label className="admin-field__label" htmlFor="chapter-description">
             Description
@@ -305,15 +411,19 @@ export function ChapterForm(props: {
           <FieldError
             id="chapter-description-error"
             message={errors["description"]}
-            hint="Shown on the chapter page (/map/…)"
+            hint="Shown on the chapter card on the map page"
           />
         </div>
         {field("website", "Website", "https://…", "url")}
         {field("email", "E-mail", undefined, "email")}
         {field("instagram", "Instagram", "@handle")}
+        {field("facebook", "Facebook", "https://…", "url")}
+        {field("x", "X", "https://…", "url")}
+        {field("youtube", "YouTube", "https://…", "url")}
+        {field("linkedin", "LinkedIn", "https://…", "url")}
 
         <div className="admin-field admin-form-grid__full">
-          <span className="admin-field__label">Other links (max 5)</span>
+          <span className="admin-field__label">Other links (max 2)</span>
           {form.socials.map((link, i) => (
             <div key={i} className="admin-field__row">
               <input
@@ -354,7 +464,7 @@ export function ChapterForm(props: {
               />
             </div>
           ))}
-          {form.socials.length < 5 && (
+          {form.socials.length < MAX_LINKS && (
             <Button
               variant="primary"
               size="sm"
@@ -365,47 +475,6 @@ export function ChapterForm(props: {
             </Button>
           )}
           <FieldError id="chapter-socials-error" message={errors["socials"]} />
-        </div>
-
-        <div className="admin-field admin-form-grid__full">
-          <span className="admin-field__label">Logo</span>
-          <div className="admin-field__row">
-            {form.logo && (
-              // eslint-disable-next-line @next/next/no-img-element -- Storage thumbnail (WebP)
-              <img src={form.logo.thumbUrl} alt="" width={48} height={48} />
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              icon="upload"
-              disabled={logo.busy || props.contactOnly}
-              onClick={() => logoInput.current?.click()}
-            >
-              {form.logo ? "Replace logo" : "Upload logo"}
-            </Button>
-            {form.logo && !props.contactOnly && (
-              <Button variant="outline" size="sm" icon="trash" onClick={() => set("logo", null)}>
-                Remove
-              </Button>
-            )}
-          </div>
-          <input
-            ref={logoInput}
-            type="file"
-            accept="image/*"
-            style={{ display: "none" }}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              void logo.upload(file).then((image) => {
-                const uploaded = image ? publicImage(image) : null;
-                if (uploaded) set("logo", uploaded);
-              });
-            }}
-          />
-          <UploadBar upload={logo} />
-          <FieldError id="chapter-logo-error" message={logo.error ?? errors["logo"]} />
         </div>
       </div>
       {message && (

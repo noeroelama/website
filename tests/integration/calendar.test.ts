@@ -139,6 +139,7 @@ const cal = (
     store: store(),
     principalOf: (uid) => Promise.resolve(principals[uid] ?? null),
     secret,
+    unitPath: (id) => Promise.resolve(id === "media" || id === "other" ? [id] : null),
     adminUrl: "https://admin.example.org",
     now: () => now,
     ...extra,
@@ -279,5 +280,86 @@ describe("calendar (G2)", () => {
       }),
     ).toMatchObject({ error: "forbidden" });
     expect(await store().feedVersion("nobody")).toBe(1);
+  });
+
+  it("free entries: the scope decides who writes and who sees them (16.1)", async () => {
+    const region = staff("hq", ["calendar.edit"]);
+    const media = staff("m-ed", ["calendar.edit"], { type: "orgUnit", orgUnitId: "media" });
+    const japan = staff("jp-ed", ["calendar.edit"], { type: "chapter", chapterId: "jp" });
+    const entry = (scope: string, scopeId: string | null) => ({
+      title: `Entry ${scope}`,
+      scope,
+      scopeId,
+      allDay: true,
+      date: "2026-11-12",
+    });
+    const add = (who: Principal, input: object) => cal().addEntry(...as(who))(input);
+
+    expect((await add(region, entry("region", null))).ok).toBe(true);
+    expect((await add(media, entry("unit", "media"))).ok).toBe(true);
+    expect((await add(japan, entry("chapter", "jp"))).ok).toBe(true);
+    // Only where the person holds calendar.edit.
+    for (const [who, input] of [
+      [media, entry("region", null)],
+      [media, entry("unit", "other")],
+      [media, entry("chapter", "jp")],
+      [japan, entry("unit", "media")],
+      [principals["rina"] as Principal, entry("unit", "media")],
+    ] as const) {
+      expect(await add(who, input)).toMatchObject({ ok: false, error: "forbidden" });
+    }
+    expect(await add(media, entry("unit", "ghost"))).toMatchObject({ ok: false });
+    expect(await add(region, { ...entry("region", null), date: null })).toMatchObject({
+      ok: false,
+    });
+
+    const range = [new Date("2026-11-01T00:00:00Z"), new Date("2026-11-30T23:59:59Z")] as const;
+    const seen = async (who: Principal) =>
+      (await cal().items(who, ...range)).filter((i) => i.kind === "entry").map((i) => i.title);
+    expect(await seen(principals["rina"] as Principal)).toEqual(["Entry region", "Entry unit"]);
+    expect(
+      await seen(staff("budi", ["calendar.read"], { type: "orgUnit", orgUnitId: "other" })),
+    ).toEqual(["Entry region"]);
+    expect(
+      await seen(staff("jp-r", ["calendar.read"], { type: "chapter", chapterId: "jp" })),
+    ).toEqual(["Entry chapter", "Entry region"]);
+    expect(await seen(staff("all", ["calendar.read"]))).toHaveLength(3);
+
+    // The private feed carries the entry too, as an all-day date.
+    const url = (await cal().feedUrl("rina")) as string;
+    const body = await (await cal().feed(url.split("/calendar/")[1] as string)).text();
+    expect(body).toContain("SUMMARY:[Entry] Entry unit");
+    expect(body).toContain("DTSTART;VALUE=DATE:20261112");
+    expect(body).not.toContain("Entry chapter");
+
+    // Removing needs calendar.edit in the entry's own scope.
+    const stored = await store().listEntries();
+    const unitEntry = stored.find((e) => e.scope === "unit") as { id: string };
+    expect(await cal().removeEntry(...as(japan))({ id: unitEntry.id })).toMatchObject({
+      error: "forbidden",
+    });
+    expect((await cal().removeEntry(...as(media))({ id: unitEntry.id })).ok).toBe(true);
+    expect(await cal().removeEntry(...as(media))({ id: unitEntry.id })).toMatchObject({
+      ok: false,
+    });
+    expect(await store().listEntries()).toHaveLength(2);
+  });
+
+  it("a timed entry keeps the wall time of its own zone and reaches the feed in UTC", async () => {
+    const region = staff("hq", ["calendar.edit"]);
+    const added = await cal().addEntry(...as(region))({
+      title: "Kopdar Tokyo",
+      scope: "region",
+      scopeId: null,
+      allDay: false,
+      startsAtLocal: "2026-11-12T19:00",
+      endsAtLocal: "2026-11-12T21:00",
+      timeZone: "Asia/Tokyo",
+    });
+    expect(added.ok).toBe(true);
+    const url = (await cal().feedUrl("rina")) as string;
+    const body = await (await cal().feed(url.split("/calendar/")[1] as string)).text();
+    expect(body).toContain("DTSTART:20261112T100000Z");
+    expect(body).toContain("DTEND:20261112T120000Z");
   });
 });

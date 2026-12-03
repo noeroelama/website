@@ -119,3 +119,25 @@ export function createGalleryActions(deps: GalleryDeps) {
 
   return { save, setPublished, remove };
 }
+
+const ALBUM_IMAGE_RETENTION_DAYS = 14; // the audit revert window
+
+/** `expire` job: the image files of an album deleted more than 14 days ago go (it can no longer be reverted). */
+export function createAlbumPurge(deps: {
+  readonly albums: Pick<SqlGalleryStore, "listDeletedBefore" | "clearImages">;
+  readonly storage: { remove(path: string): Promise<void> };
+  readonly now: () => Date;
+}) {
+  return async (): Promise<number> => {
+    const cutoff = new Date(deps.now().getTime() - ALBUM_IMAGE_RETENTION_DAYS * 86_400_000);
+    const due = await deps.albums.listDeletedBefore(cutoff);
+    for (const album of due) {
+      for (const image of album.images) {
+        await deps.storage.remove(image.path);
+        await deps.storage.remove(image.thumbPath);
+      }
+      await deps.albums.clearImages(album.id);
+    }
+    return due.length;
+  };
+}

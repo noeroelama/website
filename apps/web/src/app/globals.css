@@ -1,4 +1,16 @@
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  max-width: 100%;
+  margin-inline: auto;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    top var(--duration-base) var(--ease-out),
+    max-width var(--duration-base) var(--ease-out),
+    border-radius var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
   background: var(--color-black);
   color: var(--color-on-panel-muted);
   font-family: var(--font-sans);
@@ -8,6 +20,56 @@
 .site-header a,
 .site-footer a {
   text-decoration: none;
+}
+
+/* HeaderScroll sets data-header-hidden while the visitor scrolls down (scrolling up removes it) and
+   data-scrolled once the page is off the top. */
+html[data-header-hidden] .site-header {
+  translate: 0 -100%;
+}
+
+/* Home and About (the universe pages): the header floats over the cosmos and is transparent
+   until the page scrolls. */
+html:has(.universe) .site-header {
+  position: fixed;
+  inset: 0 0 auto;
+}
+
+html:has(.universe):not([data-scrolled]) .site-header {
+  background: transparent;
+}
+
+/* Once the page is off the top the header is a translucent, blurred bar; on wide screens it also
+   floats as a narrower rounded bar. When it hides it also clears the gap above it. */
+html[data-scrolled] .site-header {
+  background: color-mix(in srgb, var(--color-black) 85%, transparent);
+  box-shadow: 0 0 0 1px var(--color-panel-line);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+@media (min-width: 48rem) {
+  html[data-scrolled] .site-header {
+    top: var(--space-4);
+    max-width: min(100% - 2 * var(--space-6), 64rem);
+    border-radius: var(--radius-md);
+    box-shadow:
+      0 0 0 1px var(--color-panel-line),
+      var(--shadow-popover);
+  }
+
+  html[data-header-hidden] .site-header {
+    translate: 0 calc(-100% - var(--space-4));
+  }
+
+  html[data-scrolled] .site-header__menu[data-collapsed] .site-header__panel {
+    height: calc(100dvh - 100% - var(--space-4));
+  }
+}
+
+/* the content area fills the screen above the footer (--footer-height is measured by FooterHeight; the
+   fallback is a typical desktop footer), also while a page is still streaming in */
+body > main {
+  min-height: calc(100dvh - var(--footer-height, calc(var(--space-16) * 5)));
 }
 
 .site-footer {
@@ -49,42 +111,9 @@
 }
 .site-header__inner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
   padding-block: var(--space-2);
-}
-
-.site-header__inner > nav {
-  order: 1;
-  width: 100%;
-}
-
-@media (min-width: 64rem) {
-  .site-header__inner > nav {
-    order: 0;
-    width: auto;
-    margin-left: auto;
-  }
-}
-
-.site-account,
-.site-header .site-account-chip {
-  margin-left: auto;
-}
-
-@media (min-width: 64rem) {
-  .site-header__inner > nav {
-    order: 0;
-    width: auto;
-    margin-left: auto;
-  }
-
-  .site-account,
-  .site-header .site-account-chip {
-    margin-left: 0;
-  }
 }
 
 .site-account {
@@ -99,7 +128,7 @@
   gap: var(--space-2);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-accent);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -183,15 +212,198 @@
   font-size: var(--text-xs);
 }
 
+/* The nav takes the space between logo and account; SiteNav switches to the burger as soon as
+   the inline list (its natural width, kept even when hidden) is wider than that space. */
+.site-header__menu {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.site-header__row {
+  position: relative;
+  min-width: 0;
+  overflow-x: clip;
+}
+
 .site-header__nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
   line-height: var(--leading-sm);
+  white-space: nowrap;
+}
+
+.site-header__menu[data-collapsed] .site-header__nav {
+  position: absolute;
+  visibility: hidden;
+}
+
+.site-header__nav a,
+.site-header__more,
+.site-header__burger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-on-panel);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-header__nav a:hover,
+.site-header__more:hover,
+.site-header__more[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  text-decoration: none;
+}
+
+.site-header__more:hover,
+.site-header__more[aria-expanded="true"],
+.site-header__more[data-current] {
+  color: var(--color-white);
+}
+
+.site-header__more[data-current] {
+  font-weight: var(--font-bold);
+}
+
+.site-header__burger {
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: 1px solid var(--color-accent);
+}
+
+.site-header__burger:hover,
+.site-header__burger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  color: var(--color-white);
+}
+
+.site-header__burger .site-account-arrow {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+/* The three lines turn into an X while the menu is open. */
+.site-header__burger path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    rotate var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+
+.site-header__burger[aria-expanded="true"] path:nth-child(1) {
+  translate: 0 3.5px; /* the gap between two lines, in the icon's 16-unit grid */
+  rotate: 45deg;
+}
+
+.site-header__burger[aria-expanded="true"] path:nth-child(2) {
+  opacity: 0;
+}
+
+.site-header__burger[aria-expanded="true"] path:nth-child(3) {
+  translate: 0 -3.5px;
+  rotate: -45deg;
+}
+
+.site-header__panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 10;
+  min-width: 14rem;
+  max-width: calc(100vw - 2 * var(--space-6));
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.site-header__panel ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header__panel ul + ul {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.site-header .site-header__panel a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.site-header .site-header__panel a:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.site-header .site-header__panel a[aria-current="page"] {
+  font-weight: var(--font-bold);
+}
+
+/* Burger mode: the menu opens as a sheet under the header, as wide as the header and filling the
+   screen. The tokens are redefined so the panel rules above render it dark. */
+.site-header__menu[data-collapsed] {
+  position: static;
+}
+
+.site-header__menu[data-collapsed] .site-header__panel {
+  --color-surface: var(--color-black);
+  --color-text: var(--color-on-panel);
+  --color-hover: var(--color-panel-hover);
+  --color-border-subtle: var(--color-panel-line);
+  inset: 100% 0 auto;
+  max-width: none;
+  height: calc(100dvh - 100%);
+  padding: var(--space-4);
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.site-header__menu[data-collapsed] .site-header__panel a {
+  padding-block: var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header__menu[data-collapsed] .site-header__panel {
+    animation: site-sheet-in var(--duration-base) var(--ease-out);
+  }
+}
+
+@keyframes site-sheet-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
 }
 
 .site-header__nav a[aria-current="page"] {
@@ -205,33 +417,24 @@
   line-height: var(--leading-sm);
 }
 
+/* one column per row until all four fit side by side */
 .site-footer__main {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   gap: var(--space-8);
   padding-block: var(--space-10) var(--space-8);
 }
 
 @media (min-width: 64rem) {
   .site-footer__main {
-    grid-template-columns: 2fr 1fr 1fr 1.6fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
   }
 }
 
-.site-footer__brand p,
 .site-footer__address {
   margin: var(--space-6) 0 0;
+  max-width: 19rem;
   font-style: normal;
   font-weight: var(--font-semibold);
-}
-
-.site-footer__brand p {
-  max-width: 16rem;
-}
-
-.site-footer__address {
-  margin-top: 0;
-  max-width: 19rem;
 }
 
 .site-footer__heading {
@@ -249,10 +452,6 @@
   list-style: none;
   font-weight: var(--font-semibold);
   text-transform: uppercase;
-}
-
-.site-footer__list + .site-footer__heading {
-  margin-top: var(--space-2);
 }
 
 .site-footer__social {
@@ -287,6 +486,36 @@
 .site-footer__legal {
   display: flex;
   gap: var(--space-8);
+}
+
+/* Phones: the stacked footer gets bigger type, logo and icons, and roomier tap targets. */
+@media (max-width: 48rem) {
+  .site-footer {
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .site-footer .site-logo-mark {
+    height: var(--space-16);
+  }
+
+  .site-footer__address {
+    max-width: none;
+  }
+
+  .site-footer__heading {
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+  }
+
+  .site-footer__list {
+    gap: var(--space-4);
+  }
+
+  .site-footer__social svg {
+    width: var(--space-8);
+    height: var(--space-8);
+  }
 }
 
 .site-muted {
@@ -439,9 +668,6 @@
   display: grid;
   gap: var(--space-6);
   margin-top: var(--space-12);
-  padding: var(--space-6);
-  border-radius: var(--radius-xl);
-  background: var(--color-frame);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
 }
@@ -465,13 +691,6 @@
   align-items: center;
   gap: var(--space-2);
   text-transform: uppercase;
-}
-
-.site-lists__field-label-icon {
-  width: var(--space-4);
-  height: var(--space-4);
-  color: var(--color-brand-200);
-  flex: none;
 }
 
 .site-lists__box {
@@ -515,12 +734,6 @@
   color: var(--color-text-muted);
 }
 
-.site-lists__bar-divider {
-  margin: 0;
-  border: 0;
-  border-top: 1px solid var(--color-white);
-}
-
 .site-lists__bar-clear {
   color: var(--color-brand-200);
   font-family: var(--font-sans);
@@ -547,12 +760,6 @@
   font-size: var(--text-xs);
 }
 
-.site-lists__pills-label {
-  color: var(--color-brand-200);
-  font-weight: var(--font-semibold);
-  text-transform: uppercase;
-}
-
 .site-lists__pill {
   padding: var(--space-1) var(--space-4);
   border: 1px solid color-mix(in srgb, var(--color-brand-950) 30%, transparent);
@@ -577,107 +784,18 @@
   color: var(--color-brand-950);
 }
 
-.site-lists__count {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  margin-left: auto;
-  color: color-mix(in srgb, var(--color-brand-50) 60%, transparent);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-}
-
-.site-lists__count-icon {
-  width: var(--space-4);
-  height: var(--space-4);
-  flex: none;
-}
-
-.site-lists--events .site-lists__inner {
-  max-width: 74rem;
-}
-
-.site-lists--events .site-cards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  row-gap: var(--space-10);
-  margin-top: var(--space-10);
-}
-
-@media (max-width: 56rem) {
-  .site-lists--events .site-cards {
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  }
-}
-
 .site-lists .site-card {
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
-.site-lists--events .site-card__title {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-lg);
-}
-
-.site-lists--events .site-card {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
 .site-lists .site-card__image {
   aspect-ratio: 5 / 4;
 }
 
-.site-lists--events .site-card__image {
-  aspect-ratio: 3 / 2;
-}
-
-.site-lists--gallery .site-lists__inner {
-  max-width: 74rem;
-}
-
-.site-lists--gallery .site-cards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  row-gap: var(--space-10);
-  margin-top: var(--space-10);
-}
-
-@media (max-width: 56rem) {
-  .site-lists--gallery .site-cards {
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  }
-}
-
-.site-lists--gallery .site-card {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.site-lists--gallery .site-card__title {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-lg);
-}
-
-.site-lists--gallery .site-card__image {
-  aspect-ratio: 3 / 2;
-}
-
-.site-lists--gallery .site-muted {
-  font-size: var(--text-2xs);
-}
-
 .site-lists--news {
   background: var(--color-black);
-  min-height: 100vh;
 }
 
 .site-lists--news .site-lists__title,
@@ -685,15 +803,9 @@
   color: var(--color-brand-50);
 }
 
-.site-lists--news .site-lists__bar {
-  background: var(--color-brand-50);
-}
-
 .site-lists--news .site-lists__fields,
-.site-lists--news .site-lists__field,
-.site-lists--news .site-lists__field-label-icon,
-.site-lists--news .site-lists__pills-label {
-  color: var(--color-brand-950);
+.site-lists--news .site-lists__field {
+  color: var(--color-brand-50);
 }
 
 .site-lists--news .site-lists__fields {
@@ -706,17 +818,9 @@
   color: var(--color-text);
 }
 
-.site-lists--news .site-lists__bar-divider {
-  border-top-color: var(--color-brand-950);
-}
-
-.site-lists--news .site-lists__bar-clear {
-  color: var(--color-brand-800);
-}
-
 .site-lists--news .site-lists__pill {
-  background: var(--color-brand-950);
-  border-color: transparent;
+  background: transparent;
+  border-color: color-mix(in srgb, var(--color-brand-50) 40%, transparent);
   color: var(--color-brand-50);
 }
 
@@ -728,10 +832,6 @@
 .site-lists--news .site-lists__pill[aria-current="true"] {
   background: var(--color-white);
   border-color: var(--color-white);
-  color: var(--color-brand-950);
-}
-
-.site-lists--news .site-lists__count {
   color: var(--color-brand-950);
 }
 
@@ -790,7 +890,56 @@
 
 .site-lists--news .site-lists__pager-num[aria-current="page"] {
   background: var(--color-brand-50);
+  color: var(--color-brand-950);
+}
+
+/* The News look for every list page, and for the pages without a look of their own (plain pages,
+   event and gallery details; About has its own): the shared tokens turn dark inside, so plain text,
+   links, forms and tables are readable on the black page. The cream filter bar turns them light again. */
+.site-lists--dark,
+.ui-shell,
+.site-event:not(.site-about) {
+  --color-surface: color-mix(in srgb, var(--color-white) 6%, var(--color-black));
+  --color-text: var(--color-brand-50);
+  --color-text-muted: color-mix(in srgb, var(--color-brand-50) 74%, transparent);
+  --color-border: color-mix(in srgb, var(--color-white) 16%, transparent);
+  --color-border-subtle: color-mix(in srgb, var(--color-white) 12%, transparent);
+  --color-hover: color-mix(in srgb, var(--color-white) 8%, transparent);
+  --color-focus: var(--color-brand-400);
+  --color-accent: color-mix(in srgb, var(--color-brand-600) 35%, var(--color-brand-200));
+  --color-primary: var(--color-brand-600);
+  --color-danger: var(--color-danger-bright);
+  --color-success: var(--color-success-bright);
+  color-scheme: dark;
   color: var(--color-text);
+}
+
+.site-lists--dark .site-lists__bar {
+  --color-surface: var(--color-white);
+  --color-text: var(--color-brand-950);
+  --color-text-muted: color-mix(in srgb, var(--color-brand-950) 65%, transparent);
+  --color-border: var(--color-brand-200);
+  --color-hover: color-mix(in srgb, var(--color-brand-800) 7%, transparent);
+  --color-focus: var(--color-brand-600);
+  --color-accent: var(--color-brand-600);
+  --color-primary: var(--color-brand-800);
+  color-scheme: light;
+}
+
+.site-lists--dark .site-lists__inner > section {
+  margin-top: var(--space-10);
+}
+
+/* partner logos are made for a light page: each sits on a white tile */
+.site-lists--dark .home-logos__item {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  color: var(--color-brand-950);
+}
+
+.site-lists--dark .home-logos__item a {
+  color: var(--color-brand-950);
 }
 
 .site-article__back {
@@ -861,10 +1010,12 @@
   min-width: 0;
 }
 
-.site-map__image {
-  display: block;
-  width: 100%;
-  height: auto;
+.site-map__close {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 .site-map__groups {
@@ -896,28 +1047,17 @@
   gap: var(--space-2);
   min-height: var(--space-8);
   padding: var(--space-1);
+  width: 100%;
+  border: 0;
   background: var(--color-brand-200);
   color: inherit;
-  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .site-map__row:hover {
   box-shadow: inset 0 0 0 1px var(--color-brand-950);
-}
-
-.site-map__no {
-  display: grid;
-  place-items: center;
-  flex: none;
-  min-width: var(--space-6);
-  height: var(--space-6);
-  padding-inline: var(--space-1);
-  border-radius: var(--radius-full);
-  background: var(--color-brand-950);
-  color: var(--color-brand-50);
-  font-size: var(--text-2xs);
-  font-weight: var(--font-bold);
-  line-height: var(--leading-2xl);
 }
 
 .site-map__label {
@@ -945,20 +1085,6 @@
   .site-map {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.chapter {
-  display: grid;
-  grid-template-columns: 52rem minmax(0, 18rem);
-  align-items: start;
-  gap: var(--space-8);
-  margin-top: var(--space-12);
-}
-
-.chapter__image {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 
 .chapter__panel {
@@ -1098,19 +1224,6 @@
   fill: currentColor;
 }
 
-@media (max-width: 64rem) {
-  .chapter {
-    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 56rem) {
-  .chapter {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-8);
-  }
-}
-
 .site-lists .site-card__title a {
   color: var(--color-frame);
   text-decoration: none;
@@ -1182,7 +1295,7 @@
 
 .site-event__title {
   margin: 0;
-  color: var(--color-frame);
+  color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-3xl);
   line-height: var(--leading-3xl);
@@ -1191,7 +1304,7 @@
 
 .site-event__meta {
   margin: var(--space-3) 0 0;
-  color: var(--color-frame);
+  color: var(--color-text);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   text-align: left;
@@ -1210,6 +1323,35 @@
   text-align: left;
   font-size: var(--text-xs);
 }
+.site-event__notice {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.site-event__after {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.site-event__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-event__photos img {
+  display: block;
+  height: var(--space-12);
+  width: auto;
+  border-radius: var(--radius-md);
+}
+
 .site-event__button:disabled,
 .site-event__button[aria-disabled="true"] {
   opacity: 0.55;
@@ -1224,22 +1366,13 @@
   justify-content: center;
   margin: 0;
   padding: var(--space-2) var(--space-5);
-  border: none;
   border-radius: var(--radius-md);
-  background: var(--color-text);
-  color: var(--color-brand-50);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
   font-weight: var(--font-semibold);
   line-height: var(--leading-xs);
   text-decoration: none;
   cursor: pointer;
-}
-
-.site-event__button:hover,
-.site-album__drive:hover,
-.site-event .ui-button:hover {
-  background: var(--color-frame);
 }
 
 .site-event__columns {
@@ -1532,45 +1665,9 @@
   margin-inline: auto;
 }
 
-.site-map__box {
-  position: relative;
-  max-width: var(--measure-content);
-  aspect-ratio: 616 / 720;
-}
-
-.site-map__box .site-map__image {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.site-map__marker {
-  position: absolute;
-  width: var(--space-4);
-  height: var(--space-4);
-  padding: 0;
-  border: var(--space-0-5) solid var(--color-surface);
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
-  transform: translate(-50%, -50%);
-  cursor: pointer;
-}
-
-.site-map__marker[aria-pressed="true"] {
-  background: var(--color-primary);
-}
-
-.site-map__card,
 .site-chapter {
   display: grid;
   gap: var(--space-2);
-}
-
-.site-map__card {
-  margin: var(--space-4) 0;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
 }
 
 .site-form {
@@ -1624,65 +1721,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-}
-
-.home-hero {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--space-6);
-  min-height: min(calc(100svh - 2rem), 42rem);
-  padding: calc(var(--space-12) * 2) var(--space-2);
-  background: color-mix(in srgb, var(--color-brand-600) 60%, transparent);
-  color: var(--color-white);
-  text-align: center;
-  overflow: hidden;
-}
-
-.home-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: url("/home/section.png");
-  background-size: cover;
-  background-position: center;
-}
-
-.home-hero h1 {
-  max-width: none;
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-5xl);
-  line-height: var(--leading-5xl);
-  text-wrap: balance;
-}
-
-.home-hero p {
-  max-width: var(--measure-content);
-  margin: 0;
-  color: var(--color-brand-200);
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  line-height: var(--leading-lg);
-}
-
-.home-hero a {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-text);
-  color: var(--color-white);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: var(--font-regular);
-  text-decoration: none;
-}
-
-.home-hero a:hover {
-  background: var(--color-brand-950);
 }
 
 .home-section {
@@ -1773,6 +1811,7 @@
 
 .home-welcome {
   --home-media-w: 10rem;
+  --welcome-lift: 40svh;
   background: var(--color-bg);
 }
 
@@ -1797,6 +1836,10 @@
   height: 100%;
   object-fit: cover;
   border-radius: var(--radius-lg);
+}
+
+.home-welcome__text .site-skeleton--heading {
+  margin-inline: 0;
 }
 
 .home-welcome__text h2 {
@@ -1834,13 +1877,8 @@
   line-height: var(--leading-lg);
 }
 
-.home-blank {
-  min-height: 37.75rem;
-  background: var(--color-bg);
-}
-
 .home-logos {
-  background: var(--color-frame);
+  background: var(--color-black);
 }
 
 .home-logos__list {
@@ -1857,7 +1895,7 @@
 
 @media (min-width: 48rem) {
   .home-logos {
-    height: 4.375rem;
+    height: 9rem;
   }
 
   .home-logos__list {
@@ -1866,18 +1904,45 @@
   }
 }
 
+/* The endless row on Home: two copies side by side, moved by components/logo-marquee.tsx. */
+.home-logos {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-black) 12%,
+    var(--color-black) 88%,
+    transparent
+  ); /* logos fade out at both edges */
+}
+
+.home-logos__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.home-logos__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-16);
+  height: 100%;
+  margin: 0;
+  padding: var(--space-8) var(--space-16) var(--space-8) 0; /* the trailing space equals the gap, so the loop is seamless */
+  list-style: none;
+}
+
 .home-logos__mark {
   display: block;
   height: auto;
   width: auto;
 }
 
-.home-logos__mark--ebay {
-  width: 3.75rem;
-}
-
-.home-logos__mark--amazon {
-  width: 6.5rem;
+img.home-logos__mark {
+  max-height: 4.5rem;
+  max-width: 13rem;
+  object-fit: contain;
 }
 
 .home-logos__mark--text {
@@ -1885,67 +1950,6 @@
   font-size: clamp(var(--text-lg), 2.25vw, var(--text-2xl));
   font-weight: var(--font-regular);
   line-height: var(--leading-2xl);
-}
-
-.ppi-slider {
-  position: relative;
-  height: calc(var(--ppi-count) * 100svh);
-  background: var(--color-frame);
-}
-
-.ppi-slider__sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-}
-
-.ppi-slider__track {
-  --pos: 0;
-  --ppi-left: var(--space-6);
-  --ppi-step: 100%;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.ppi-slider__photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity calc(var(--duration-base) * 4) ease-in-out;
-}
-
-.ppi-slider__photo--active {
-  opacity: 1;
-}
-
-.ppi-slider__veil {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--color-black) 70%, transparent);
-}
-
-/* One block per country: the current one sits right, the previous one on the faded left spot. */
-.ppi-slider__panel {
-  position: absolute;
-  top: 35%;
-  left: calc(var(--ppi-left) + (var(--i) - var(--pos)) * var(--ppi-step));
-  display: grid;
-  gap: 0;
-  width: calc(100% - var(--space-6) * 2);
-  max-width: 30rem;
-  color: var(--color-brand-50);
-  opacity: clamp(0, calc(1 + (var(--i) - var(--pos)) * 0.55), 1);
-}
-
-.ppi-slider__panel h2 {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: var(--leading-lg);
 }
 
 .ppi-slider__desc {
@@ -2019,233 +2023,2118 @@
   fill: currentColor;
 }
 
-.ppi-slider__arrow {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 2;
-  width: calc(var(--space-12) * 2);
-  height: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: transparent;
-  font-size: var(--text-2xl);
-  line-height: var(--leading-2xl);
-  cursor: pointer;
-  outline: none;
-}
-
-.ppi-slider__arrow:hover:not(:disabled) {
-  color: transparent;
-}
-
-.ppi-slider__arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.ppi-slider__arrow--prev {
-  left: var(--space-6);
-}
-
-.ppi-slider__arrow--next {
-  right: var(--space-6);
-}
-
 @media (min-width: 48rem) {
-  .home-welcome__inner {
+  .home-welcome__inner:has(> .home-welcome__photo) {
     grid-template-columns: minmax(10rem, var(--home-media-w)) 1fr;
   }
-
-  /* Design: current block at 63% of the width, the previous one 37% further left (faded). */
-  .ppi-slider__track {
-    --ppi-left: 63%;
-    --ppi-step: 37%;
-  }
-
-  .ppi-slider__panel {
-    width: 34%;
-  }
-
-  .ppi-slider__panel h2 {
-    font-size: var(--text-2xl);
-    line-height: var(--leading-2xl);
-  }
 }
 
 @media (min-width: 48rem) {
-  .home-hero {
-    min-height: min(calc(100svh - 2rem), 46rem);
-  }
-
   .home-welcome__photo img {
     border-radius: var(--radius-xl);
   }
 }
 
-.site-about .site-event__inner {
-  max-width: 48rem;
-}
-
-.site-about__hero {
-  position: relative;
-  margin: 0;
-  padding: 0;
-}
-
-.site-about__banner {
-  height: 27rem;
-  margin-bottom: 0;
-}
-
-.site-about__hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-brand-950) 28%, transparent) 0%,
-    color-mix(in srgb, var(--color-brand-950) 67%, transparent) 78%
-  );
-}
-
-.site-about__hero .site-event__title {
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-@media (max-width: 48rem) {
-  .site-about__banner {
-    height: 21rem;
-  }
-}
-
-.site-about__section + .site-about__section {
-  margin-top: var(--space-10);
-  padding-top: var(--space-10);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.site-about__aspirasi + .site-about__section {
-  margin-top: var(--space-16);
-  padding-top: var(--space-10);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
+/* The AD/ART heading, at the end of the story. */
 .site-about__heading {
   margin: 0;
-  color: var(--color-frame);
+  color: var(--story-ink);
   font-family: var(--font-sans);
   font-weight: var(--font-bold);
-  font-size: var(--text-3xl);
-  line-height: var(--leading-3xl);
+  font-size: clamp(var(--text-4xl), 5.5vw, var(--text-6xl));
+  line-height: var(--leading-4xl);
   letter-spacing: var(--tracking-wide);
 }
 
-.site-about__heading::after {
+.site-about__heading-top {
+  display: block;
+  font-size: clamp(var(--text-lg), 2.25vw, var(--text-2xl));
+  font-weight: var(--font-medium);
+  line-height: var(--leading-4xl);
+  opacity: 0.6;
+}
+
+/* About scroll story: a dark, cinematic run of full-screen chapters (hero, profile,
+   kolaborasi, visi, misi, structure). The motion is in AboutStory (scroll-motion.tsx); without it
+   (reduced motion) every chapter is plain, readable content in the same look. The story fades into
+   the cream page before the AD/ART section. */
+.site-about__story {
+  --story-ink: var(--color-brand-50);
+  --story-muted: color-mix(in srgb, var(--color-brand-50) 64%, transparent);
+  --story-line: color-mix(in srgb, var(--color-white) 12%, transparent);
+  --story-gold-line: color-mix(in srgb, var(--color-gold) 45%, transparent);
+  --story-gutter: clamp(var(--space-5), 5vw, var(--space-16));
+  /* the story's display scale, on top of the shared tokens */
+  --story-size-outline: clamp(6rem, 26vw, 26rem);
+  --story-size-hero: clamp(3.5rem, 13vw, 11rem);
+  --story-size-title: clamp(3rem, 9vw, 8rem);
+  --story-size-count: clamp(9rem, 32vw, 28rem);
+  --story-size-aksi: clamp(5rem, 16vw, 15rem);
+  --story-track-tight: -0.04em;
+  --story-track-wide: 0.25em;
+  --story-track-label: 0.04em;
+  --story-leading-prose: 1.7;
+  /* the org chart's text stops growing where the chart does, at --measure-page */
+  --story-size-node: clamp(var(--text-sm), 1.05vw, var(--text-base));
+  --story-leading-node: 1.3;
+  overflow-x: clip; /* clip, not hidden: pinning and sticky still work */
+  background:
+    radial-gradient(
+      ellipse 80% 40% at 80% 38%,
+      color-mix(in srgb, var(--color-brand-600) 18%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      var(--color-black),
+      var(--color-brand-950) 30%,
+      var(--color-black) 62%,
+      var(--color-brand-950)
+    );
+  color: var(--story-ink);
+  font-family: var(--font-sans);
+}
+
+/* the dark story fades into the black footer (or into the page below it, --story-fade). The stops follow a
+   smootherstep curve and mix in oklab, so there is no band where the fade starts or ends and no muddy
+   middle tone. */
+.site-about__story::after {
   content: "";
   display: block;
-  width: var(--space-12);
-  height: 0.125rem;
-  margin-top: var(--space-2);
-  background: var(--color-gold);
+  --fade-to: var(--story-fade, var(--color-black));
+  height: calc(var(--space-16) * 3);
+  background: linear-gradient(
+    in oklab,
+    transparent,
+    color-mix(in srgb, var(--fade-to) 1%, transparent) 10%,
+    color-mix(in srgb, var(--fade-to) 6%, transparent) 20%,
+    color-mix(in srgb, var(--fade-to) 15%, transparent) 30%,
+    color-mix(in srgb, var(--fade-to) 28%, transparent) 40%,
+    color-mix(in srgb, var(--fade-to) 50%, transparent) 50%,
+    color-mix(in srgb, var(--fade-to) 72%, transparent) 60%,
+    color-mix(in srgb, var(--fade-to) 85%, transparent) 70%,
+    color-mix(in srgb, var(--fade-to) 94%, transparent) 80%,
+    color-mix(in srgb, var(--fade-to) 99%, transparent) 90%,
+    var(--fade-to)
+  );
 }
 
-.site-about__text,
-.site-about__missions {
-  margin: var(--space-4) 0 0;
-  color: var(--color-frame);
-  font-family: var(--font-poppins);
-  font-size: var(--text-base);
-  line-height: var(--leading-base);
-  text-align: justify;
+/* the same hero on top of the dark list pages: it fades into their black, and the page content
+   starts under the end of the fade */
+.site-about__story--hero {
+  --story-fade: var(--color-black);
+  margin-bottom: calc(var(--space-16) * -2);
 }
 
-.site-about__lead::first-letter {
-  float: left;
-  margin-right: var(--space-2);
-  font-family: var(--font-sans);
-  font-size: var(--text-5xl);
-  line-height: var(--leading-2xl);
-  color: var(--color-primary);
-  font-weight: var(--font-bold);
+.site-about__story--hero::after {
+  height: calc(var(--space-16) * 4);
 }
 
-.site-about__missions {
-  padding-left: var(--space-5);
-  border-left: 1px solid var(--color-panel-line);
-}
-
-.site-about__missions li + li {
-  margin-top: var(--space-3);
-}
-
-.site-about__missions li {
-  text-align: justify;
-}
-
-.site-about__missions li::first-letter {
-  font-size: var(--text-xl);
-  font-weight: var(--font-bold);
-}
-
-.site-about__missions strong {
-  font-weight: var(--font-bold);
-}
-
-.site-about__aspirasi {
-  margin-top: var(--space-12);
-  padding: var(--space-10) var(--space-12);
-  border: 1px solid var(--color-panel-line);
-  border-radius: var(--radius-xl);
-  background: var(--color-panel);
-  box-shadow: var(--shadow-popover);
-}
-
-.site-about__aspirasi .site-about__section + .site-about__section {
-  border-top: none;
-  margin-top: var(--space-10);
-  padding-top: var(--space-10);
-}
-
-.site-about__aspirasi .site-about__heading {
-  color: var(--color-on-panel);
-}
-
-.site-about__aspirasi .site-about__text,
-.site-about__aspirasi .site-about__missions {
-  color: var(--color-on-panel-muted);
-}
-
-.site-about__aspirasi .site-about__missions li::first-letter {
+.site-about__eyebrow {
+  margin: 0;
   color: var(--color-gold);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-sm);
+  letter-spacing: var(--story-track-wide);
+  text-transform: uppercase;
 }
 
-.site-about__structure-img {
+/* Hero */
+/* no overflow: hidden: it cut the glow and grid at the hero's bottom edge, a hard line inside the pin-spacer; the story's overflow-x: clip keeps the wide outline word from scrolling sideways */
+.site-about__hero {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  min-height: 100svh;
+  padding: var(--space-16) var(--story-gutter);
+  text-align: center;
+  isolation: isolate;
+}
+
+/* a faint grid floor that fades out towards the edges */
+.site-about__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(var(--story-line) 1px, transparent 1px) 0 0 / 4rem 4rem,
+    linear-gradient(90deg, var(--story-line) 1px, transparent 1px) 0 0 / 4rem 4rem;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 55%, var(--color-black), transparent);
+}
+
+.site-about__hero-glow {
+  position: absolute;
+  inset: 20% 15%;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-brand-600) 55%, transparent),
+    transparent 65%
+  );
+  filter: blur(40px);
+}
+
+.site-about__hero-word {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  margin: 0;
+  translate: -50% -50%;
+  color: transparent;
+  font-size: var(--story-size-outline);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-5xl);
+  letter-spacing: var(--story-track-tight);
+  white-space: nowrap;
+  -webkit-text-stroke: 1px var(--story-gold-line);
+  pointer-events: none;
+}
+
+.site-about__title {
+  margin: 0;
+  color: var(--story-ink);
+  font-size: var(--story-size-hero);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-5xl);
+  letter-spacing: var(--story-track-tight);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.site-about__cue {
+  position: absolute;
+  bottom: var(--space-12);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  translate: -50% 0;
+  color: var(--story-muted);
+  font-size: var(--text-xs);
+  letter-spacing: var(--story-track-wide);
+  text-transform: uppercase;
+}
+
+.site-about__cue::after {
+  content: "";
+  width: 1px;
+  height: var(--space-12);
+  background: linear-gradient(var(--color-gold), transparent);
+}
+
+/* Tally: the PPI Country count, pinned full screen while it counts up (aboutTally in scroll-motion.tsx).
+   Its title is the one of the PPI Country section below, and travels there. */
+.site-about__tally {
+  position: relative;
+  overflow: hidden; /* the huge zero it opens with stays inside the screen-sized section */
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); /* the number in the middle of the screen, the title hanging below it */
+  justify-items: center;
+  height: 100svh; /* exactly one screen: the PPI Country section is pulled up by that much (is-handoff) */
+  padding-inline: var(--story-gutter);
+}
+
+.site-about__count {
+  grid-row: 2;
+  margin: 0;
+}
+
+.site-about__tally-title {
+  grid-row: 3;
+  align-self: start;
+  margin-top: var(--space-6);
+}
+
+/* bold outline only */
+.site-about__count-number {
   display: block;
-  width: 100%;
-  height: auto;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--story-ink);
+  font-size: var(--story-size-count);
+  font-weight: var(--font-bold);
+  line-height: 0.8; /* the box hugs the digits, so the box is centred on the screen and the title sits close */
+  letter-spacing: var(--story-track-tight);
+  font-variant-numeric: tabular-nums;
 }
 
-.site-about__structure-frame {
-  margin-top: var(--space-3);
-  padding: var(--space-10) var(--space-12);
-  border: 1px solid var(--color-panel-line);
-  border-radius: var(--radius-xl);
-  background: var(--color-panel);
-  box-shadow: var(--shadow-popover);
+/* PPI Country: the title stays on the left while the chapter logos scroll past on the right, one
+   per row, alternately toward the left and the right edge of their column */
+.site-about__countries {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--space-10);
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: calc(var(--space-16) * 4) var(--story-gutter) calc(var(--space-16) * 2);
+}
+
+/* a soft dot texture behind the logos, as wide as the screen and faded out at the top and bottom */
+.site-about__countries::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: radial-gradient(circle, var(--story-line) 1px, transparent 1px) 0 0 / var(--space-6)
+    var(--space-6);
+  mask-image: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--color-black) 30%, transparent) 15%,
+    var(--color-black) 35%,
+    var(--color-black) 65%,
+    color-mix(in srgb, var(--color-black) 30%, transparent) 85%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.site-about__countries-side {
+  align-self: start;
+}
+
+/* centred under the number; aboutTally moves each line to its place in the PPI Country section */
+.site-about__tally-title {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.site-about__countries-title,
+.site-about__countries-region {
+  margin: 0;
+  color: var(--story-ink);
+  font-size: clamp(var(--text-3xl), 3.2vw, var(--text-5xl));
+  font-weight: var(--font-bold);
+  line-height: var(--leading-5xl);
+  letter-spacing: var(--story-track-tight);
+}
+
+.site-about__countries-region {
+  margin-top: var(--space-6);
+}
+
+/* two columns, close together: odd rows on the left, even rows on the right (raised half a step);
+   both logos of a row share one sideways shift, sin(row), so the columns never squeeze together */
+.site-about__logos {
+  --wave: clamp(var(--space-8), 8vw, calc(var(--space-16) * 2));
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  gap: calc(var(--space-16) * 2) clamp(var(--space-8), 10vw, calc(var(--space-16) * 2.5));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-about__logos li {
+  --lift: 0;
+  translate: calc(sin(var(--row) * 0.6rad) * var(--wave)) var(--lift);
+}
+
+.site-about__logos li:nth-child(even) {
+  --lift: calc(var(--space-12) * -1.5);
+}
+
+/* quiet by default: round white medallions with a gold hairline and a soft glow; they rise out of
+   the dark as they scroll in. */
+.site-about__logos img {
+  width: clamp(4rem, 8vw, 6.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  padding: clamp(var(--space-3), 1.6vw, var(--space-4));
+  border: 1px solid var(--story-gold-line);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  box-shadow: 0 0 var(--space-10) color-mix(in srgb, var(--color-gold) 16%, transparent);
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .site-about__logos img {
+      animation: universe-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 10rem;
+    }
+  }
+}
+
+/* aboutTally lays the section over the pinned tally (is-handoff), so the title lands in its place as the logos rise */
+.site-about__countries.is-handoff {
+  margin-top: -100svh;
+}
+
+@media (min-width: 64rem) {
+  .site-about__countries {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-16);
+  }
+
+  /* the title is already pinned when the section reaches the top, so the gap above the logos moves onto them */
+  .site-about__countries.is-handoff {
+    padding-top: 0;
+  }
+
+  .site-about__countries.is-handoff .site-about__logos {
+    padding-top: calc(var(--space-16) * 4);
+  }
+
+  /* pinned for the whole section, the two lines level with the middle of the screen */
+  .site-about__countries-side {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: center;
+    height: 100svh;
+  }
+}
+
+/* Kolaborasi: the title and a plain list of cards; AboutStory adds `is-stacking` to pin one screen: the title halves part like a door and the cards pile up in the same place */
+.site-about__kolaborasi {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding-block: calc(var(--space-16) * 1.5);
   overflow: hidden;
 }
 
-.site-about__structure-frame .site-about__structure-img {
-  margin: 0 calc(-1 * var(--space-12));
-  width: calc(100% + 2 * var(--space-12));
+.site-about__outline {
+  position: absolute;
+  bottom: var(--space-6);
+  left: 0;
+  margin: 0;
+  color: transparent;
+  font-size: var(--story-size-outline);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-5xl);
+  white-space: nowrap;
+  -webkit-text-stroke: 1px var(--story-line);
+  pointer-events: none;
+}
+
+.site-about__kolaborasi-title {
+  position: relative;
+  margin: 0;
+  padding-inline: var(--story-gutter);
+  color: var(--story-ink);
+  font-size: var(--story-size-title);
+  font-weight: var(--font-light);
+  line-height: var(--leading-5xl);
+  letter-spacing: var(--story-track-tight);
+}
+
+.site-about__cards {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--story-gutter) 0;
+}
+
+.site-about__card {
+  position: relative;
+  padding: clamp(var(--space-6), 3vw, var(--space-12));
+  border: 1px solid var(--story-line);
+  border-radius: calc(var(--radius-xl) * 2);
+  /* opaque, so a card that stacks on another hides it */
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-brand-800) 75%, var(--color-black)),
+    var(--color-black)
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 10%, transparent),
+    0 var(--space-6) var(--space-16) color-mix(in srgb, var(--color-black) 50%, transparent);
+}
+
+/* one cell: the title and the cards sit on top of each other, the cards all one height */
+.site-about__kolaborasi.is-stacking {
+  height: 100svh;
+  min-height: 0;
+  padding-block: var(--space-8);
+  place-items: center;
+}
+
+.is-stacking .site-about__kolaborasi-title,
+.is-stacking .site-about__cards {
+  grid-area: 1 / 1;
+}
+
+/* the halves wrap under each other on a narrow screen and still part sideways */
+.is-stacking .site-about__kolaborasi-title {
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.3em;
+  text-align: center;
+}
+
+.is-stacking .site-about__cards {
+  width: min(100%, 44rem);
+  padding: 0 var(--story-gutter);
+}
+
+.is-stacking .site-about__card {
+  grid-area: 1 / 1;
+}
+
+.site-about__card-number {
+  display: block;
+  margin-bottom: var(--space-6);
+  color: var(--color-gold);
+  font-size: var(--text-5xl);
+  font-weight: var(--font-light);
+  line-height: var(--leading-5xl);
+}
+
+.site-about__card p {
+  margin: 0;
+  color: var(--story-muted);
+  font-size: var(--text-lg);
+  line-height: var(--story-leading-prose);
+}
+
+/* Profil and Visi: one big statement each; AboutStory lights the words one by one */
+.site-about__vision,
+.site-about__profil {
+  display: grid;
+  align-content: center;
+  gap: var(--space-8);
+  min-height: 100svh;
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: var(--space-16) var(--story-gutter);
+}
+
+.site-about__vision-text,
+.site-about__profil-text {
+  margin: 0;
+  color: var(--story-ink);
+  font-size: clamp(var(--text-3xl), 4.6vw, 4.5rem);
+  font-weight: var(--font-light);
+  line-height: var(--leading-3xl);
+  letter-spacing: var(--story-track-tight);
+}
+
+/* white space before the number below opens */
+.site-about__profil {
+  margin-bottom: calc(var(--space-16) * 4);
+}
+
+/* Misi: two halves. AKSI, huge, on the left, the missions on the right. AboutStory pins the section, adds `is-tracking` (the missions are stacked in one place) and, as you scroll, moves `is-active` (mission) and `is-lit` (its letter of AKSI) from one to the next: only the text changes, nothing scrolls. Without it every letter is lit and the missions are a plain list. */
+.site-about__mission {
+  display: grid;
+  align-content: center;
+  gap: var(--space-8);
+  min-height: 100svh;
+  max-width: var(--measure-page);
+  margin: 0 auto calc(var(--space-16) * 4); /* white space before the next chapter */
+  padding: var(--space-16) var(--story-gutter);
+}
+
+/* the title and AKSI share one centre line */
+.site-about__mission-side {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  text-align: center;
+}
+
+.site-about__mission-side .site-about__eyebrow {
+  color: var(--story-ink); /* gold is only the lit letter of AKSI */
+  font-size: var(--text-3xl);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.site-about__aksi {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  color: var(--color-gold);
+  font-size: var(--story-size-aksi);
+  font-weight: var(--font-bold);
+  line-height: 1;
+  letter-spacing: var(--story-track-tight);
+}
+
+.site-about__aksi span {
+  transition:
+    color var(--duration-base),
+    scale var(--duration-base),
+    opacity var(--duration-base),
+    -webkit-text-stroke-color var(--duration-base);
+}
+
+/* unlit letters sit further back: a pale outline, a little smaller; the lit one steps forward, solid gold */
+.site-about__mission.is-tracking .site-about__aksi span {
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--story-ink) 34%, transparent);
+  scale: 0.94;
+}
+
+.site-about__mission.is-tracking .site-about__aksi span.is-lit {
+  color: var(--color-gold);
+  scale: 1.1;
+  -webkit-text-stroke-color: var(--color-gold);
+}
+
+.site-about__missions {
+  display: grid;
+  gap: var(--space-10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-about__missions li {
+  display: grid;
+  align-content: center;
+  gap: var(--space-6);
+}
+
+.site-about__missions strong {
+  color: var(--story-ink);
+  font-size: clamp(var(--text-3xl), 4.4vw, var(--text-6xl));
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-4xl);
+}
+
+.site-about__mission-body {
+  color: color-mix(in srgb, var(--story-ink) 80%, transparent);
+  font-size: var(--text-xl);
+  line-height: var(--story-leading-prose);
+}
+
+/* pinned: the missions share one place; the slogan and then the text rise in */
+.site-about__mission.is-tracking .site-about__missions li {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+
+.site-about__mission.is-tracking .site-about__missions li > * {
+  opacity: 0;
+  translate: 0 var(--space-8);
+  filter: blur(var(--space-2)); /* out of focus until it is the one on screen */
+  transition:
+    opacity var(--duration-base),
+    translate var(--duration-base),
+    filter var(--duration-base);
+}
+
+.site-about__mission.is-tracking .site-about__missions li.is-active {
+  pointer-events: auto;
+}
+
+.site-about__mission.is-tracking .site-about__missions li.is-active > * {
+  opacity: 1;
+  translate: none;
+  filter: none;
+}
+
+.site-about__mission.is-tracking .site-about__missions li.is-active > .site-about__mission-body {
+  transition-delay: 0.15s;
+}
+
+@media (min-width: 64rem) {
+  .site-about__mission {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    column-gap: var(--space-12);
+  }
+}
+
+/* Struktur: the organisation chart. Nodes are buttons laid out by plain CSS; OrgChart measures them and draws the connector lines (SVG) between them. From 80rem it is the tree; below that a stack indented by level. AboutStory pins it and draws it level by level while scrolling (wide, tall screens) */
+.site-about__org {
+  display: grid;
+  align-content: center;
+  gap: var(--space-10);
+  min-height: 100svh;
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: var(--space-10) var(--story-gutter);
+}
+
+.site-about__org-stage {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.site-about__org-lines {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.site-about__org-line {
+  fill: none;
+  stroke: var(--story-gold-line);
+  stroke-width: 2;
+  stroke-dasharray: 1; /* pathLength is 1, so AboutStory draws a line by moving the offset from 1 to 0 */
+  stroke-dashoffset: 0;
+  transition:
+    stroke var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.site-about__org-line.is-lit {
+  stroke: var(--color-gold);
+}
+
+.site-about__org-top,
+.site-about__org-arm,
+.site-about__org-pair,
+.site-about__org-dirs {
+  display: contents; /* below 64rem the units are one stack */
+}
+
+.site-about__node {
+  position: relative;
+  z-index: 1;
+  margin-inline-start: calc(var(--depth) * var(--space-4));
+  padding: var(--space-4) var(--space-5); /* every name is two lines (a break in the dictionary), so every box is the same height */
+  border: 1px solid var(--story-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-brand-800) 75%, transparent),
+    color-mix(in srgb, var(--color-black) 70%, transparent)
+  );
+  color: var(--story-ink);
+  font-family: inherit;
+  font-size: var(--story-size-node);
+  font-weight: var(--font-semibold);
+  line-height: var(--story-leading-node);
+  text-align: left;
+  white-space: pre-line;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast),
+    color var(--duration-fast),
+    filter var(--duration-fast);
+}
+
+.site-about__node.is-lead {
+  border-color: var(--story-gold-line);
+}
+
+.site-about__node:hover,
+.site-about__node.is-lit {
+  border-color: var(--color-gold);
+}
+
+.site-about__node.is-active {
+  color: var(--color-gold);
+}
+
+/* filter and stroke opacity, not opacity: AboutStory animates the nodes' opacity */
+.has-active .site-about__node:not(.is-lit) {
+  filter: brightness(0.5);
+}
+
+.has-active .site-about__org-line:not(.is-lit) {
+  opacity: 0.3;
+}
+
+.site-about__org-detail {
+  position: sticky;
+  top: var(--space-16);
+  z-index: 2;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-black) 85%, transparent);
+  color: var(--story-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.site-about__org-detail h3 {
+  margin: 0 0 var(--space-1);
+  color: var(--story-ink);
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-xl);
+}
+
+.site-about__org-detail p {
+  margin: 0;
+}
+
+.site-about__org-detail button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-gold);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (min-width: 80rem) {
+  .site-about__org-stage {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.6fr) minmax(0, 1.25fr);
+    grid-template-areas:
+      "detail top ."
+      "left . right"
+      "dirs dirs dirs";
+    column-gap: var(--space-8);
+    row-gap: var(--space-10);
+  }
+
+  .site-about__org-lines {
+    display: block;
+  }
+
+  .site-about__org-detail {
+    position: static;
+    grid-area: detail;
+    align-self: start;
+    padding: 0;
+    background: none;
+  }
+
+  .site-about__org-top,
+  .site-about__org-arm,
+  .site-about__org-dirs {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .site-about__org-top {
+    grid-area: top;
+  }
+
+  .site-about__org-arm {
+    justify-items: center;
+  }
+
+  .site-about__org-arm--left {
+    grid-area: left;
+  }
+
+  .site-about__org-arm--right {
+    grid-area: right;
+  }
+
+  .site-about__org-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    width: 100%;
+  }
+
+  .site-about__org-dirs {
+    grid-area: dirs;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .site-about__node {
+    margin-inline-start: 0;
+    padding-inline: var(--space-2);
+    text-align: center;
+  }
+
+  .site-about__org-arm > .site-about__node {
+    width: min(100%, 24rem);
+  }
+}
+
+/* Sejarah: periods in a list, the year is the title above its picture; AboutStory adds `is-stepping` to turn the section into a pinned fly-through: "History" stays in one line at the top middle, the pictures grow out of the distance on both sides of the middle and zoom past the screen edges */
+.site-about__history {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-10);
+  min-height: 100svh;
+  padding: calc(var(--space-16) * 2) var(--story-gutter) calc(var(--space-16) * 3);
+  overflow-x: clip; /* zoomed pictures leave at the screen's edge, no sideways scroll */
+}
+
+.site-about__history .site-about__eyebrow {
+  position: relative;
+  z-index: 3;
+  color: var(--story-ink);
+  font-size: var(--text-6xl);
+  font-weight: var(--font-light);
+  line-height: var(--leading-6xl);
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.site-about__periods {
+  position: relative;
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-about__period-year {
+  margin: 0;
+  color: var(--story-ink);
+  font-size: clamp(var(--text-4xl), 8vw, 7rem);
+  font-weight: var(--font-light);
+  line-height: var(--leading-3xl);
+  letter-spacing: var(--story-track-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-about__period-shot {
+  position: relative;
+  margin: 0;
+}
+
+.site-about__period-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  border: 1px solid var(--story-line);
+}
+
+/* small label on the picture's corner */
+.site-about__period-shot figcaption {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-white);
+  color: var(--color-black);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  letter-spacing: var(--story-track-wide);
+  text-transform: uppercase;
+}
+
+/* fly-through: the list fills the pinned section; GSAP places and scales each picture */
+.site-about__periods.is-stepping {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  isolation: isolate; /* the pictures' negative z-index stays behind the heading, not behind the page */
+}
+
+.is-stepping .site-about__period {
+  display: contents;
+}
+
+/* fly-through: the year is a tab above the picture's inner top corner (right on the left pictures, left on the right ones) */
+.is-stepping .site-about__period-year {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-3xl);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.is-stepping .site-about__period:nth-child(even) .site-about__period-year {
+  right: auto;
+  left: 0;
+}
+
+.is-stepping .site-about__period-shot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(40vw, 40rem);
+  margin: 0;
+}
+
+/* The AD/ART PDF in a window (title bar with three dots and the file name), read in place and tilted by documentScroll in scroll-motion.tsx. */
+.site-about__ad {
+  position: relative;
+  isolation: isolate;
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: calc(var(--space-12) * 3) var(--story-gutter) calc(var(--space-12) * 2);
+  perspective: 1000px;
+}
+
+.site-about__ad .site-about__heading {
+  margin-bottom: var(--space-16);
+  text-align: center;
+}
+
+.site-about__doc {
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--color-border); /* the viewer backdrop behind the pages */
+  box-shadow: var(--shadow-popover);
+}
+
+.site-about__doc-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-black);
+  color: var(--color-on-panel-muted);
+  font-size: var(--text-base);
+}
+
+.site-about__doc-bar i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-danger-bright);
+}
+
+.site-about__doc-bar i:nth-child(2) {
+  background: var(--color-gold);
+}
+
+.site-about__doc-bar i:nth-child(3) {
+  margin-right: var(--space-3);
+  background: var(--color-success-bright);
+}
+
+.site-about__doc iframe {
+  display: block;
+  width: 100%;
+  height: min(85svh, 56rem);
+  border: 0;
+}
+
+/* Universe theme for Home and About: the particle canvas (components/universe.tsx) stays behind
+   the content, the shared tokens turn dark inside, and elements with `holo` become glass panels
+   that tilt toward the mouse. Every moving part is off with reduced motion. */
+.universe {
+  --color-bg: transparent;
+  --color-surface: color-mix(in srgb, var(--color-white) 5%, transparent);
+  --color-text: var(--color-brand-50);
+  --color-text-muted: color-mix(in srgb, var(--color-brand-50) 74%, transparent);
+  --color-border: color-mix(in srgb, var(--color-white) 16%, transparent);
+  --color-border-subtle: color-mix(in srgb, var(--color-white) 12%, transparent);
+  --color-hover: color-mix(in srgb, var(--color-white) 8%, transparent);
+  --color-focus: var(--color-brand-400);
+  --color-accent: color-mix(in srgb, var(--color-brand-600) 35%, var(--color-brand-200));
+  --holo-line: color-mix(in srgb, var(--color-brand-400) 34%, transparent);
+  --holo-glow: color-mix(in srgb, var(--color-brand-600) 22%, transparent);
+  --card-glow: 0 0 var(--space-16) color-mix(in srgb, var(--color-white) 8%, transparent); /* the soft white shadow on every card */
+  --universe-h: 100svh;
+  position: relative;
+  display: flow-root; /* the last block's margin stays inside the dark background */
+  isolation: isolate;
+  overflow-x: clip;
+  color-scheme: dark;
+  background:
+    radial-gradient(
+      ellipse 90% 45% at 50% 0%,
+      color-mix(in srgb, var(--color-brand-800) 75%, transparent),
+      transparent 70%
+    ),
+    var(--color-brand-950);
+  color: var(--color-text);
+}
+
+/* Home only: plain black instead of the navy glow. */
+.universe--black {
+  background: var(--color-black);
+}
+
+/* Sticky with a negative margin: it fills the screen while the page scrolls, takes no space. */
+.universe__cosmos {
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: var(--universe-h);
+  margin-bottom: calc(-1 * var(--universe-h));
+  pointer-events: none;
+}
+
+.universe .holo {
+  position: relative;
+  border: 1px solid var(--holo-line);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      circle at var(--holo-mx, 50%) var(--holo-my, 0%),
+      color-mix(in srgb, var(--color-brand-400) 14%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-white) 7%, transparent),
+      color-mix(in srgb, var(--color-brand-800) 24%, transparent)
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 14%, transparent),
+    0 var(--space-6) var(--space-16) color-mix(in srgb, var(--color-black) 45%, transparent),
+    0 0 var(--space-10) var(--holo-glow),
+    var(--card-glow);
+  transform: perspective(60rem) rotateX(var(--holo-rx, 0deg)) rotateY(var(--holo-ry, 0deg));
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.universe .holo:hover,
+.universe .holo:focus-within {
+  border-color: color-mix(in srgb, var(--color-brand-400) 60%, transparent);
+}
+
+/* Scan lines over the top of the panel and gold corner ticks just outside it. */
+.universe .holo::after,
+.universe .holo::before {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.universe .holo::after {
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-white) 4%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+  mask-image: linear-gradient(180deg, var(--color-black), transparent 60%);
+}
+
+.universe .holo::before {
+  inset: calc(-1 * var(--space-1-5));
+  background:
+    linear-gradient(var(--color-brand-400), var(--color-brand-400)) top left / var(--space-5) 1px
+      no-repeat,
+    linear-gradient(var(--color-brand-400), var(--color-brand-400)) top left / 1px var(--space-5)
+      no-repeat,
+    linear-gradient(var(--color-brand-400), var(--color-brand-400)) bottom right / var(--space-5)
+      1px no-repeat,
+    linear-gradient(var(--color-brand-400), var(--color-brand-400)) bottom right / 1px
+      var(--space-5) no-repeat;
+  opacity: 0.7;
+}
+
+.universe .home-hero a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  padding: var(--space-3) var(--space-8);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* The globe stage (components/globe.tsx): a scene of its own, as on the home flight and the About
+   hero. The canvas fills it; the text and the country cards float over it. */
+.home-flight {
+  --stage-gap: var(--space-3);
+  position: relative;
+}
+
+.home-flight__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      ellipse 120% 70% at 50% 100%,
+      color-mix(in srgb, var(--color-brand-600) 28%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-brand-800) 55%, transparent),
+      transparent 60%
+    ),
+    var(--color-brand-950); /* the particle field stays outside it */
+}
+
+.home-flight {
+  padding: var(--stage-gap);
+}
+
+.home-flight__stage {
+  position: relative; /* the skip button sits at its bottom right */
+  background: none; /* Home only: no frame, the globe floats in the universe behind it */
+  display: grid;
+  align-content: start;
+  gap: var(--space-10);
+  min-height: calc(100svh - 2 * var(--stage-gap));
+  padding: calc(var(--space-16) * 1.5) var(--space-5) var(--space-10);
+}
+
+.globe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.globe:active {
+  cursor: grabbing;
+}
+
+.home-flight__hero,
+.home-flight__route {
+  position: relative;
+  pointer-events: none;
+}
+
+.home-flight__hero a,
+.home-flight__route a {
+  pointer-events: auto;
+}
+
+/* A "Skip" chip (white border, see-through) with an arrow moving down, at the bottom right of the globe:
+   scrolls to the welcome message. */
+.home-flight__skip {
+  position: absolute;
+  right: var(--space-6);
+  bottom: var(--space-8);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-white);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wide);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.home-flight__skip:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-white) 14%, transparent);
+}
+
+.home-flight__skip svg {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* With motion the chip waits off to the right and slides in at the second country (data-skip, set by the globe). */
+@media (prefers-reduced-motion: no-preference) {
+  .home-flight__skip {
+    transition:
+      translate calc(var(--duration-base) * 2) var(--ease-out),
+      opacity calc(var(--duration-base) * 2) var(--ease-out),
+      visibility calc(var(--duration-base) * 2);
+  }
+
+  .home-flight:not([data-skip="in"]) .home-flight__skip {
+    visibility: hidden;
+    translate: calc(100% + var(--space-6)) 0;
+    opacity: 0;
+  }
+
+  .home-flight__skip svg {
+    animation: skip-arrow 1.4s var(--ease-out) infinite;
+  }
+}
+
+@keyframes skip-arrow {
+  from {
+    opacity: 0;
+    translate: 0 -60%;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    translate: 0 60%;
+  }
+}
+
+.home-flight__hero {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-6);
+  text-align: center;
+}
+
+.home-flight__hero h1,
+.home-flight__region {
+  max-width: 16ch;
+  margin: 0;
+  color: var(--color-brand-50);
+  font-family: var(--font-sans);
+  font-size: var(--text-5xl);
+  font-weight: var(--font-light);
+  line-height: var(--leading-5xl);
+  letter-spacing: calc(var(--tracking-wide) * -0.3);
+  text-wrap: balance;
+}
+
+/* Two lines, big and bold; on scroll the top one leaves to the left and the bottom one to the right. */
+.home-flight__hero h1 {
+  max-width: none;
+  font-weight: var(--font-bold);
+}
+
+.home-flight__hero h1 span {
+  display: block;
+}
+
+.home-flight__route {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-8);
+  text-align: center;
+}
+
+.home-flight__list {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-flight__stop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+/* A country's cards: its info (the same panel as the slider at the bottom of Home) and a photo. */
+.home-flight__cards {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.home-flight__card {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--card-glow);
+}
+
+.home-flight__card--info {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--color-black);
+  text-align: start;
+}
+
+.home-flight__card--info h2 {
+  margin: 0;
+  color: var(--color-brand-50);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-light);
+  line-height: var(--leading-2xl);
+}
+
+.home-flight__card--info .ppi-slider__desc {
+  max-width: none;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.home-flight__card--photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+@media (min-width: 48rem) {
+  .home-flight__hero h1,
+  .home-flight__region {
+    font-size: calc(var(--text-6xl) * 1.3);
+  }
+
+  .home-flight__hero h1 {
+    font-size: clamp(var(--text-5xl), 8vw, calc(var(--text-6xl) * 1.9));
+  }
+
+  .home-flight__cards {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* The scroll flight: three quarters of a screen per step of the story (STEPS); the stage stays put
+   while the globe flies. The hero fades out (--flight-hero), then one region title at a time
+   fades in (is-active); between the regions each country's cards glide up over the scene, the
+   photo slower than the info card, with a wide gap to the next country's cards (--card-t,
+   --card-o from the canvas). */
+@media (prefers-reduced-motion: no-preference) {
+  .home-flight {
+    height: calc((var(--flight-steps) - 1) * 75svh + 100svh);
+  }
+
+  .home-flight__stage {
+    position: sticky;
+    top: var(--stage-gap);
+    height: calc(100svh - 2 * var(--stage-gap));
+  }
+
+  .home-flight__stage {
+    align-content: stretch; /* the hero fills the stage, so its title sits at the centre */
+  }
+
+  .home-flight__hero {
+    grid-area: 1 / 1;
+    align-content: center;
+  }
+
+  .home-flight__hero {
+    opacity: var(--flight-hero, 1);
+  }
+
+  .home-flight__hero-top {
+    translate: calc((1 - var(--flight-hero, 1)) * -45vw) 0;
+  }
+
+  .home-flight__hero-bottom {
+    translate: calc((1 - var(--flight-hero, 1)) * 45vw) 0;
+  }
+
+  .home-flight__route {
+    position: absolute;
+    inset: 0;
+    opacity: var(--flight-list, 0);
+  }
+
+  /* The region title rests where the country cards do (top left, same inset) and leaves as they arrive. */
+  .home-flight__stop {
+    position: absolute;
+    top: var(--card-y);
+    left: var(--card-x);
+    justify-items: start;
+    text-align: start;
+    opacity: 0;
+    translate: 0 var(--space-8);
+    filter: blur(8px);
+    transition:
+      opacity 0.6s var(--ease-out),
+      translate 0.6s var(--ease-out),
+      filter 0.6s var(--ease-out);
+  }
+
+  .home-flight__stop.is-active {
+    opacity: 1;
+    translate: 0 0;
+    filter: none;
+  }
+
+  .home-flight__stage {
+    --card-x: 14%; /* how far in from the sides and from the top/bottom the cards and the region title rest */
+    --card-y: 16%;
+  }
+
+  .home-flight__cards {
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: var(--card-o, 0);
+    pointer-events: none;
+  }
+
+  .home-flight__card {
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  .home-flight__card--info {
+    top: var(--card-y);
+    left: var(--card-x);
+    width: min(24rem, 30%);
+    translate: 0 calc(var(--card-t, 2) * -180svh);
+  }
+
+  .home-flight__card--info .ppi-slider__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .home-flight__card--photo {
+    right: var(--card-x);
+    bottom: var(--card-y);
+    width: min(22rem, 26%);
+    translate: 0 calc(var(--card-t, 2) * -130svh);
+  }
+
+  /* Every other country swaps the two: photo top left, info bottom right. */
+  .home-flight__cards:nth-child(even of .home-flight__cards) .home-flight__card--info {
+    top: auto;
+    right: var(--card-x);
+    bottom: var(--card-y);
+    left: auto;
+  }
+
+  .home-flight__cards:nth-child(even of .home-flight__cards) .home-flight__card--photo {
+    top: var(--card-y);
+    right: auto;
+    bottom: auto;
+    left: var(--card-x);
+  }
+
+  .home-flight__hero h1 {
+    animation: globe-arrive 1.4s var(--ease-out) both;
+  }
+}
+
+/* Phones: the cards take most of the width; the contact lines stay in the slider below. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 48rem) {
+  .home-flight__stage {
+    --card-x: 4%;
+    --card-y: 9%;
+  }
+
+  .home-flight__card--info {
+    width: 72%;
+  }
+
+  .home-flight__card--info :is(.ppi-slider__pic, .ppi-slider__social-label) {
+    display: none;
+  }
+
+  .home-flight__card--photo {
+    width: 52%;
+  }
+}
+
+@keyframes globe-arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-6);
+    filter: blur(12px);
+  }
+}
+
+/* Glass blur only where there is a GPU budget for it: it re-blurs the moving canvas each frame. */
+@media (min-width: 48rem) {
+  .universe .holo {
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+}
+
+.universe .home-section {
+  background: transparent;
+}
+
+.universe :is(.home-section h2, .home-welcome__text h2, .home-welcome__name) {
+  color: var(--color-brand-400);
+}
+
+.universe .home-card h3 {
+  color: var(--color-text);
+}
+
+.universe .home-card p {
+  color: var(--color-text-muted);
+}
+
+.universe .home-card .home-card__action:hover {
+  background: color-mix(in srgb, var(--color-brand-600) 75%, var(--color-brand-400));
+}
+
+/* News sits on a full-width black band (the universe shows through elsewhere). */
+.home-news {
+  --news-radius: calc(var(--radius-xl) * 3);
+  border-radius: var(--news-radius) var(--news-radius) 0 0;
+  background: var(--color-black);
+}
+
+/* Right after the events band, the news overlaps its bottom padding so white shows behind the rounded corners. */
+.home-events + .home-news {
+  margin-top: calc(-1 * var(--news-radius));
+}
+
+.home-news .past-event {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.home-news .home-section {
+  padding-block: calc(var(--space-12) * 3);
+}
+
+/* Our Partners: the same heading as the news, on the black band above the logo row. */
+.home-partners {
+  background: var(--color-black);
+}
+
+.home-partners .home-section {
+  padding-block: var(--space-12) 0;
+}
+
+/* Below the logo row the black band fades to transparent over the next section. */
+.home-partners:not(.home-statutes) {
+  position: relative;
+  margin-bottom: calc(
+    var(--space-16) * 3
+  ); /* room for the fade below, so it never reaches the footer */
+}
+
+.home-partners:not(.home-statutes)::after {
+  content: "";
+  position: absolute; /* outside the black band, or its own background would hide the fade */
+  inset: 100% 0 auto;
+  pointer-events: none;
+  height: calc(var(--space-16) * 2);
+  background: linear-gradient(
+    var(--color-black),
+    color-mix(in srgb, var(--color-black) 70%, transparent) 25%,
+    color-mix(in srgb, var(--color-black) 30%, transparent) 55%,
+    color-mix(in srgb, var(--color-black) 8%, transparent) 80%,
+    transparent
+  ); /* eased stops so the fade has no visible edge */
+}
+
+.home-partners .card-rail__head {
+  justify-content: center;
+  margin-bottom: var(--space-16);
+}
+
+.home-statutes {
+  padding-block: calc(var(--space-16) * 2) var(--space-12);
+}
+
+/* Two cards in a row (recruitment, then statutes) share one gap. */
+.home-statutes + .home-statutes {
+  padding-top: 0;
+}
+
+.home-statutes__list {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: 0 var(--space-6);
+  list-style: none;
+}
+
+/* A white rounded card: file icon, title with description and type · size, then the download button. */
+.home-statutes__card {
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.home-statutes__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.home-statutes__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-statutes__text h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.home-statutes__text p {
+  margin: var(--space-1) 0 0;
+  color: color-mix(in srgb, var(--color-black) 60%, transparent);
+  font-size: var(--text-sm);
+}
+
+.home-statutes__text .home-statutes__desc {
+  margin-block: var(--space-2);
+  font-size: var(--text-base);
+}
+
+.home-statutes__icon {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  fill: none;
+  stroke: var(--color-brand-600);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-statutes__older {
+  padding: 0 var(--space-6) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.home-statutes__older summary {
+  cursor: pointer;
+}
+
+.home-statutes__older ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+
+@media (max-width: 40rem) {
+  .home-statutes__row {
+    flex-wrap: wrap;
+  }
+
+  .home-statutes__text {
+    flex-basis: calc(100% - 6rem);
+  }
+
+  .home-statutes__row .card-rail__all {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Flipped: black with white text at rest, the sweep turns it white with black text. */
+.home-statutes .card-rail__all {
+  --btn-bg: var(--color-black);
+  --btn-fg: var(--color-white);
+  --btn-line: var(--color-black);
+}
+
+/* Home: Our Past Events, a sideways row of photo cards (arrows page it one card at a time). */
+.card-rail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.universe .past-events h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: var(--font-extrabold);
+  text-align: left;
+}
+
+.past-events .site-skeleton--heading {
+  margin-inline: 0;
+}
+
+.card-rail__arrows {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.card-rail__arrow {
+  display: grid;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+
+.card-rail__arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The track runs from screen edge to screen edge so cards slide off the screen, not off the content column;
+   the padding puts the first card (and the snap point) back on the column's edge: the column is
+   --measure-page wide with --space-6 of padding, as in .home-section and .home-events__inner. */
+.card-rail__track {
+  --rail-gutter: max(var(--space-6), calc((100vw - var(--measure-page)) / 2 + var(--space-6)));
+  display: flex;
+  gap: var(--space-4);
+  margin: calc(-1 * var(--space-16)) calc(-1 * var(--rail-gutter)); /* room for the cards' shadow */
+  padding: var(--space-16) var(--rail-gutter);
+  scroll-padding-inline: var(--rail-gutter);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.card-rail__track::-webkit-scrollbar {
+  display: none;
+}
+
+.past-event {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 0 0 85%;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--card-glow);
+  color: var(--color-white);
+}
+
+@media (min-width: 48rem) {
+  .past-event {
+    flex-basis: calc((100% - var(--space-4)) / 2);
+  }
+}
+
+@media (min-width: 64rem) {
+  .past-event {
+    flex-basis: calc((100% - 2 * var(--space-4)) / 3);
+  }
+}
+
+.past-event__image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.past-event__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-16) var(--space-6) var(--space-6);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--color-black) 85%, transparent));
+}
+
+.past-event__tag {
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-black);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-bold);
+}
+
+.past-event__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-2xl);
+}
+
+.past-event__date {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.past-event__action {
+  text-decoration: none;
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+/* Home events: a light band with wide photo cards; the row runs on to the screen edge to show there is more. */
+.home-events {
+  background: var(--color-white);
+  color: var(--color-brand-950);
+}
+
+.home-events__inner {
+  max-width: var(--measure-page);
+  margin-inline: auto;
+  padding: calc(var(--space-12) * 4) var(--space-6) calc(var(--space-12) * 5);
+}
+
+.home-events h2 {
+  margin: 0;
+  color: inherit;
+  font-weight: var(--font-extrabold);
+}
+
+/* The section titles of both rails. */
+:is(.past-events, .home-events) h2 {
+  font-size: var(--text-4xl);
+  line-height: var(--leading-4xl);
+}
+
+@media (min-width: 48rem) {
+  :is(.past-events, .home-events) h2 {
+    font-size: var(--text-5xl);
+    line-height: var(--leading-5xl);
+  }
+}
+
+.home-events .site-skeleton--heading {
+  margin-inline: 0;
+}
+
+.card-rail__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.card-rail__all {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wide);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.event-wide {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 0 0 min(63rem, 85%);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  aspect-ratio: 4 / 3;
+  padding: var(--space-6);
+  overflow: hidden;
+  scroll-snap-align: start;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-brand-800), var(--color-brand-950));
+  box-shadow: var(--card-glow);
+  color: var(--color-white);
+}
+
+@media (min-width: 48rem) {
+  .event-wide {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.event-wide__image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Scroll reveal (see useReveal in card-rail.tsx): the heading and the cards slide up and fade in on their own.
+   The transition sits on the "shown" state, so hiding them at load is instant and only the reveal is animated. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-rail__head[data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+
+  .card-rail__track[data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 5rem;
+  }
+
+  .card-rail__head[data-reveal="shown"] {
+    transition:
+      opacity 0.7s var(--ease-out),
+      translate 0.7s var(--ease-out);
+  }
+
+  .card-rail__track[data-reveal="shown"] {
+    transition:
+      opacity 0.9s var(--ease-out) 0.15s,
+      translate 0.9s var(--ease-out) 0.15s;
+  }
+}
+
+/* The photo zooms in slowly while its card is hovered or focused (the card clips it). */
+@media (prefers-reduced-motion: no-preference) {
+  .past-event__image,
+  .event-wide__image {
+    scale: 1.2; /* room for the parallax slide (--par, set on scroll by scroll-motion.tsx) */
+    translate: 0 var(--par, 0%);
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .past-event:is(:hover, :focus-within) .past-event__image,
+  .event-wide:is(:hover, :focus-within) .event-wide__image {
+    transform: scale(1.08);
+  }
+}
+
+/* Darkens the bottom of the photo so the title stays readable. */
+.event-wide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    transparent 45%,
+    color-mix(in srgb, var(--color-black) 80%, transparent)
+  );
+}
+
+.event-wide__text {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.event-wide__text .past-event__tag {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+}
+
+.event-wide__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-3xl);
+}
+
+.event-wide__meta {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-lg);
+}
+
+.event-wide__action {
+  text-decoration: none;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+/* The last card of a rail: an outlined card with a centered button. */
+.rail-more {
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  color: inherit;
+}
+
+.home-events .rail-more {
+  color: var(--color-brand-950);
+}
+
+/* No photo, so no darkening gradient. */
+.rail-more::after {
+  content: none;
+}
+
+.rail-more .past-event__action {
+  margin-top: 0;
+}
+
+.universe .home-welcome {
+  padding: 0 var(--space-4) calc(var(--space-16) * 5);
+}
+
+/* With the flight, the welcome slides up under the last 40svh of the stage, so the .holo rise-in
+   starts as the globe becomes the dot, not after the stage has ended. */
+@media (prefers-reduced-motion: no-preference) {
+  .universe .home-welcome {
+    position: relative; /* above the sticky stage */
+    margin-top: calc(-1 * var(--welcome-lift));
+  }
+}
+
+.universe .home-welcome__inner {
+  max-width: 72rem;
+  padding: var(--space-12) var(--space-8);
+}
+
+.universe .home-welcome__photo {
+  background: transparent;
+}
+
+.universe .home-welcome__photo img {
+  border: 1px solid var(--holo-line);
+  box-shadow: 0 0 var(--space-10) var(--holo-glow);
+}
+
+.universe .site-notice.holo {
+  padding: var(--space-6);
+}
+
+.universe .home-logos {
+  background: var(--color-black);
+}
+
+@media (max-width: 48rem) {
+  .universe .home-welcome__inner {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Panels rise out of the dark as they scroll in (native scroll-driven animation; where it is
+     not supported they are simply there). */
+  @supports (animation-timeline: view()) {
+    .universe .holo {
+      animation: universe-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 16rem; /* a length, so tall panels are sharp early too */
+    }
+  }
+}
+
+@keyframes universe-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-12);
+    scale: 0.96;
+    filter: blur(4px);
+  }
 }
 
 /* Sign-in, sign-up and password reset: one centred card, no site header or footer. */
@@ -2253,7 +4142,19 @@ body:has(.auth-page) :is(.site-header, .site-footer) {
   display: none;
 }
 
+/* Dark theme for the auth pages: the shared tokens are redefined for everything inside. */
 .auth-page {
+  --color-surface: color-mix(in srgb, var(--color-white) 6%, var(--color-brand-950));
+  --color-text: var(--color-brand-50);
+  --color-text-muted: color-mix(in srgb, var(--color-brand-50) 65%, transparent);
+  --color-border: color-mix(in srgb, var(--color-white) 16%, transparent);
+  --color-hover: color-mix(in srgb, var(--color-white) 8%, transparent);
+  --color-focus: var(--color-brand-400);
+  --color-danger: var(--color-danger-bright);
+  --color-success: var(--color-success-bright);
+  color-scheme: dark;
+  background: var(--color-brand-950);
+  color: var(--color-text);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2263,23 +4164,101 @@ body:has(.auth-page) :is(.site-header, .site-footer) {
   padding: var(--space-6) var(--space-4);
 }
 
+.auth-page a {
+  color: var(--color-text);
+  font-weight: var(--font-medium);
+  text-decoration: none;
+}
+
+.auth-legal a {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.auth-page a:hover {
+  color: var(--color-brand-400);
+}
+
+/* Country photos fade one into the next: top half on phones (logo and buttons at the bottom),
+   left half on wider screens with the sign-in box on the right. */
+.auth-art {
+  position: relative;
+}
+
+.auth-art__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  /* The old photo stays until the new one, on top, has fully faded in: no dark dip. */
+  transition: opacity 0s 1.5s;
+}
+
+.auth-art__photo[data-shown] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 1.5s ease-in-out;
+}
+
+@media (max-width: 40rem) {
+  .auth-page {
+    justify-content: flex-end;
+    padding-top: 0;
+  }
+
+  .auth-art {
+    flex: 1 1 0;
+    min-height: 0;
+    width: calc(100% + 2 * var(--space-4));
+    margin-inline: calc(-1 * var(--space-4));
+    mask-image: linear-gradient(to bottom, var(--color-black) 60%, transparent);
+  }
+}
+
+@media (width > 40rem) {
+  .auth-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    place-items: center;
+    gap: 0;
+    padding: 0;
+  }
+
+  .auth-art {
+    align-self: stretch;
+    justify-self: stretch;
+  }
+
+  .auth-card {
+    width: calc(100% - 2 * var(--space-8));
+    max-width: calc(var(--measure) + 2 * var(--space-8));
+    padding: var(--space-8);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-popover);
+  }
+}
+
 .auth-card {
   display: grid;
   gap: var(--space-5);
   width: 100%;
-  max-width: calc(var(--measure) + 2 * var(--space-8));
-  padding: var(--space-8);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-primary) 5%, transparent),
-      color-mix(in srgb, var(--color-highlight) 12%, transparent)
-    ),
-    var(--color-surface);
-  box-shadow: var(--shadow-popover);
+  max-width: var(--measure);
   animation: auth-card-in var(--duration-base) var(--ease-out);
+}
+
+.auth-logo {
+  justify-self: center;
+  margin-bottom: var(--space-4);
+}
+
+.auth-logo img {
+  display: block;
+  height: var(--space-16);
+  width: auto;
 }
 
 @keyframes auth-card-in {
@@ -2355,28 +4334,51 @@ body:has(.auth-page) :is(.site-header, .site-footer) {
 }
 
 .auth-card .ui-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--size-touch);
+  min-height: calc(var(--space-12) + var(--space-2));
   width: 100%;
+  border-radius: var(--radius-full);
 }
 
-.auth-card .ui-button[data-variant="outline"] {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
+.auth-badge {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: var(--space-4);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-brand-400);
+  color: var(--color-brand-950);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  line-height: var(--leading-xs);
 }
 
-@media (hover: hover) {
-  .auth-card .ui-button:not(:disabled):hover {
-    background: var(--color-brand-950);
-  }
+/* Google's own button (an iframe, 40 px tall) lies invisibly over ours and takes the click. */
+.auth-google {
+  position: relative;
+}
 
-  .auth-card .ui-button[data-variant="outline"]:not(:disabled):hover {
-    background: var(--color-hover);
-  }
+.auth-google__slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  opacity: 0.0001;
+}
+
+.auth-google__slot > div {
+  transform: scaleY(1.4); /* 40 px → the 56 px of .auth-card .ui-button */
+}
+
+.auth-google:focus-within .ui-button {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .auth-card .ui-message {
@@ -2392,25 +4394,6 @@ body:has(.auth-page) :is(.site-header, .site-footer) {
   background: color-mix(in srgb, var(--color-success) 8%, transparent);
 }
 
-.auth-separator {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-}
-
-.auth-separator::before,
-.auth-separator::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--color-border);
-}
-
 .auth-footer {
   margin: 0;
   color: var(--color-text-muted);
@@ -2418,14 +4401,10 @@ body:has(.auth-page) :is(.site-header, .site-footer) {
   text-align: center;
 }
 
-.auth-home {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-.auth-home:hover {
-  text-decoration: underline;
+.auth-legal {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-6);
 }
 
 .site-archive {
@@ -2472,4 +4451,617 @@ body:has(.auth-page) :is(.site-header, .site-footer) {
 }
 .site-chip--5 {
   --chip-tone: var(--color-violet);
+}
+
+/* Settings: tabs on the left, the open tab on the right; one column on phones. Black page,
+   light cards and fields (brand tokens only). */
+body:has(.site-settings) {
+  background: var(--color-black);
+}
+
+.site-settings {
+  --color-text: var(--color-on-panel);
+  --color-text-muted: var(--color-on-panel-muted);
+  --color-border-subtle: var(--color-panel-line);
+  --color-hover: var(--color-panel-hover);
+  --settings-light: var(--color-brand-50);
+  --settings-ink: var(--color-brand-950);
+  --settings-ink-muted: color-mix(in srgb, var(--color-brand-950) 70%, transparent);
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: var(--space-8);
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--space-12) var(--space-4);
+  color: var(--color-text);
+}
+
+.site-settings a {
+  color: var(--color-brand-200);
+}
+
+.site-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-self: start;
+}
+
+.site-settings-heading {
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+}
+
+.site-settings .site-settings-nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-settings .site-settings-nav a:hover,
+.site-settings .site-settings-nav a[aria-current="page"] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.site-settings-nav a[aria-current="page"] {
+  font-weight: var(--font-medium);
+}
+
+.site-settings-icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.site-settings-body {
+  min-width: 0;
+  padding-left: var(--space-8);
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.site-settings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.site-settings-head h1 {
+  margin: 0;
+  font-size: var(--text-4xl);
+  font-weight: var(--font-bold);
+}
+
+.site-settings-body h2,
+.site-settings-section-title {
+  margin: var(--space-6) 0 var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+}
+
+.site-settings-hint {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.site-settings-rule {
+  margin: var(--space-8) 0;
+  border: 0;
+  border-top: 1px solid var(--color-text-muted);
+}
+
+/* A label/value grid (profile view) or a grid of fields (profile form). */
+.site-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.site-settings-grid[data-cols="2"] {
+  --cols: 2;
+}
+
+.site-settings-grid dt {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.site-settings-grid dd {
+  margin: 0;
+  font-weight: var(--font-bold);
+  overflow-wrap: anywhere;
+}
+
+.site-settings-grid > * {
+  align-self: start;
+  min-width: 0;
+}
+
+.site-settings .ui-input,
+.site-settings select.ui-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--settings-light);
+  color: var(--settings-ink);
+}
+
+.site-settings .ui-button,
+.site-settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-lg);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.site-settings-button[data-tone="dark"] {
+  --btn-bg: var(--settings-ink);
+  --btn-fg: var(--settings-light);
+}
+
+.site-settings-button[data-tone="danger"] {
+  --btn-bg: var(--color-danger-bright);
+  --btn-fg: var(--color-white);
+}
+
+.site-settings-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.site-settings-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand-200);
+  font: inherit;
+  font-weight: var(--font-bold);
+  cursor: pointer;
+}
+
+.site-settings .ui-message {
+  color: var(--color-danger-bright);
+}
+
+.site-settings .ui-message[data-tone="info"] {
+  color: var(--color-success-bright);
+}
+
+.site-settings-actions,
+.site-settings-dialog__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.site-settings-dialog__actions {
+  justify-content: flex-end;
+}
+
+/* Profile form: sections of fields in a grid, wider than a normal form. */
+.site-profile-form {
+  max-width: none;
+  gap: var(--space-6);
+}
+
+.site-profile-section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.site-profile-section legend {
+  margin-bottom: var(--space-3);
+  font-weight: var(--font-semibold);
+}
+
+/* Account: light cards on the dark page. */
+.site-settings-cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-settings-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--settings-light);
+  color: var(--settings-ink);
+}
+
+.site-settings-card__icon,
+.site-settings-card__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--settings-ink);
+  color: var(--settings-light);
+  object-fit: cover;
+}
+
+.site-settings-card__text {
+  display: grid;
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.site-settings-card__text span,
+.site-settings-used small {
+  color: var(--settings-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.site-settings-status {
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+}
+
+.site-settings-status[data-ok="true"] {
+  color: var(--color-success);
+}
+
+.site-settings-used {
+  display: grid;
+  text-align: right;
+  font-size: var(--text-sm);
+}
+
+.site-settings-used small {
+  font-size: var(--text-2xs);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.site-settings-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.site-settings-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  background: var(--settings-light);
+  color: var(--settings-ink);
+  font-size: var(--text-xs);
+}
+
+.site-settings-danger {
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--settings-light);
+  color: var(--settings-ink);
+}
+
+.site-settings-danger h2 {
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--settings-ink);
+  color: var(--color-danger-bright);
+  font-size: var(--text-base);
+}
+
+.site-settings-danger__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.site-settings-danger__row p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* Dialogs (native <dialog>): dark card, light fields. */
+.site-settings-dialog {
+  width: min(30rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-frame);
+  color: var(--color-on-panel);
+}
+
+.site-settings-dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+.site-settings-dialog h2 {
+  margin: 0;
+  font-size: var(--text-4xl);
+  font-weight: var(--font-bold);
+}
+
+.site-settings-dialog__intro {
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.site-settings-dialog__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.site-settings-label {
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.site-settings-device,
+.site-settings-warning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--settings-light);
+  color: var(--settings-ink);
+  font-size: var(--text-sm);
+}
+
+.site-settings-device div {
+  display: grid;
+}
+
+.site-settings-warning {
+  color: var(--color-danger-bright);
+  font-weight: var(--font-semibold);
+}
+
+.site-settings-count-input {
+  position: relative;
+  display: grid;
+}
+
+.site-settings-count-input span {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--settings-ink-muted);
+  font-size: var(--text-xs);
+  transform: translateY(-50%);
+}
+
+.site-settings-count-input .ui-input {
+  padding-right: var(--space-12);
+}
+
+.site-settings-code {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.site-settings-code__digit {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid var(--color-brand-200);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--color-on-panel);
+  font: inherit;
+  font-size: var(--text-3xl);
+  text-align: center;
+}
+
+@media (max-width: 48rem) {
+  .site-settings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+  }
+
+  .site-settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .site-settings-heading {
+    display: none;
+  }
+
+  .site-settings-body {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .site-settings-grid,
+  .site-settings-grid[data-cols="2"] {
+    --cols: 1;
+  }
+}
+
+/* The site is dark: the body is black (the universe and sign-in pages use the deeper maroon). Scrollbars
+   are drawn in @website/ui (same as admin) with the light thumb. The page's handle floats over the
+   content (PageScrollbar); without JavaScript the browser's column shows the body. */
+body {
+  background: var(--color-black);
+}
+
+body:has(:is(.universe, .auth-page)) {
+  background: var(--color-brand-950);
+}
+
+html {
+  --scrollbar-thumb: var(--scrollbar-on-dark);
+  --scrollbar-thumb-hover: var(--scrollbar-on-dark-hover);
+}
+
+/*
+ * One button look for the whole site: white with a black outline; on hover (or keyboard focus) a black fill
+ * sweeps up from the bottom with a curved edge and the text turns white. A tone changes the colours with
+ * --btn-bg (resting fill), --btn-fg (resting text, hover fill) and --btn-line (outline).
+ * The sweep is a white ellipse in the ::before background: at rest it covers the button, on hover it slides
+ * up and out, so the button's own corners clip it and nothing needs overflow: hidden.
+ */
+:is(
+  .ui-button,
+  .site-settings-button,
+  .site-event__button,
+  .site-album__drive,
+  .home-hero a,
+  .card-rail__all,
+  .card-rail__arrow,
+  .past-event__action,
+  .event-wide__action
+) {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--btn-line, var(--btn-fg, var(--color-black)));
+  background: var(--btn-fg, var(--color-black));
+  color: var(--text-now, var(--btn-fg, var(--color-black)));
+  transition: color 0.2s ease 0.1s;
+}
+
+:is(
+  .ui-button,
+  .site-settings-button,
+  .site-event__button,
+  .site-album__drive,
+  .home-hero a,
+  .card-rail__all,
+  .card-rail__arrow,
+  .past-event__action,
+  .event-wide__action
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+      ellipse 50% 50% at 50% 50%,
+      var(--btn-bg, var(--color-white)) 99%,
+      transparent
+    )
+    50% var(--sweep-y, 50%) / 260% 300% no-repeat;
+  /* A spring: it overshoots a little and settles. The first line is for browsers without linear(). */
+  transition: background-position 0.7s cubic-bezier(0.34, 1.3, 0.64, 1);
+  transition: background-position 0.8s
+    linear(
+      0,
+      0.32,
+      0.605,
+      0.822,
+      0.968,
+      1.05,
+      1.085,
+      1.089,
+      1.076,
+      1.057,
+      1.037,
+      1.02,
+      1.008,
+      1,
+      0.996,
+      0.994,
+      0.995,
+      0.996,
+      0.997,
+      0.998,
+      0.999,
+      1,
+      1
+    );
+}
+
+:is(
+    .ui-button,
+    .site-settings-button,
+    .site-event__button,
+    .site-album__drive,
+    .home-hero a,
+    .card-rail__all,
+    .card-rail__arrow,
+    .past-event__action,
+    .event-wide__action
+  ):is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]),
+.auth-google:hover .ui-button {
+  --sweep-y: 150%;
+  --text-now: var(--btn-bg, var(--color-white));
+}
+
+/* The outline stays visible on the dark bands and the hero. */
+:is(.home-news, .home-hero, .auth-page) {
+  --btn-line: var(--color-white);
+}
+
+/* Error pages: their quiet button is transparent with light text; give it the same look. */
+.ui-error .ui-button[data-variant="quiet"],
+.ui-error .ui-button[data-variant="quiet"]:hover {
+  background: var(--btn-fg, var(--color-black));
+  box-shadow: none;
+  color: var(--text-now, var(--btn-fg, var(--color-black)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .ui-button,
+    .site-settings-button,
+    .site-event__button,
+    .site-album__drive,
+    .home-hero a,
+    .card-rail__all,
+    .card-rail__arrow,
+    .past-event__action,
+    .event-wide__action
+  ),
+  :is(
+    .ui-button,
+    .site-settings-button,
+    .site-event__button,
+    .site-album__drive,
+    .home-hero a,
+    .card-rail__all,
+    .card-rail__arrow,
+    .past-event__action,
+    .event-wide__action
+  )::before {
+    transition: none;
+  }
 }

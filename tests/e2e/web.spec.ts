@@ -6,21 +6,19 @@ test("web home responds with security headers", async ({ request }) => {
   expect(response.headers()["x-content-type-options"]).toBe("nosniff");
   expect(response.headers()["x-powered-by"]).toBeUndefined();
   const html = await response.text();
-  expect(html).toContain("Pemberitahuan data Google");
-  expect(html).toContain('href="/privacy"');
+  expect(html).not.toContain("Google data notice");
 });
 
 test("public pages are available without signing in", async ({ request }) => {
   for (const [path, title] of [
-    ["/", "Menyatukan Pelajar Indonesia"],
-    ["/news", "Blog &amp; Artikel"],
-    ["/map", "Peta PPI Negara"],
-    ["/events", "Acara"],
-    ["/activities", "Kegiatan"],
-    ["/gallery", "Galeri Kami"],
-    ["/about", "Tentang kami"],
-    ["/terms", "Syarat dan Ketentuan"],
-    ["/privacy", "Kebijakan Privasi"],
+    ["/", "Asia dan Oseania"],
+    ["/news", "Blog &amp; Article"],
+    ["/map", "Map PPI Negara"],
+    ["/events", "Events"],
+    ["/gallery", "Our Gallery"],
+    ["/about", "About us"],
+    ["/terms", "Terms and Conditions"],
+    ["/privacy", "Privacy Policy"],
   ] as const) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(200);
@@ -44,9 +42,9 @@ test("newsletter: the field is on Home; links do nothing until a button is press
 }) => {
   expect(await (await request.get("/")).text()).toContain('type="email"');
   const confirm = await (await request.get("/newsletter/confirm")).text();
-  expect(confirm).toContain("Tautan ini tidak berlaku.");
+  expect(confirm).toContain("This link is not valid.");
   const unsubscribe = await (await request.get("/newsletter/unsubscribe?t=abc")).text();
-  expect(unsubscribe).toContain("Berhenti berlangganan");
+  expect(unsubscribe).toContain("Unsubscribe");
 });
 
 test("sign-in, sign-up and password-reset pages are available", async ({ request }) => {
@@ -59,19 +57,29 @@ test("sign-in, sign-up and password-reset pages are available", async ({ request
     expect(response.status(), path).toBe(200);
     const html = await response.text();
     expect(html).toContain(text);
-    if (path === "/login") expect(html).toContain("Sign in with a passkey");
+    expect(html).toContain('href="/privacy"');
+    expect(html).toContain('href="/terms"');
+    expect(html).not.toContain("Back to home");
+    if (path !== "/forgot-password")
+      for (const option of ["Continue with passkey", "Continue with Google", "Continue with email"])
+        expect(html, path).toContain(option);
   }
 });
 
-test("the account page requires a session", async ({ request }) => {
-  const response = await request.get("/account", { maxRedirects: 0 });
-  expect(response.status()).toBe(307);
-  expect(response.headers()["location"]).toContain("/login");
+test("the settings pages require a session", async ({ request }) => {
+  const old = await request.get("/account/profile?next=/events", { maxRedirects: 0 });
+  expect(old.headers()["location"]).toContain("/settings/profile?next=");
+  for (const tab of ["account", "certificates"]) {
+    const response = await request.get(`/settings/${tab}`, { maxRedirects: 0 });
+    expect(response.status(), tab).toBe(307);
+    expect(response.headers()["location"], tab).toContain("/login");
+  }
 });
 
-test("the language switch shows English after the lang cookie is set", async ({ request }) => {
-  const response = await request.get("/about", { headers: { cookie: "lang=en" } });
-  expect(await response.text()).toContain("About us");
+test("English by default; the lang cookie switches to Indonesian", async ({ request }) => {
+  expect(await (await request.get("/about")).text()).toContain('<html lang="en"');
+  const response = await request.get("/about", { headers: { cookie: "lang=id" } });
+  expect(await response.text()).toContain("Tentang kami");
 });
 
 test("unknown public form links show the 404 page", async ({ request }) => {
@@ -87,7 +95,7 @@ test("document verification: the code page needs no sign-in and is never indexed
   const response = await request.get("/verify");
   expect(response.status()).toBe(200);
   const html = await response.text();
-  expect(html).toContain("Verifikasi Dokumen");
+  expect(html).toContain("Document Verification");
   expect(html).toContain('name="robots" content="noindex, nofollow"');
   const bad = await (await request.get("/verify?code=not-a-code")).text();
   expect(bad).toContain("8F3KM-QRTVW");

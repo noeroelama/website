@@ -66,8 +66,8 @@ const tables: PpidkProgramTables = {
       ...p,
       id: "30",
       org_unit_id: "41",
-      key_result_id: "20",
       name: "Webinar",
+      created_by_user_id: "3",
       pic_user_id: "1",
       background: "Latar",
       goal: "Tujuan",
@@ -99,7 +99,7 @@ const tables: PpidkProgramTables = {
       health_updated_at: "2026-10-01 00:00:00",
       risks: "{bad",
     },
-    { ...p, id: "32", key_result_id: "22", name: "Usulan", status: "usulan", review_note: "Isi" },
+    { ...p, id: "32", name: "Usulan", status: "usulan", review_note: "Isi" },
     { ...p, id: "33", name: "Batal", status: "dibatalkan", cancel_reason: "Dana" },
     { ...p, id: "34", name: "Arsip", status: "arsip" },
     { ...p, id: "35", org_unit_id: "99", name: "Unit hilang", status: "berjalan" },
@@ -119,6 +119,95 @@ const tables: PpidkProgramTables = {
       budget_currency: "Rp",
       status: "usulan",
       health: "on_track",
+    },
+  ]),
+  key_result_program: table([
+    { id: "1", program_id: "30", key_result_id: "20" },
+    { id: "2", program_id: "30", key_result_id: "21" },
+    { id: "3", program_id: "32", key_result_id: "22" },
+    { id: "4", program_id: "33", key_result_id: "20" },
+    { id: "5", program_id: "999", key_result_id: "20" },
+  ]),
+  program_revisions: table([
+    {
+      id: "900",
+      program_id: "30",
+      requested_by_user_id: "2",
+      reason: "Jadwal geser",
+      changes: JSON.stringify({
+        name: { lama: "Webinar", baru: "Webinar Besar" },
+        planned_start: { lama: "2026-08-15", baru: "2026-08-20" },
+        org_unit_id: { lama: 41, baru: 40 },
+        budget_estimate: { lama: "500.00", baru: "600.00" },
+        budget_currency: { lama: "JPY", baru: "JPY" },
+        key_results: { lama: [20], baru: [20, 21] },
+      }),
+      status: "disetujui",
+      decided_by_user_id: "4",
+      decided_at: "2026-08-20 00:00:00",
+      created_at: "2026-08-18 00:00:00",
+    },
+    {
+      id: "901",
+      program_id: "31",
+      requested_by_user_id: "3",
+      reason: "Tujuan",
+      changes: JSON.stringify({
+        goal: { lama: "a", baru: "b" },
+        location: { lama: "x", baru: "y" },
+      }),
+      status: "menunggu",
+      created_at: "2026-10-18 00:00:00",
+    },
+    { id: "902", program_id: "999", reason: "x", changes: "{}", status: "menunggu" },
+    {
+      id: "903",
+      program_id: "30",
+      reason: "x",
+      changes: JSON.stringify({ goal: { lama: "a", baru: "b" } }),
+      status: "ditarik",
+    },
+    {
+      id: "905",
+      program_id: "30",
+      reason: "x",
+      changes: JSON.stringify({
+        planned_end: { baru: null },
+        key_results: { baru: [20, 999] },
+        budget_estimate: { baru: null },
+        org_unit_id: { baru: null },
+      }),
+      status: "ditolak",
+    },
+    {
+      id: "906",
+      program_id: "32",
+      reason: "x",
+      changes: JSON.stringify({
+        budget_estimate: { baru: "12.50" },
+        budget_currency: { baru: "JPY" },
+      }),
+      status: "menunggu",
+    },
+    {
+      id: "907",
+      program_id: "32",
+      reason: "x",
+      changes: JSON.stringify({ budget_estimate: { baru: "5.00" }, name: { baru: 3 } }),
+      status: "menunggu",
+    },
+    {
+      id: "908",
+      program_id: "31",
+      changes: JSON.stringify({ budget_currency: { baru: "IDR" }, key_results: { baru: null } }),
+      status: "menunggu",
+    },
+    {
+      id: "904",
+      program_id: "30",
+      reason: "x",
+      changes: JSON.stringify({ location: { lama: "a", baru: "b" } }),
+      status: "menunggu",
     },
   ]),
   program_members: table([
@@ -365,7 +454,7 @@ const files: Record<string, { size: number; sha256: string }> = {
   "kas/801.pdf": { size: 512, sha256: "d".repeat(64) },
 };
 const plan = mapPpidkPrograms(tables, {
-  uidOf: (id) => (id === "1" ? "firebase-ana" : `ppidk-${id}`),
+  uidOf: (id) => (id === "1" ? "account-ana" : `ppidk-${id}`),
   file: (path) => files[path] ?? null,
   now,
 });
@@ -387,6 +476,48 @@ const stores = () => {
 const period = "ppidk-period-3";
 
 describe("PPIDK programmes and finance import (step 6.7)", () => {
+  it("a programme's key results come from the pivot; revisions keep their plan changes", () => {
+    expect(doc("programs/ppidk-program-33")).toMatchObject({
+      keyResultIds: ["ppidk-keyresult-20"],
+    });
+    expect(doc("programRevisions/ppidk-revision-900")).toEqual({
+      programId: "ppidk-program-30",
+      periodId: "ppidk-period-3",
+      orgUnitPath: ["ppidk-unit-40", "ppidk-unit-41"],
+      changes: {
+        name: "Webinar Besar",
+        plannedStart: "2026-08-20",
+        orgUnitId: "ppidk-unit-40",
+        budgets: [{ amountMinor: 600, currency: "JPY" }],
+        keyResultIds: ["ppidk-keyresult-20", "ppidk-keyresult-21"],
+      },
+      reason: "Jadwal geser",
+      requestedBy: "ppidk-2",
+      status: "approved",
+      decidedBy: "ppidk-4",
+      decidedAt: new Date("2026-08-20T00:00:00Z"),
+      createdAt: new Date("2026-08-18T00:00:00Z"),
+      updatedAt: now,
+    });
+    expect(doc("programRevisions/ppidk-revision-901")).toMatchObject({
+      status: "pending",
+      changes: { goal: "b" },
+      decidedBy: null,
+      decidedAt: null,
+    });
+    expect(doc("programRevisions/ppidk-revision-905")).toMatchObject({
+      status: "rejected",
+      changes: { plannedEnd: null, keyResultIds: ["ppidk-keyresult-20"], budgets: [] },
+    });
+    expect(doc("programRevisions/ppidk-revision-908")).toMatchObject({
+      reason: "",
+      changes: { keyResultIds: [] },
+    });
+    expect(doc("programRevisions/ppidk-revision-902")).toBeUndefined();
+    expect(doc("programRevisions/ppidk-revision-903")).toBeUndefined();
+    expect(doc("programRevisions/ppidk-revision-904")).toBeUndefined();
+  });
+
   it("imported OKR and programmes read correctly through the platform stores", async () => {
     const s = stores();
     const okr = await s.objectives.listForPeriod(period);
@@ -411,15 +542,15 @@ describe("PPIDK programmes and finance import (step 6.7)", () => {
     expect(webinar).toMatchObject({
       status: "finished",
       orgUnitPath: ["ppidk-unit-40", "ppidk-unit-41"],
-      keyResultIds: ["ppidk-keyresult-20"],
-      pics: ["firebase-ana", "ppidk-2"],
+      keyResultIds: ["ppidk-keyresult-20", "ppidk-keyresult-21"],
+      pics: ["account-ana", "ppidk-2"],
       budgets: [{ amountMinor: 50000, currency: "JPY" }],
       progressPercent: 75,
       goal: "Tujuan",
       plannedStart: "2026-08-15",
       approvedBy: "ppidk-4",
       finishedAt: new Date("2026-09-06T10:00:00Z"),
-      createdBy: "ppidk",
+      createdBy: "ppidk-3",
       version: 1,
       deletedAt: null,
     });
@@ -476,12 +607,12 @@ describe("PPIDK programmes and finance import (step 6.7)", () => {
       programId: "ppidk-program-30",
       status: "approved",
       dueOn: "2026-09-20",
-      pics: ["firebase-ana", "ppidk-2"],
+      pics: ["account-ana", "ppidk-2"],
       realized: [{ amountMinor: 45000, currency: "JPY" }],
       participantCount: 30,
       realization:
         "Terlaksana\n\nTestimonials:\nBagus\n\nDocumentation:\n- Foto: https://example.org/foto",
-      submittedBy: "firebase-ana",
+      submittedBy: "account-ana",
       secretariat: { uid: "ppidk-2", at: new Date("2026-09-11T00:00:00Z") },
       treasurer: { uid: "ppidk-3", at: new Date("2026-09-12T00:00:00Z") },
       approval: { uid: "ppidk-4", at: new Date("2026-09-13T00:00:00Z") },
@@ -548,7 +679,7 @@ describe("PPIDK programmes and finance import (step 6.7)", () => {
       account: "BNI - 123 - Ana",
       fundSource: "Kas",
       programId: "ppidk-program-30",
-      createdBy: "firebase-ana",
+      createdBy: "account-ana",
       documents: [
         {
           path: "finance/ppidk-period-3/ppidk-finance-700_doc_ppidk000.pdf",
@@ -623,7 +754,7 @@ describe("PPIDK programmes and finance import (step 6.7)", () => {
       kind: "in",
       category: "opening_balance",
       orgUnitId: null,
-      createdBy: "firebase-ana",
+      createdBy: "account-ana",
       proof: { path: "finance/ppidk-period-3/ppidk-cash-801_proof_ppidkpdf.pdf", size: 512 },
     });
     expect(entries.find((e) => e.id === "ppidk-cash-802")).toMatchObject({
@@ -666,7 +797,19 @@ describe("PPIDK programmes and finance import (step 6.7)", () => {
         "key_results/22: objective not imported",
         "key_results/23: direction ?",
         "programs/30: progress recomputed from the milestones: 70 → 75",
-        "programs/32: key result not imported",
+        "programs/32: key result 22 not imported",
+        "key_result_program/5: programme not imported",
+        "program_revisions/901: change of location not imported",
+        "program_revisions/902: programme not imported",
+        "program_revisions/903: status ditarik",
+        "program_revisions/904: change of location not imported",
+        "program_revisions/904: no change it can import",
+        "program_revisions/905: key result 999 not imported",
+        "program_revisions/906: budget not imported: 12.50 JPY",
+        "program_revisions/906: no change it can import",
+        "program_revisions/907: budget not imported: 5.00 ",
+        "program_revisions/907: no change it can import",
+        "program_revisions/908: change of the budget currency alone not imported",
         "programs/34: status arsip",
         "programs/35: unit not imported",
         "programs/36: budget not imported: 12.50 JPY",
@@ -697,6 +840,7 @@ describe("PPIDK programmes and finance import (step 6.7)", () => {
     expect(plan.counts).toMatchObject({
       objectives: 2,
       programs: 6,
+      programRevisions: 4,
       programCheckins: 2,
       lpjReports: 2,
       financeRequests: 5,

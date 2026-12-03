@@ -1,9 +1,10 @@
 import "server-only";
-import { createFirebaseAccountAdmin } from "@website/auth/firebase-admin";
+import { createAccountAdmin } from "@website/auth";
 import { lazyEnv } from "@website/config/env";
 import {
   createDbFileStorage,
   createSqlAccountStore,
+  createSqlAuthAccountStore,
   createSqlApplicationStore,
   createSqlAppointmentStore,
   createSqlAuditStore,
@@ -15,6 +16,7 @@ import {
   createSqlChapterRecordStore,
   createSqlContentStore,
   createSqlEventStore,
+  createSqlRegistrationStore,
   createSqlFinanceStore,
   createSqlFormStore,
   createSqlIncomingStore,
@@ -27,6 +29,16 @@ import {
   createSqlMemberProfileStore,
   createSqlContactReader,
   createSqlMessageLog,
+  createSqlOrgDocumentStore,
+  createSqlInventoryStore,
+  createSqlFlowStore,
+  createSqlLoanStore,
+  createSqlOpportunityApplicationStore,
+  createSqlOpportunityStore,
+  createSqlPublicPageStore,
+  createSqlSponsorStore,
+  createSqlCommitteeStore,
+  createSqlDonationStore,
   createSqlOrgUnitStore,
   createSqlPasskeyStore,
   createSqlPeriodStore,
@@ -35,6 +47,7 @@ import {
   createSqlSignatureStore,
   createSqlRoleStore,
   createSqlUniversityStore,
+  createSqlUnitDocumentStore,
   createSqlSubscriberReader,
   createSqlSubscriberStore,
   getDatabaseForRole,
@@ -49,12 +62,22 @@ import {
   createSqlConversationStore,
   createSqlTaskShareStore,
   createSqlCalendarStore,
+  createSqlJobStore,
+  createSqlLogStore,
+  createSqlVitalsStore,
   createSqlProgramStore,
   createSqlLpjStore,
   createSqlPeriodReport,
 } from "@website/db/sql";
-import { createLogger } from "@website/observability";
+import { createLogger, type LogSinkEntry } from "@website/observability";
 import { getAdminEnv } from "./env";
+
+// Declared with its types so the lazy import of wiring.ts does not make adminStores' type circular.
+// Security events have their own trail (audit).
+async function recordLog(entry: LogSinkEntry): Promise<void> {
+  if (entry.message === "security_event") return;
+  await (await import("./wiring")).logRecorder()(entry);
+}
 
 export const adminDb = lazyEnv(() => {
   const env = getAdminEnv();
@@ -84,9 +107,11 @@ export const adminStores = lazyEnv(() => {
     audit: createSqlAuditWriter(db),
     auditLog: createSqlAuditStore(db),
     messageLog: createSqlMessageLog(db),
+    jobs: createSqlJobStore(db),
     contacts: createSqlContactReader(db),
     content: createSqlContentStore(db),
     events: createSqlEventStore(db),
+    eventRegistrations: createSqlRegistrationStore(db),
     forms: createSqlFormStore(db),
     recruitments: createSqlRecruitmentStore(db),
     applications: createSqlApplicationStore(db),
@@ -105,6 +130,17 @@ export const adminStores = lazyEnv(() => {
     chapterRecords: createSqlChapterRecordStore(db),
     periods: createSqlPeriodStore(db),
     orgUnits: createSqlOrgUnitStore(db),
+    orgDocuments: createSqlOrgDocumentStore(db),
+    sponsors: createSqlSponsorStore(db),
+    publicPage: createSqlPublicPageStore(db),
+    opportunities: createSqlOpportunityStore(db),
+    opportunityApplications: createSqlOpportunityApplicationStore(db),
+    inventory: createSqlInventoryStore(db),
+    loans: createSqlLoanStore(db),
+    flows: createSqlFlowStore(db),
+    donations: createSqlDonationStore(db),
+    committees: createSqlCommitteeStore(db),
+    unitDocuments: createSqlUnitDocumentStore(db),
     memberProfiles: createSqlMemberProfileStore(db),
     universities: createSqlUniversityStore(db),
     appointments: createSqlAppointmentStore(db),
@@ -113,13 +149,14 @@ export const adminStores = lazyEnv(() => {
       ...createSqlSubscriberReader(db),
       ...createSqlSubscriberStore(db),
     },
-    authAdmin: createFirebaseAccountAdmin({
-      appEnv: env.APP_ENV,
-      projectId: env.FIREBASE_PROJECT_ID,
-      clientEmail: env.FIREBASE_CLIENT_EMAIL,
-      privateKey: env.FIREBASE_PRIVATE_KEY,
+    authAdmin: createAccountAdmin(createSqlAuthAccountStore(db)),
+    logs: createSqlLogStore(db),
+    vitals: createSqlVitalsStore(db),
+    logger: createLogger({
+      service: "admin",
+      level: env.LOG_LEVEL,
+      sink: recordLog,
     }),
-    logger: createLogger({ service: "admin", level: env.LOG_LEVEL }),
     objectives: createSqlObjectiveStore(db),
     meetings: createSqlMeetingStore(db),
     actionItems: createSqlActionItemStore(db),

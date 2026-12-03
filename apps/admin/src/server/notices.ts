@@ -1,15 +1,17 @@
 import "server-only";
 import type { SqlContactReader } from "@website/db/sql";
+import type { EventEntity } from "@website/domain/events";
 import { desksOf, type Letter, type LetterType } from "@website/domain/documents";
 import type { FinanceRequest } from "@website/domain/finance";
 import { messageTo, type Messenger, type SurveySource } from "@website/domain/messaging";
+import type { Loan } from "@website/domain/inventory";
 import type { ProofReview } from "@website/domain/members";
 import type { LpjReport, Program, ProgramRevision } from "@website/domain/programs";
 import type { Application, ApplicationStatus } from "@website/domain/recruitment";
 import type { PagePermission } from "@website/permissions";
 
 const both = (id: string, en: string) => `${id}\n\n${en}`;
-const html = (text: string) =>
+export const html = (text: string) =>
   `<p>${text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\n/g, "<br>")}</p>`;
 
 const APPLICATION_NOTICES: Partial<Record<ApplicationStatus, readonly [string, string]>> = {
@@ -48,6 +50,8 @@ type Content = { subject: string; text: string };
 export interface NoticeDeps {
   readonly contacts: Pick<SqlContactReader, "contacts" | "holders">;
   readonly send: Messenger["send"];
+  /** Everyone holding a place or a waitlist spot of an event. */
+  readonly eventRegistrants: (eventId: string) => Promise<string[]>;
   readonly letterType: (id: string) => Promise<Pick<LetterType, "requiresCoordinator"> | null>;
   readonly webUrl: string;
   readonly adminUrl: string;
@@ -112,7 +116,7 @@ export function createNotices(deps: NoticeDeps) {
         [uid],
         {
           subject: "Bukti status mahasiswa / Student proof",
-          text: `${text}${fix ? `\n\n${review.note}` : ""}\n\n${deps.webUrl}/account/profile`,
+          text: `${text}${fix ? `\n\n${review.note}` : ""}\n\n${deps.webUrl}/settings/profile`,
         },
         () => `proof:${uid}:${review.state}:${review.at.getTime()}`,
       );
@@ -304,7 +308,216 @@ export function createNotices(deps: NoticeDeps) {
       }
     });
 
-  return { application, proof, letter, lpj, program, programRevision, finance };
+  const eventApprovalAsked = (saved: EventEntity) =>
+    safely("eventApprovalAsked", saved.id, async () => {
+      await tell(
+        await deps.contacts.holders("events.publish", {
+          ...(saved.chapterId ? { chapterId: saved.chapterId } : {}),
+        }),
+        {
+          subject: `Acara / Event: ${saved.title}`,
+          text: `${both("Acara menunggu persetujuan sebelum tayang.", "An event waits for your approval before it goes public.")}\n\n${deps.adminUrl}/events`,
+        },
+        (uid) => `event:${saved.id}:asked:${saved.version}:${uid}`,
+      );
+    });
+
+  const eventApprovalDecided = (saved: EventEntity, approved: boolean, askedBy: string | null) =>
+    safely("eventApprovalDecided", saved.id, async () => {
+      if (askedBy === null) return;
+      const [id, en] = approved
+        ? ["Acaramu disetujui dan boleh ditayangkan.", "Your event is approved and can go public."]
+        : ["Acaramu belum disetujui.", "Your event was not approved."];
+      await tell(
+        [askedBy],
+        {
+          subject: `Acara / Event: ${saved.title}`,
+          text: `${both(id, en)}${saved.rejectionNote ? `\n\n${saved.rejectionNote}` : ""}\n\n${deps.adminUrl}/events`,
+        },
+        (uid) => `event:${saved.id}:${approved ? "approved" : "rejected"}:${saved.version}:${uid}`,
+      );
+    });
+
+  // The key has no version: a person is told once about a cancellation, however often it is retried.
+  const eventCancelled = (saved: EventEntity) =>
+    safely("eventCancelled", saved.id, async () => {
+      await tell(
+        await deps.eventRegistrants(saved.id),
+        {
+          subject: `Acara dibatalkan / Event cancelled: ${saved.title}`,
+          text: `${both("Acara yang kamu daftar dibatalkan.", "An event you registered for is cancelled.")}\n\n${saved.cancelReason ?? ""}\n\n${deps.webUrl}/events/${saved.slug}`,
+        },
+        (uid) => `event:${saved.id}:cancelled:${uid}`,
+      );
+    });
+
+  // A person may be rejected, send a new proof and be decided again: the time makes each decision new.
+  const eventPaymentDecided = (
+    event: EventEntity,
+    uid: string,
+    verified: boolean,
+    note: string | null,
+    at: Date,
+  ) =>
+    safely("eventPaymentDecided", event.id, async () => {
+      const [id, en] = verified
+        ? [
+            "Pembayaranmu terverifikasi. Pendaftaranmu dikonfirmasi.",
+            "Your payment is verified. Your registration is confirmed.",
+          ]
+        : [
+            "Bukti pembayaranmu belum diterima. Kirim bukti yang baru.",
+            "Your proof of payment was not accepted. Please send a new one.",
+          ];
+      await tell(
+        [uid],
+        {
+          subject: `Acara / Event: ${event.title}`,
+          text: `${both(id, en)}${note ? `\n\n${note}` : ""}\n\n${deps.webUrl}/events/${event.slug}/ticket`,
+        },
+        (to) =>
+          `event:${event.id}:payment:${verified ? "verified" : "rejected"}:${to}:${at.getTime()}`,
+      );
+    });
+
+  // A donation is decided once (rejected donations are not resent), so the id is enough for the key.
+  const donationDecided = (uid: string, id: string, verified: boolean, note: string | null) =>
+    safely("donationDecided", id, async () => {
+      const [idText, en] = verified
+        ? [
+            "Donasimu terverifikasi. Terima kasih atas dukunganmu!",
+            "Your donation is verified. Thank you for your support!",
+          ]
+        : ["Bukti donasimu belum diterima.", "Your proof of donation was not accepted."];
+      await tell(
+        [uid],
+        {
+          subject: "Donasi / Donation",
+          text: `${both(idText, en)}${note ? `\n\n${note}` : ""}\n\n${deps.webUrl}/donate`,
+        },
+        (to) => `donation:${id}:${verified ? "verified" : "rejected"}:${to}`,
+      );
+    });
+
+  // One decision per applicant (it cannot be decided twice), so the key needs no time.
+  const eventPlacement = (
+    event: EventEntity,
+    uid: string,
+    placement: { seat: string; division: string } | null,
+  ) =>
+    safely("eventPlacement", event.id, async () => {
+      const [id, en] = placement
+        ? [
+            `Kamu diterima sebagai ${placement.seat} di ${placement.division}.`,
+            `You are accepted as ${placement.seat} of ${placement.division}.`,
+          ]
+        : [
+            "Lamaranmu untuk kepanitiaan belum diterima. Terima kasih atas minatmu.",
+            "Your committee application was not accepted. Thank you for your interest.",
+          ];
+      await tell(
+        [uid],
+        {
+          subject: `Panitia / Committee: ${event.title}`,
+          text: `${both(id, en)}\n\n${deps.webUrl}/events/${event.slug}`,
+        },
+        (to) => `event:${event.id}:placement:${to}`,
+      );
+    });
+
+  // One notice per step of a loan; an outsider has no account, so the e-mail they gave is used.
+  const loanStep = (
+    loan: Loan,
+    itemName: string,
+    step: "approved" | "rejected" | "handed_over" | "returned",
+    note: string | null,
+  ) =>
+    safely("loanStep", loan.id, async () => {
+      const texts: Record<typeof step, readonly [string, string]> = {
+        approved: [
+          "Permintaan peminjamanmu disetujui. Kami akan menyerahkan barangnya.",
+          "Your loan request is approved. We will hand the item over.",
+        ],
+        rejected: [
+          "Permintaan peminjamanmu belum dapat disetujui.",
+          "Your loan request could not be approved.",
+        ],
+        handed_over: [
+          `Barang diserahkan. Mohon dikembalikan paling lambat ${loan.to}.`,
+          `The item is handed over. Please return it by ${loan.to}.`,
+        ],
+        returned: ["Barang sudah dikembalikan. Terima kasih.", "The item is returned. Thank you."],
+      };
+      const [id, en] = texts[step];
+      const content = {
+        subject: `Peminjaman / Loan: ${itemName}`,
+        text: `${both(id, en)}${note ? `\n\n${note}` : ""}\n\n${deps.webUrl}/inventory`,
+      };
+      if (loan.borrower.kind === "member") {
+        await tell([loan.borrower.userId], content, (to) => `loan:${loan.id}:${step}:${to}`);
+      } else {
+        await deps.send(
+          {
+            channel: "email",
+            to: loan.borrower.email,
+            subject: content.subject,
+            text: content.text,
+            html: html(content.text),
+          },
+          `loan:${loan.id}:${step}:outsider`,
+        );
+      }
+    });
+
+  // The applicant hears of every change of status, never of the internal note.
+  const applicationStatus = (
+    userId: string,
+    application: { id: string; opportunityId: string },
+    title: string,
+    status: "submitted" | "under_review" | "interview" | "offered" | "rejected",
+  ) =>
+    safely("applicationStatus", application.id, async () => {
+      const texts: Record<typeof status, readonly [string, string]> = {
+        submitted: ["Lamaranmu diterima.", "Your application is received."],
+        under_review: ["Lamaranmu sedang ditinjau.", "Your application is under review."],
+        interview: [
+          "Kamu diundang ke tahap wawancara. Kami akan menghubungimu.",
+          "You are invited to an interview. We will contact you.",
+        ],
+        offered: ["Selamat! Kamu mendapat tawaran.", "Congratulations! You have an offer."],
+        rejected: [
+          "Lamaranmu belum dapat dilanjutkan.",
+          "We cannot take your application further.",
+        ],
+      };
+      const [id, en] = texts[status];
+      await tell(
+        [userId],
+        {
+          subject: `Lamaran / Application: ${title}`,
+          text: `${both(id, en)}\n\n${deps.webUrl}/settings/account`,
+        },
+        (to) => `opportunity:${application.id}:${status}:${to}`,
+      );
+    });
+
+  return {
+    loanStep,
+    applicationStatus,
+    eventPlacement,
+    application,
+    proof,
+    letter,
+    lpj,
+    program,
+    programRevision,
+    finance,
+    eventApprovalAsked,
+    eventApprovalDecided,
+    eventCancelled,
+    eventPaymentDecided,
+    donationDecided,
+  };
 }
 
 export type Notices = ReturnType<typeof createNotices>;

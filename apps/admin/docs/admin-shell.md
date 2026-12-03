@@ -89,7 +89,11 @@ router.push("/things"); router.refresh();
 - **Form popups** are built like Article Settings: pass `asForm` (no `className`, `width` or
   `hideClose`) and `Modal` makes the body and footer one `<form>` on the cream surface, 548px
   wide, without the X. Each field is `.admin-field` with a `<label htmlFor>` above the control
-  (not a `<label>` wrapped around it); pairs go in `.admin-form-grid`. The footer is
+  (not a `<label>` wrapped around it). The popup title and subtitle are the form's legend and
+  description. Fields are laid out like one shadcn `field-04` group: short related fields (name
+  and unit, start and end, number and order) share a row in `.admin-form-grid` (two columns, one
+  column on a phone), long text and files take the full row (`admin-form-grid__full`), and single
+  fields stack at the same gap as a row. The footer is
   `.admin-modal__footer-row`: **Back** (`outline`, `chevronLeft`) and one
   `type="submit" variant="primary"` button with an icon. Give the submit button the work in
   `onClick`, or, for a form read with `FormData`, pass `onSubmit` to `Modal` (no inner `<form>`).
@@ -101,11 +105,11 @@ router.push("/things"); router.refresh();
   once met; it updates while typing. A server message (`message`) shows until the value is
   edited; `hint` is help text shown before that. The server still checks everything.
 - **Image uploads.** Use `useImageUpload(preset)` (`src/components/image-upload.ts`) and put
-  `<UploadBar upload={…} />` (`ui/upload-bar.tsx`) under the drop zone or button, before its
+  `<UploadBar upload={…} />` (from `@website/ui`) under the drop zone or button, before its
   `FieldError`: while the file is sent it shows "Uploading… n%", a bar and an X. X calls
   `cancel()`; `upload()` then returns `null` with no error. One hook (and one bar) per place
-  images are added; the request is `sendImage` (XMLHttpRequest, because `fetch` cannot report
-  upload progress). Test: `tests/unit/admin-image-upload.test.ts`.
+  images are added; the request is `sendWithProgress` from `@website/ui` (XMLHttpRequest, because
+  `fetch` cannot report upload progress), shared with web. Test: `tests/unit/browser/upload-progress.test.ts`.
 - **Dropdowns.** Use `Select` instead of `<select>` (same props and `<option>` children). With
   more than 5 options it opens a list with a search box (case and accents ignored); the native
   select stays hidden in the page, so `name`, `onChange`, `required` and GET forms still work.
@@ -148,6 +152,10 @@ router.push("/things"); router.refresh();
     navigation crossfades the old page into the new one; the side panel stays still. Anything
     that runs as a transition (e.g. `router.refresh()` after saving) fades the same way. No
     fade with reduced motion, or in browsers without the View Transitions API.
+  - Loading bar: `RouteProgress` from `@website/ui` (root layout, same in web and store) shows a thin
+    gold bar at the top while a clicked link loads its page. It does not cover `router.push`.
+  - Side panel: the page you are on (exact path) is plain text with `aria-current`, not a link.
+    On a sub-page (e.g. `/x/123`) the item is highlighted but stays a link, to go back to the list.
   - Buttons: flat (no inset lines, shadow or glow); a press scales with `--admin-ease-spring`.
   - Popups (modal, row menu, dropdown, account menu, link popover) start from opacity 0 and
     scale 0.9 (`@starting-style`); every scrolling box has `overscroll-behavior: contain`.
@@ -162,9 +170,17 @@ router.push("/things"); router.refresh();
 - **No emoji.** Use `Icon` (`ui/icon.tsx`) or words instead.
 - **Tabs.** Every tab row is `Tabs` (`ui/list-controls.tsx`). It scrolls sideways with no
   scrollbar (touch, trackpad, or mouse drag; a drag does not select a tab), its tabs stay inside
-  its height, and its end fades into the background (`.admin-tabs`). Page CSS
-  may change gaps and margins, not the row's overflow. Hover changes only a tab's colour (only the
-  active tab is bold), so tabs never change width on hover.
+  its height, and an edge fades only while there are more tabs that way (`.admin-tabs`). With a
+  mouse, arrow buttons appear over a faded edge and scroll the row. One indicator slides under the
+  active tab; tabs never change width (no bold, hover changes only colour). Keyboard: arrow keys
+  move focus between tabs (wrapping), Home/End jump to the first/last, Enter/Space selects. On
+  phones (≤767px) up to 4 tabs are a segmented control and 5 or more a button that opens a bottom
+  sheet (`mobileTabs` in `list-model.ts`). A click runs a view transition of type `admin-tab`
+  in which only table rows (`.admin-table tbody`, and the empty message) fade out, pause 80ms and
+  fade in (`--tab-out`, `--tab-pause`, `--tab-in`); the header, tabs, counts and pager switch at
+  once. Each table keeps its height until the new rows are in, and the rows skip their own
+  staggered entrance. Tabs that navigate with `router.push` keep the default crossfade. Page CSS may change gaps and
+  margins, not the row's overflow.
 - **Scrollbar.** Every scrollbar (page, side panel, popups, menus, tables, code blocks) is a slim
   rounded thumb on a transparent track (`*::-webkit-scrollbar` in `globals.css`); the tab row has none (see Tabs). Only the page reserves its gutter
   (`html:has(.admin-dark-page)`, `scrollbar-gutter: stable`), so content keeps its width when a page
@@ -228,6 +244,11 @@ router.push("/things"); router.refresh();
   (`packages/domain/docs/events.md`), Gallery (`packages/domain/docs/gallery.md`), Newsletter
   (`packages/domain/docs/newsletter.md`), Forms (`packages/domain/docs/forms.md`), Audit Log and
   Role Manager are the real, data-backed pages.
+- **Public Page** (`/public-page`, Content group, `public_page.read` / `public_page.edit`): edits what
+  the home page shows. First section: the welcome message (Sambutan), a photo (`welcome` upload
+  preset), a name and one text for both languages (a blank line starts a paragraph). Saved in
+  `settings/publicPage` (`createSqlPublicPageStore`), audited; empty fields keep the built-in text
+  from the dictionary. `src/server/public-page.ts`; tests: `tests/integration/public-page.test.ts`.
 - **Letter** (`/letters`, `letters.read`): one page with the tabs Outgoing and Incoming
   (`?tab=incoming`, needs `incoming.read`), laid out like Newsletter: header (`Letter > Outgoing`)
   with the buttons, the Status dropdown (`StatusMenu`), sort and search, then the tabs, then the
@@ -281,6 +302,27 @@ router.push("/things"); router.refresh();
   (`packages/db/src/sql/page-views.ts`), recorded by apps/web (`apps/web/docs/public-site.md`).
   Tests: `tests/integration/page-views.test.ts`, `tests/unit/admin-navigation.test.ts`,
   `tests/unit/admin-page-views.test.ts`.
+- **Site speed** (step 17.2, on the Dashboard, extra `dashboard.speed`; `src/components/site-speed-card.tsx`):
+  real visitors' Core Web Vitals of the last 7 days: p75 of LCP, INP, CLS and TTFB per app
+  (web, admin, store) in green / amber / red by Google's limits, and the five slowest routes by LCP
+  (at least 5 visits). `dashboard.read` is not checked (the Dashboard is open to every staff
+  account). Each page view sends ONE beacon from `WebVitals` (`packages/ui/src/web-vitals.tsx`, in
+  the root layout of web, admin and store) to the app's own `POST /api/vitals`
+  (`src/server/vitals.ts`, `createBeaconRoute`: ≤ 1 KB, strict schema, generic errors; the request
+  guard rate-limits it). Only the route PATTERN (`/events/[slug]`) is sent and kept. Rows:
+  `webVitals/{day}_{app}_{sha(route)}_{metric}` = count + a fixed histogram (p75 = upper edge of its
+  bucket; `packages/domain/src/vitals`), no IP, account or user agent; at most 300 routes per day,
+  app and metric; `expire` deletes them after 30 days. The web and store database users must be
+  allowed to write `webVitals`, like `pageViewStats`. Tests: `tests/unit/vitals.test.ts`,
+  `tests/integration/web-vitals.test.ts`, `tests/security/beacon-route.test.ts`,
+  `tests/integration/dashboard.test.ts`.
+- **Logs** (step 16.3, `/logs`, `logs.read`; `src/app/(panel)/logs/page.tsx`): warnings and errors of
+  the admin app, one row per kind (level + message + first stack frame) with count, first and last
+  seen and the last redacted context (`logEntries`). Uncaught render and action errors arrive through
+  `onRequestError` in `src/instrumentation.ts`; slow requests as `slow_request <route>` (DEC-32).
+  The superadmins get one message per NEW kind (`log:{signature}:{uid}`), never for repeats.
+  Web errors are not listed (the web database role does not write them; they stay in stderr.log).
+  Tests: `tests/unit/observability.test.ts`, `tests/integration/log-entries.test.ts`.
 - **Integration status** (L3, on the Dashboard; the Settings page was removed): superadmins see a
   "Setup to fix" table listing each integration (WAHA, Cloud API, Zoom, Drive,
   Anthropic, short links, calendar feed, Resend) whose variables are missing, with the missing

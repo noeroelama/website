@@ -11,7 +11,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <AuthCard title="Welcome back" subtitle="Sign in to your account">
+    <AuthCard>
       <Suspense fallback={<LoginForm next={null} />}>
         <LoginWithReturn searchParams={searchParams} />
       </Suspense>
@@ -23,7 +23,7 @@ async function LoginWithReturn({ searchParams }: { searchParams: SearchParams })
   const next = (await searchParams)["next"];
   if (typeof next !== "string") return <LoginForm next={null} />;
   const urls = getAppUrls();
-  const allowed = [urls.WEB_URL, urls.ADMIN_URL, urls.SHOP_URL].filter(
+  const allowed = [urls.WEB_URL, urls.ADMIN_URL, urls.STORE_URL].filter(
     (url): url is string => url !== undefined,
   );
   return <LoginForm next={safeReturnUrl(next, allowed)} />;

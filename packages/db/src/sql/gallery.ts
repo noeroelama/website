@@ -3,6 +3,7 @@ import type { Snapshot } from "@website/audit";
 import type { FeaturedImage } from "@website/domain/content";
 import type { EventType } from "@website/domain/events";
 import { toPublicAlbum, type Album, type PublicAlbum } from "@website/domain/gallery";
+import { safeId } from "@website/security/validation";
 import { createSluggedStore, toDate } from "./slugged";
 
 export type AlbumFields = Omit<Album, "id" | "version" | "createdAt" | "updatedAt">;
@@ -67,6 +68,21 @@ export function createSqlGalleryStore(db: Database) {
     },
     get: store.get,
     write: store.write,
+
+    /** Albums in the trash since `cutoff` or earlier that still list images (the `expire` job). */
+    async listDeletedBefore(cutoff: Date, limit = 500): Promise<Album[]> {
+      // shortcut: purged albums stay in this query, so it only scans; fine for a few hundred albums.
+      const found = await store.docs.where("deletedAt", "<=", cutoff).limit(limit).get();
+      return found.docs.map((doc) => store.read(doc.id, doc.data())).filter((a) => a.images.length);
+    },
+
+    async clearImages(id: string): Promise<void> {
+      const ref = store.docs.doc(safeId.parse(id));
+      await db.runTransaction((tx) => {
+        tx.update(ref, { images: [] });
+        return Promise.resolve();
+      });
+    },
   };
 }
 

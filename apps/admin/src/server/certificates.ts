@@ -1,6 +1,11 @@
 import "server-only";
 import { z } from "zod";
-import type { CertificateAudit, SqlCertificateStore, SqlMessageLog } from "@website/db/sql";
+import type {
+  CertificateAudit,
+  JobInput,
+  SqlCertificateStore,
+  SqlMessageLog,
+} from "@website/db/sql";
 import { messageTo, type Contact, type Messenger } from "@website/domain/messaging";
 import { RuleViolationError } from "@website/domain/shared";
 import {
@@ -23,7 +28,7 @@ export interface CertificateDeps {
   readonly now: () => Date;
 }
 
-const participantAudit =
+export const participantAudit =
   (audit: AuditBuilder): CertificateAudit =>
   (batch, change) =>
     audit({
@@ -80,6 +85,7 @@ export function createCertificateActions(deps: CertificateDeps) {
 }
 
 export const SEND_BATCH = 50;
+export const MESSAGE_RETRY_JOB = "message-retry";
 
 export const certificateSendKey = (batchId: string, seq: number) => `cert:${batchId}:${seq}`;
 
@@ -90,7 +96,8 @@ export interface CertificateSendDeps {
   readonly contactOf: (email: string) => Promise<Contact>;
   readonly log: Pick<SqlMessageLog, "byKeys">;
   readonly send: Messenger["send"];
-  readonly retry: Messenger["retry"];
+  /** Queues the slow work (DEC-33); the `jobs` cron sends it. */
+  readonly enqueue: (job: JobInput) => Promise<boolean>;
   readonly pickupUrl: string;
 }
 
@@ -158,11 +165,15 @@ export function createCertificateSending(deps: CertificateSendDeps) {
       await issued(batchId);
       const sheets = await deps.list(batchId);
       const entries = await deps.log.byKeys(sheets.map((c) => certificateSendKey(batchId, c.seq)));
-      const failed = [...entries.values()]
-        .filter((e) => e.status === "failed")
-        .slice(0, SEND_BATCH);
-      for (const entry of failed) await deps.retry(entry.id);
-      return { retried: failed.length };
+      let queued = 0;
+      for (const entry of entries.values()) {
+        if (entry.status !== "failed") continue;
+        // Ids only: the address stays in the message log. A new attempt count is a new job.
+        const key = `${entry.id}:${entry.attempts}`;
+        if (await deps.enqueue({ kind: MESSAGE_RETRY_JOB, key, payload: { id: entry.id } }))
+          queued += 1;
+      }
+      return { retried: queued };
     },
   });
 

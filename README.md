@@ -1,15 +1,14 @@
 <div align="center">
 
-# PPIDK Asia-Oseania Website
+# PPIDK Asia dan Oseania Website
 
-The official web platform of PPIDK Asia-Oseania: public website, member accounts,
-administration, online shop and a public API — in one TypeScript monorepo.
+The official web platform of PPIDK Asia dan Oseania: public website, member accounts,
+administration, online store and a public API — in one TypeScript monorepo.
 
 [![CI](https://github.com/ppidk-asiania/website/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/ppidk-asiania/website/actions/workflows/ci.yml)
 ![Node](https://img.shields.io/badge/node-24%20LTS-339933?logo=node.js&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)
-![Firebase](https://img.shields.io/badge/Firebase-Auth-FFCA28?logo=firebase&logoColor=black)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 
 </div>
@@ -33,16 +32,16 @@ administration, online shop and a public API — in one TypeScript monorepo.
 | ----------- | ---------------------------------------------- | ------------------- | ---------- |
 | **Web**     | Public visitors and signed-in members          | `web.example.org`   | 3000       |
 | **Admin**   | Staff: content, events, members, users, audit  | `admin.example.org` | 3001       |
-| **Shop**    | Customers: products, cart, checkout, orders    | `shop.example.org`  | 3002       |
+| **Store**   | Customers: products, cart, checkout, orders    | `store.example.org` | 3002       |
 | **Gateway** | Third-party systems (versioned REST API `/v1`) | `api.example.org`   | 3003       |
 
-Each application is deployed and fails independently: an admin or shop outage never takes down
+Each application is deployed and fails independently: an admin or store outage never takes down
 the public website.
 
 ## Architecture
 
 ```text
-   web            admin           shop           gateway
+   web            admin           store           gateway
  (Next.js)      (Next.js)       (Next.js)        (Hono)
      │              │               │               │
      └──────────────┴───────┬───────┴───────────────┘
@@ -50,11 +49,11 @@ the public website.
        @website/* packages: domain · db · auth · permissions · audit
                             contracts · apikeys · email · ui · observability · config
                             │
-     Firebase Auth (one user pool) · MySQL on cPanel (all data) · files on cPanel disk · Resend
+     Sign in with Google · MySQL on cPanel (all data, accounts) · files on cPanel disk · Resend
 ```
 
-- **Data** — MySQL 8 on the cPanel host for everything; files on the cPanel disk; browsers never access either directly. Firebase is used only for sign-in.
-- **Identity** — one Firebase Authentication user pool for staff, members and customers.
+- **Data** — MySQL 8 on the cPanel host for everything; files on the cPanel disk; browsers never access either directly.
+- **Identity** — one user pool in MySQL for staff, members and customers: Google (Google Identity Services), e-mail + password or passkey, one signed session cookie for every app.
 - **Access** — role-based access control (RBAC) evaluated on the server for every request.
 - **Boundaries** — enforced by tooling (`pnpm lint`), not only by convention.
 
@@ -66,7 +65,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 | ------------------------------------------------------------ | ------------------------------------------------------- |
 | [`apps/web`](apps/web/README.md)                             | Public website and member self-service                  |
 | [`apps/admin`](apps/admin/README.md)                         | Staff administration                                    |
-| [`apps/shop`](apps/shop/README.md)                           | Online shop                                             |
+| [`apps/store`](apps/store/README.md)                         | Online store                                            |
 | [`apps/gateway`](apps/gateway/README.md)                     | Third-party API                                         |
 | [`packages/domain`](packages/domain/README.md)               | Business rules (framework-free)                         |
 | [`packages/db`](packages/db/README.md)                       | MySQL and file access, per application role             |
@@ -113,14 +112,14 @@ See [docs/development.md](docs/development.md).
 
 ## Branches and environments
 
-| Branch    | Environment            | Firebase project     |
-| --------- | ---------------------- | -------------------- |
-| `dev`     | Development (all work) | `ppidk-website-prod` |
-| `staging` | Staging (release test) | `ppidk-website-prod` |
-| `prod`    | Production (live)      | `ppidk-website-prod` |
+| Branch    | Environment            |
+| --------- | ---------------------- |
+| `dev`     | Development (all work) |
+| `staging` | Staging (release test) |
+| `prod`    | Production (live)      |
 
 Work is committed to `dev` and promoted by pull request `dev → staging → prod`.
-No other branches are created. There is **one** MySQL database and **one** Firebase Auth user pool
+No other branches are created. There is **one** MySQL database (with the one user pool)
 for every environment, so `dev` and `staging` deployments work on the live data.
 See [docs/deployment.md](docs/deployment.md) and [docs/environment.md](docs/environment.md).
 

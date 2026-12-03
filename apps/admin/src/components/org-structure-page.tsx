@@ -11,7 +11,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { Icon } from "@/components/ui/icon";
 import { ToastBanner, useToastMessage } from "@/components/ui/toast";
 import { label, ORG_UNIT_TYPE_LABELS } from "@/labels";
-import { OrgDeleteDialog, OrgTabs, ORG_SUBTITLE } from "./organizations-page";
+import { OrgDeleteDialog, ORG_SUBTITLE } from "./organizations-page";
 import type { OrgUnitItem } from "./org-units-model";
 import type { PeriodItem } from "./periods-model";
 
@@ -157,7 +157,6 @@ export function OrgStructurePage({ period, periods, units, canEdit }: Props) {
           </Button>
         </div>
       </div>
-      <OrgTabs view="period" />
 
       <Card className="admin-events-card admin-list-card admin-org-card">
         <CardBody flush>

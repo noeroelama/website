@@ -52,6 +52,24 @@ describe("core unit types follow the new statutes", () => {
     );
   });
 
+  it("a unit can only be Core, Biro or Direktorat", () => {
+    const unit = {
+      periodId: "p1",
+      parentId: null,
+      name: "Media",
+      code: "MED",
+      description: "",
+      sort: 0,
+      active: true,
+    };
+    for (const type of [...CORE_UNIT_TYPES, "biro", "direktorat"]) {
+      expect(OrgUnitInputSchema.safeParse({ ...unit, type }).success, type).toBe(true);
+    }
+    for (const type of ["bidang", "divisi", "staf"]) {
+      expect(OrgUnitInputSchema.safeParse({ ...unit, type }).success, type).toBe(false);
+    }
+  });
+
   it("the head of a core unit gets the core role, whatever the unit is called", () => {
     const map = SUGGESTED_APPOINTMENT_ROLES;
     for (const type of CORE_UNIT_TYPES) {

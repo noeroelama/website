@@ -20,7 +20,7 @@ const oprecFields = [
   { key: "satu_opsi", label: "Satu opsi", type: "select", options: ["Ya"] },
 ];
 
-const tables: PpidkRecruitmentTables = {
+const base: Omit<PpidkRecruitmentTables, "interview_assessments"> = {
   users: tsv(
     ["id", "email"],
     [
@@ -338,13 +338,102 @@ const tables: PpidkRecruitmentTables = {
   ),
 };
 
+// Columns PPIDK added after the first import: set on the rows that use them.
+type Rows = PpidkRecruitmentTables["users"];
+const patch = (rows: Rows, patches: Record<string, Record<string, string>>): Rows =>
+  rows.map((r) => ({ ...r, ...patches[r["id"] ?? ""] }));
+const rubric = [
+  { key: "motivasi", label: "Motivasi", description: "Alasan", questions: ["Kenapa?"], weight: 2 },
+  { key: "komitmen", label: "Komitmen", description: "", questions: [], weight: 1 },
+];
+const tables: PpidkRecruitmentTables = {
+  ...base,
+  recruitments: patch(base.recruitments, {
+    "20": {
+      require_personality_test: "0",
+      document_deadline: "2026-08-20 00:00:00",
+      interview_rubric: JSON.stringify(rubric),
+      wa_group_id: "1203630@g.us",
+      wa_group_name: "Panitia Oprec",
+      asks_position: "1",
+    },
+  }),
+  recruitment_applications: patch(base.recruitment_applications, {
+    "301": { offered_position: "kepala", appointment_id: "77" },
+  }),
+  application_choices: [
+    ...patch(base.application_choices, { "400": { position: "wakil_kepala" } }),
+    ...tsv(
+      ["id", "application_id", "org_unit_id", "rank", "portfolio_path"],
+      [["403", "302", "50", "2", "NULL"]],
+    ),
+  ],
+  interview_slots: [
+    ...patch(base.interview_slots, { "600": { timezone: "Asia/Tokyo", batas_pesan_jam: "24" } }),
+    ...tsv(
+      ["id", "recruitment_id", "starts_at", "ends_at", "capacity", "location", "is_open"],
+      [["603", "20", "2026-08-09 02:00:00", "2026-08-09 02:30:00", "1", "NULL", "1"]],
+    ),
+  ],
+  // One booking per choice: Rio has two; the first was changed twice by the applicant.
+  interviews: [
+    ...patch(base.interviews, { "700": { choice_id: "402", perubahan_pelamar: "2" } }),
+    ...tsv(
+      ["id", "application_id", "interview_slot_id", "status", "choice_id", "perubahan_pelamar"],
+      [["702", "302", "603", "attended", "403", "0"]],
+    ),
+  ],
+  interview_assessments: tsv(
+    [
+      "id",
+      "interview_id",
+      "user_id",
+      "rubric",
+      "scores",
+      "recommendation",
+      "note",
+      "conflict_declared",
+      "conflict_note",
+      "submitted_at",
+    ],
+    [
+      [
+        "900",
+        "700",
+        "1",
+        JSON.stringify(rubric),
+        JSON.stringify({ motivasi: 4, komitmen: 3 }),
+        "sangat",
+        "Kuat",
+        "0",
+        "NULL",
+        "2026-08-08 03:00:00",
+      ],
+      [
+        "901",
+        "702",
+        "2",
+        JSON.stringify(rubric),
+        JSON.stringify({ motivasi: 2, komitmen: 2 }),
+        "ragu",
+        "NULL",
+        "1",
+        "Teman satu kampus",
+        "2026-08-09 03:00:00",
+      ],
+      ["902", "999", "1", "[]", "{}", "ya", "NULL", "0", "NULL", "2026-08-09 03:00:00"],
+      ["903", "700", "2", "[]", "{}", "?", "NULL", "0", "NULL", "2026-08-09 03:00:00"],
+    ],
+  ),
+};
+
 const sizes: Record<string, number> = {
   "lamaran/cv-ana.pdf": 2048,
   "portofolio/ana.pdf": 4096,
   "pakta/ana.pdf": 1024,
 };
 const plan = mapPpidkRecruitment(tables, {
-  uidOf: (id) => (id === "1" ? "firebase-ana" : `ppidk-${id}`),
+  uidOf: (id) => (id === "1" ? "account-ana" : `ppidk-${id}`),
   fileSize: (path) => sizes[path] ?? null,
   now,
 });
@@ -445,15 +534,15 @@ describe("PPIDK recruitment import (step 5.8)", () => {
   });
 
   it("maps applications: latest per person, ordered choices, files, offer, rounds, booking", () => {
-    const ana = doc("applications/ppidk-recruitment-20_firebase-ana");
+    const ana = doc("applications/ppidk-recruitment-20_account-ana");
     expect(ana).toMatchObject({
-      userId: "firebase-ana",
+      userId: "account-ana",
       status: "pakta_review",
       choices: ["ppidk-unit-50", "ppidk-unit-51"],
       answers: {
         q_motivasi: "Ingin berkontribusi",
         q_cvterbaru: {
-          path: "forms/ppidk-form-10/firebase-ana_ppidk_301_1.pdf",
+          path: "forms/ppidk-form-10/account-ana_ppidk_301_1.pdf",
           name: "cv_terbaru.pdf",
           contentType: "application/pdf",
           size: 2048,
@@ -463,7 +552,7 @@ describe("PPIDK recruitment import (step 5.8)", () => {
         q_tautan: "https://ana.example",
       },
       portfolio: {
-        path: "recruitment/ppidk-recruitment-20/firebase-ana/portfolio_ppidk_401.pdf",
+        path: "recruitment/ppidk-recruitment-20/account-ana/portfolio_ppidk_401.pdf",
         size: 4096,
       },
       revisionRound: 2,
@@ -471,17 +560,18 @@ describe("PPIDK recruitment import (step 5.8)", () => {
       interviews: {},
       interviewChanged: [],
       pacts: [
-        { path: "recruitment/ppidk-recruitment-20/firebase-ana/pact_ppidk_301.pdf", size: 1024 },
+        { path: "recruitment/ppidk-recruitment-20/account-ana/pact_ppidk_301.pdf", size: 1024 },
       ],
       pactNote: "Tanda tangan kurang",
+      appointmentId: "ppidk-appointment-77",
     });
-    expect(doc("applicationRevisions/ppidk-recruitment-20_firebase-ana_1")).toMatchObject({
+    expect(doc("applicationRevisions/ppidk-recruitment-20_account-ana_1")).toMatchObject({
       round: 1,
       request: "Perbaiki\n- motivasi: Lebih rinci",
       requestedBy: "ppidk-2",
       resubmittedAt: new Date("2026-08-06T00:00:00Z"),
     });
-    expect(doc("applicationRevisions/ppidk-recruitment-20_firebase-ana_2")).toMatchObject({
+    expect(doc("applicationRevisions/ppidk-recruitment-20_account-ana_2")).toMatchObject({
       request: "(no note)",
       requestedBy: "ppidk",
       resubmittedAt: null,
@@ -498,8 +588,14 @@ describe("PPIDK recruitment import (step 5.8)", () => {
           attendance: null,
           attendanceNote: null,
         },
+        "ppidk-unit-50": {
+          slotId: "ppidk-slot-603",
+          startsAt: new Date("2026-08-09T02:00:00Z"),
+          attendance: "attended",
+          attendanceNote: null,
+        },
       },
-      interviewChanged: [],
+      interviewChanged: ["ppidk-unit-51"],
     });
     expect(plan.files.map((f) => f.from).sort()).toEqual([
       "lamaran/cv-ana.pdf",
@@ -512,8 +608,49 @@ describe("PPIDK recruitment import (step 5.8)", () => {
         "recruitment_applications/302: file not imported (only PDFs): lamaran/cv-rio.docx",
         "recruitment_applications/303: unknown user",
         "recruitment_applications/304: recruitment not imported",
+        "recruitment_applications/301: position kepala not imported (the platform sets the seat when it makes the offer)",
+        "application_choices/400: position wakil_kepala not imported (the platform sets the seat when it makes the offer)",
+        "interview_assessments/902: interview not imported",
+        "interview_assessments/903: recommendation ?",
       ]),
     );
+  });
+
+  it("keeps the committee settings PPIDK added: personality switch, deadline, rubric, group", () => {
+    expect(doc("recruitments/ppidk-recruitment-20")).toMatchObject({
+      personalityTest: false,
+      documentDeadline: new Date("2026-08-20T00:00:00Z"),
+      interviewRubric: rubric,
+      waGroup: { id: "1203630@g.us", name: "Panitia Oprec" },
+    });
+    expect(reasons()).toContain(
+      "recruitments/20: positions are not imported (the platform sets the seat when it makes the offer)",
+    );
+  });
+
+  it("imports the interview assessments of each interview (per choice)", () => {
+    const key = "ppidk-recruitment-20_ppidk-2_ppidk-unit-51";
+    expect(doc(`interviewAssessments/${key}_account-ana`)).toEqual({
+      interviewKey: key,
+      applicationId: "ppidk-recruitment-20_ppidk-2",
+      recruitmentId: "ppidk-recruitment-20",
+      choiceId: "ppidk-unit-51",
+      uid: "account-ana",
+      rubric: [
+        { key: "motivasi", label: "Motivasi", weight: 2 },
+        { key: "komitmen", label: "Komitmen", weight: 1 },
+      ],
+      scores: { motivasi: 4, komitmen: 3 },
+      recommendation: "strongly_recommended",
+      note: "Kuat",
+      relation: "no close relation",
+      createdAt: new Date("2026-08-08T03:00:00Z"),
+      updatedAt: new Date("2026-08-08T03:00:00Z"),
+    });
+    expect(
+      doc("interviewAssessments/ppidk-recruitment-20_ppidk-2_ppidk-unit-50_ppidk-2"),
+    ).toMatchObject({ recommendation: "unsure", note: "", relation: "Teman satu kampus" });
+    expect(plan.counts).toMatchObject({ interviewAssessments: 2 });
   });
 
   it("maps interview slots and personality results", () => {
@@ -527,7 +664,7 @@ describe("PPIDK recruitment import (step 5.8)", () => {
     });
     expect(doc("interviewSlots/ppidk-slot-601")).toMatchObject({ booked: 0, deletedAt: now });
     expect(doc("interviewSlots/ppidk-slot-602")).toBeUndefined();
-    expect(doc("personalityResults/firebase-ana")).toEqual({
+    expect(doc("personalityResults/account-ana")).toEqual({
       code: "ENFJ",
       identity: "A",
       full: "ENFJ-A",
@@ -537,7 +674,7 @@ describe("PPIDK recruitment import (step 5.8)", () => {
     expect(reasons()).toContain("personality_results/801: unknown user");
     expect(plan.counts).toMatchObject({
       applications: 2,
-      interviewSlots: 2,
+      interviewSlots: 3,
       files: 3,
       personalityResults: 1,
     });

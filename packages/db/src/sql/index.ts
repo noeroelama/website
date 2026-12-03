@@ -24,6 +24,31 @@ export {
 } from "./audit";
 export { getDocumentsByIds } from "./batch";
 export { deleteExpired, EXPIRING_COLLECTIONS } from "./expiry";
+export { setQueryTrace, type QueryTrace } from "./store";
+export {
+  createSqlJobStore,
+  JOB_BACKOFF_MS,
+  JOB_LEASE_MS,
+  JOB_MAX_ATTEMPTS,
+  type ClaimedJob,
+  type JobInput,
+  type JobStatus,
+  type SqlJobStore,
+} from "./jobs";
+export {
+  createSqlVitalsStore,
+  parseVitalBatch,
+  VITAL_RETENTION_DAYS,
+  VITAL_ROUTES_PER_DAY,
+  type SqlVitalsStore,
+} from "./web-vitals";
+export {
+  createSqlLogStore,
+  LOG_RETENTION_DAYS,
+  type LogEntryRow,
+  type LogRecord,
+  type SqlLogStore,
+} from "./log-entries";
 export {
   createSqlPageViewStore,
   periodsOf,
@@ -35,6 +60,13 @@ export {
 } from "./page-views";
 export { nextNumbers } from "./counters";
 export { createSqlSignatureStore, type SqlSignatureStore } from "./signatures";
+export {
+  createSqlOrgDocumentReader,
+  createSqlOrgDocumentStore,
+  type SqlOrgDocumentReader,
+  type SqlOrgDocumentStore,
+} from "./org-documents";
+export { createSqlUnitDocumentStore, type SqlUnitDocumentStore } from "./unit-documents";
 export {
   createSqlIncomingStore,
   incomingSnapshot,
@@ -73,6 +105,16 @@ export {
   type SqlFinanceStore,
 } from "./finance";
 export { createSqlPasskeyStore } from "./passkeys";
+export { createSqlAuthAccountStore } from "./auth-accounts";
+export { listOldAccounts, removeOldAccount } from "./old-accounts";
+export {
+  createSqlAccountEmailStore,
+  EMAIL_CODE_ATTEMPTS,
+  type AccountEmails,
+  type EmailCodeCheck,
+  type EmailCodeKind,
+  type SqlAccountEmailStore,
+} from "./account-emails";
 export {
   checkFilePath,
   createDbFileStorage,
@@ -153,6 +195,12 @@ export {
   createSqlRegistrationStore,
   eventSnapshot,
   type EventFields,
+  type CheckInAudit,
+  type CheckInResult,
+  type PaymentAudit,
+  type PaymentCashAudit,
+  type PaymentProof,
+  type RegistrantRow,
   type SqlEventReader,
   type SqlEventStore,
   type SqlRegistrationStore,
@@ -173,6 +221,7 @@ export {
   type SignedInAccount,
   type SqlFormStore,
   type SqlFormWebStore,
+  type SavedResponse,
   type SubmitOutcome,
   type FormAudit,
   type FormFields,
@@ -278,3 +327,74 @@ export interface DatabaseRoleConfig {
 export function getDatabaseForRole(config: DatabaseRoleConfig): Database {
   return getDatabase({ url: config.url, connectionLimit: config.connectionLimit });
 }
+export {
+  createSqlOpportunityApplicationStore,
+  createSqlOpportunityApplicationWebStore,
+  type OpportunityApplicationAudit,
+  type SqlOpportunityApplicationStore,
+  type SqlOpportunityApplicationWebStore,
+} from "./opportunity-applications";
+export {
+  createSqlOpportunityReader,
+  createSqlOpportunityStore,
+  opportunitySnapshot,
+  type OpportunityFields,
+  type SqlOpportunityReader,
+  type SqlOpportunityStore,
+} from "./opportunities";
+export {
+  createSqlSponsorReader,
+  createSqlSponsorStore,
+  sponsorSnapshot,
+  type DirectorySponsorFields,
+  type SqlSponsorReader,
+  type SqlSponsorStore,
+} from "./sponsors";
+export { createSqlPublicPageStore, type SqlPublicPageStore } from "./public-page";
+export {
+  createSqlInventoryReader,
+  createSqlInventoryStore,
+  itemSnapshot,
+  toItem,
+  writeLog,
+  type ItemAudit,
+  type SqlInventoryReader,
+  type SqlInventoryStore,
+} from "./inventory";
+export {
+  createSqlLoanStore,
+  createSqlLoanWebStore,
+  toLoan,
+  type LoanAudit,
+  type SqlLoanStore,
+  type SqlLoanWebStore,
+} from "./loans";
+export {
+  createSqlContributionWebStore,
+  createSqlFlowStore,
+  type FlowAudit,
+  type Procurement,
+  type SqlContributionWebStore,
+  type SqlFlowStore,
+} from "./inventory-flows";
+export {
+  channelSnapshot,
+  createSqlDonationStore,
+  createSqlDonationWebStore,
+  type DonationChannelFields,
+  type DonationRow,
+  type SqlDonationStore,
+  type SqlDonationWebStore,
+} from "./donations";
+export {
+  createSqlCommitteeStore,
+  type CommitteeAudit,
+  type SqlCommitteeStore,
+  type StoredCommittee,
+  type StoredDecision,
+} from "./event-committees";
+export {
+  createSqlSubmissionReader,
+  type SqlSubmissionReader,
+  type SubmissionRow,
+} from "./submissions";

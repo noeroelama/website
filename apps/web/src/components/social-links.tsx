@@ -1,3 +1,5 @@
+import type { PublicChapter } from "@website/domain/organizations";
+
 export const SOCIAL_LINKS = [
   {
     name: "LinkedIn",
@@ -26,12 +28,49 @@ export const SOCIAL_LINKS = [
   },
 ] as const;
 
-export function SocialLinks({ className, label }: { className: string; label: string }) {
+/** A chapter's own links by SOCIAL_LINKS name; "Other links" count when their label names a network. */
+export function chapterSocialHrefs(
+  c: Pick<PublicChapter, "instagram" | "facebook" | "x" | "youtube" | "linkedin" | "socials">,
+): Record<string, string> {
+  const found: Record<string, string | null | undefined> = {
+    Instagram: /^https?:\/\//i.test(c.instagram ?? "")
+      ? c.instagram
+      : c.instagram && `https://instagram.com/${c.instagram.replace(/^@/, "")}`,
+    Facebook: c.facebook,
+    X: c.x,
+    YouTube: c.youtube,
+    LinkedIn: c.linkedin,
+  };
+  for (const other of c.socials) {
+    const name = SOCIAL_LINKS.find((s) => s.name.toLowerCase() === other.label.toLowerCase())?.name;
+    if (name) found[name] ??= other.url;
+  }
+  return Object.fromEntries(Object.entries(found).filter(([, url]) => url)) as Record<
+    string,
+    string
+  >;
+}
+
+/** With `hrefs` only the networks it names are shown, else every network (links to its home page). */
+export function SocialLinks({
+  className,
+  label,
+  hrefs,
+}: {
+  className: string;
+  label: string;
+  hrefs?: Readonly<Record<string, string>>;
+}) {
   return (
     <ul className={className} aria-label={label}>
-      {SOCIAL_LINKS.map((social) => (
+      {SOCIAL_LINKS.filter((social) => !hrefs || hrefs[social.name]).map((social) => (
         <li key={social.name}>
-          <a href={social.href} aria-label={social.name} target="_blank" rel="noopener noreferrer">
+          <a
+            href={hrefs?.[social.name] ?? social.href}
+            aria-label={social.name}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d={social.path} />
             </svg>

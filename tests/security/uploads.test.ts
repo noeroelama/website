@@ -39,7 +39,11 @@ const uploads = () =>
     uuid: () => "abcdef0123456789",
   });
 const post = (body: Uint8Array | string, headers: Record<string, string> = {}) =>
-  new Request("https://admin.example/api/uploads/banner", { method: "POST", body, headers });
+  new Request("https://admin.example/api/uploads/banner", {
+    method: "POST",
+    body: body as unknown as ArrayBuffer,
+    headers,
+  });
 const asEditor = (preset: string, request: Request, principal = staff(["events.edit"])) =>
   uploads()(preset, request, () => Promise.resolve(principal), context);
 
@@ -144,5 +148,16 @@ describe("image upload route (POST /api/uploads/<preset>)", () => {
     const body = (await response.json()) as { path: string; url: string | null };
     expect(body.path).toMatch(/^structure\/photos\/cabinet_/);
     expect(body.url).toEqual(expect.any(String));
+  });
+
+  it("the welcome photo (Public Page) needs public_page.edit and is public", async () => {
+    const png = await sharp({ create: { width: 10, height: 10, channels: 3, background: "#000" } })
+      .png()
+      .toBuffer();
+    expect((await asEditor("welcome", post(png))).status).toBe(403);
+    const response = await asEditor("welcome", post(png), staff(["public_page.edit"]));
+    expect(response.status).toBe(201);
+    const body = (await response.json()) as { path: string };
+    expect(body.path).toMatch(/^home\/welcome_/);
   });
 });

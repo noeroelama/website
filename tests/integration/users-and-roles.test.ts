@@ -7,6 +7,7 @@ import {
   createSqlUserStore,
 } from "@website/db/sql";
 import { createMemoryPasskeyStore } from "@website/db/memory";
+import { ConcurrencyConflictError } from "@website/domain/shared";
 import { createLogger } from "@website/observability";
 import {
   canAccessAdmin,
@@ -29,8 +30,20 @@ const user = (roleIds: string[], extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+const passkey = (userId: string) => ({
+  id: `pk-${userId}`,
+  userId,
+  publicKey: "k",
+  counter: 0,
+  transports: [],
+  createdAt: new Date(0),
+  lastUsedAt: null,
+  name: "",
+  device: "",
+});
+
 let fake: ReturnType<typeof fakeDb>;
-let methods: Record<string, { providers: string[]; mfaFactors: number }>;
+let methods: Record<string, { providers: string[] }>;
 let revokeSessions: ReturnType<typeof vi.fn<(uid: string) => Promise<void>>>;
 let setDisabled: ReturnType<typeof vi.fn<(uid: string, disabled: boolean) => Promise<void>>>;
 let logLines: string[];
@@ -45,7 +58,7 @@ let deps: {
   sendInvite: (invite: { email: string }, roleName: string) => Promise<unknown>;
 };
 
-beforeEach(() => {
+beforeEach(async () => {
   fake = fakeDb();
   const db = fake.db as unknown as Db;
   fake.docs.set("roles/editor", {
@@ -65,13 +78,13 @@ beforeEach(() => {
   fake.docs.set("users/manager", { uid: "manager", ...user(["user_manager"]) });
   fake.docs.set("users/ana", { uid: "ana", ...user(["visitor"]), email: "ana@example.org" });
   methods = {
-    ana: { providers: ["google.com"], mfaFactors: 1 },
-    boss: { providers: ["google.com"], mfaFactors: 1 },
+    ana: { providers: ["google.com"] },
+    boss: { providers: ["google.com"] },
   };
   revokeSessions = vi.fn((_uid: string) => Promise.resolve());
   setDisabled = vi.fn((_uid: string, _disabled: boolean) => Promise.resolve());
   const authAdmin: AccountAdmin = {
-    signInMethods: (uid) => Promise.resolve(methods[uid] ?? { providers: [], mfaFactors: 0 }),
+    signInMethods: (uid) => Promise.resolve(methods[uid] ?? { providers: [] }),
     setDisabled,
     revokeSessions,
   };
@@ -89,6 +102,7 @@ beforeEach(() => {
       return Promise.resolve("logged");
     },
   };
+  for (const uid of ["ana", "boss"]) await deps.passkeys.add(passkey(uid));
 });
 
 const principalOf = async (uid: string) =>
@@ -126,7 +140,7 @@ describe("Role Manager: give and remove roles", () => {
   });
 
   it("refuses a staff role while the account has only one sign-in method; a passkey fixes it", async () => {
-    methods["ana"] = { providers: ["google.com"], mfaFactors: 0 };
+    await deps.passkeys.remove("pk-ana", "ana");
     const actions = createAccountActions(deps);
     expect(await actions.assignRole(...as("boss"))(giveEditor)).toMatchObject({
       ok: false,
@@ -142,6 +156,8 @@ describe("Role Manager: give and remove roles", () => {
       transports: [],
       createdAt: new Date(),
       lastUsedAt: null,
+      name: "",
+      device: "",
     });
     expect(await actions.assignRole(...as("boss"))(giveEditor)).toMatchObject({ ok: true });
   });
@@ -184,7 +200,7 @@ describe("Role Manager: give and remove roles", () => {
     expect(fake.docs.get("users/boss")).toMatchObject({ status: "active" });
   });
 
-  it("deactivating an account disables it in Firebase Auth, ends its sessions and closes admin", async () => {
+  it("deactivating an account disables its sign-in account, ends its sessions and closes admin", async () => {
     fake.docs.set("users/ana", { uid: "ana", ...user(["editor"]) });
     const result = await createAccountActions(deps).setStatus(...as("boss"))({
       uid: "ana",
@@ -350,7 +366,7 @@ describe("Role Manager: give and remove roles", () => {
   });
 
   it("roles without admin pages need no second method; entries are titled by uid when there is no e-mail", async () => {
-    methods["ana"] = { providers: ["google.com"], mfaFactors: 0 };
+    await deps.passkeys.remove("pk-ana", "ana");
     fake.docs.set("users/ana", { uid: "ana", ...user(["visitor"]), email: null });
     expect(
       await createAccountActions(deps).assignRole(...as("boss"))({
@@ -749,7 +765,7 @@ describe("Role Manager → Add New People: give a role, or invite by e-mail", ()
     const details = createAccountActions(deps).personDetails;
     expect(await details(...as("boss"))({ uid: "ana" })).toEqual({
       ok: true,
-      data: { providers: ["google.com"], mfaFactors: 1, passkeys: 0, whatsappVerified: false },
+      data: { providers: ["google.com"], passkeys: 1, whatsappVerified: false },
     });
     fake.docs.set("memberProfiles/ana", {
       fullName: "Ana",
@@ -946,5 +962,124 @@ describe("Role Manager → Edit Role: custom roles are data", () => {
     fake.docs.set("roles/odd", { name: "Odd", permissions: [], color: "#000000", version: 1 });
     expect(await deps.roles.get("odd")).toMatchObject({ color: DEFAULT_ROLE_COLOR });
     for (const role of await deps.roles.list()) expect(ROLE_COLORS).toContain(role.color);
+  });
+});
+
+describe("Role Manager → Add New People from a pasted list (N3.3)", () => {
+  const auditCount = () =>
+    [...fake.docs.keys()].filter((path) => path.startsWith("auditLogs/")).length;
+  const list = (...lines: string[]) => lines.join("\n");
+  const preview = (who: string, text: string, roleId: string | null = "alumni") =>
+    createAccountActions(deps).previewPeople(...as(who))({ list: text, roleId });
+  const apply = (who: string, text: string, roleId: string | null = "alumni") =>
+    createAccountActions(deps).addPeople(...as(who))({ list: text, roleId });
+  const outcomes = (result: { ok: boolean; data?: { lines: { outcome: string }[] } }) =>
+    result.data?.lines.map((l) => l.outcome);
+
+  it("the preview marks every line and changes nothing", async () => {
+    const before = auditCount();
+    const result = await preview(
+      "boss",
+      list(
+        "ana@example.org ; Alumni",
+        "new1@example.org ; Editor",
+        "",
+        "new2@example.org",
+        "NEW1@example.org ; Alumni",
+        "someone@example.org ; Nope",
+        "not-an-email",
+      ),
+    );
+    expect(outcomes(result as never)).toEqual([
+      "assign",
+      "invite",
+      "invite",
+      "duplicate",
+      "unknown_role",
+      "invalid",
+    ]);
+    expect(auditCount()).toBe(before);
+    expect(invitesSent).toEqual([]);
+    expect(revokeSessions).not.toHaveBeenCalled();
+  });
+
+  it("apply gives the role to existing accounts and invites the rest: one audit entry and one e-mail per line", async () => {
+    const before = auditCount();
+    const result = await apply(
+      "boss",
+      list("ana@example.org ; Alumni", "new1@example.org ; Editor", "new2@example.org"),
+    );
+    expect(result).toMatchObject({ ok: true });
+    expect(
+      (result as { data: { lines: { done: string | null }[] } }).data.lines.map((l) => l.done),
+    ).toEqual(["assigned", "invited", "invited"]);
+    expect(fake.docs.get("users/ana")).toMatchObject({ roleIds: ["visitor", "alumni"] });
+    expect(invitesSent).toEqual([
+      { email: "new1@example.org", roleName: "Editor" },
+      { email: "new2@example.org", roleName: "Alumni" },
+    ]);
+    expect(auditCount() - before).toBe(3);
+  });
+
+  it("a line that would escalate is refused and the others are applied", async () => {
+    const result = await apply(
+      "manager",
+      list("new1@example.org ; Editor", "new2@example.org ; Alumni"),
+    );
+    expect(outcomes(result as never)).toEqual(["not_allowed", "invite"]);
+    expect(invitesSent).toEqual([{ email: "new2@example.org", roleName: "Alumni" }]);
+    expect(
+      (result as { data: { lines: { done: string | null }[] } }).data.lines.map((l) => l.done),
+    ).toEqual([null, "invited"]);
+  });
+
+  it("a line that fails does not stop the rest, and says why", async () => {
+    fake.docs.set("users/bob", { uid: "bob", ...user(["visitor"]), email: "bob@example.org" });
+    const result = await apply(
+      "boss",
+      list("bob@example.org ; Editor", "new2@example.org ; Alumni"),
+    );
+    const lines = (result as { data: { lines: { done: string | null; message?: string }[] } }).data
+      .lines;
+    expect(lines.map((l) => l.done)).toEqual(["failed", "invited"]);
+    expect(lines[0]?.message).toContain("second sign-in method");
+    expect(fake.docs.get("users/bob")).toMatchObject({ roleIds: ["visitor"] });
+    expect(invitesSent).toEqual([{ email: "new2@example.org", roleName: "Alumni" }]);
+  });
+
+  it("without a default role, a line that names none is marked unknown_role", async () => {
+    const result = await preview("boss", "plain@example.org", null);
+    expect((result as { data: { lines: unknown[] } }).data.lines).toEqual([
+      { line: 1, email: "plain@example.org", roleName: null, outcome: "unknown_role" },
+    ]);
+  });
+
+  it("an unexpected failure on a line is logged and reported generically; a stale account says so", async () => {
+    const failures = [() => new Error("mail down"), () => new ConcurrencyConflictError("stale")];
+    deps.sendInvite = () => Promise.reject(failures.shift()!());
+    const result = await apply("boss", list("new1@example.org", "new2@example.org"));
+    const lines = (result as { data: { lines: { done: string | null; message?: string }[] } }).data
+      .lines;
+    expect(lines.map((l) => [l.done, l.message])).toEqual([
+      ["failed", "This line could not be applied."],
+      ["failed", "The account changed meanwhile. Add this line again."],
+    ]);
+    expect(logLines.filter((l) => l.includes("people list line failed"))).toHaveLength(2);
+  });
+
+  it("takes at most 100 lines, needs users.edit, and a recent sign-in to apply", async () => {
+    const many = Array.from({ length: 101 }, (_, i) => `p${i}@example.org`).join("\n");
+    expect(await preview("boss", many)).toMatchObject({ ok: false, error: "refused" });
+    expect(await apply("boss", many)).toMatchObject({ ok: false, error: "refused" });
+    fake.docs.set("users/visitor1", { uid: "visitor1", ...user(["visitor"]) });
+    expect(await preview("visitor1", "a@example.org")).toMatchObject({ error: "forbidden" });
+    const stale = createAccountActions(deps).addPeople(
+      () => principalOf("boss"),
+      () => Promise.resolve({ actorEmail: null, requestId: "req-123456", authTime: null }),
+    );
+    expect(await stale({ list: "a@example.org", roleId: "alumni" })).toMatchObject({
+      error: "reauthenticate",
+    });
+    expect(invitesSent).toEqual([]);
   });
 });

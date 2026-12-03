@@ -1,4 +1,6 @@
+import type { VitalRow } from "@website/domain/vitals";
 import { describe, expect, it } from "vitest";
+import type { EventEntity } from "@website/domain/events";
 import type { FinanceRequest } from "@website/domain/finance";
 import type { LpjReport, ProgramRevision } from "@website/domain/programs";
 import type { Task } from "@website/domain/tasks";
@@ -36,9 +38,28 @@ describe("admin dashboard: only what needs the viewer", () => {
     lpj: () => Promise.resolve(lpj),
     zoom: () => Promise.resolve(zoom),
     revisions: () => Promise.resolve(revisions),
+    events: () => Promise.resolve(events),
+    payments: () => Promise.resolve(payments),
+    donations: () => Promise.resolve([{ chapterId: null }, { chapterId: null }]),
+    loans: () => Promise.resolve([{ chapterId: null }]),
     myTasks: () => Promise.resolve(tasks),
+    speedRows: (from) => {
+      speedFrom = from;
+      return Promise.resolve(speedRows);
+    },
     now: () => now,
   });
+  let speedFrom = "";
+  const speedRows: VitalRow[] = [
+    {
+      day: "2026-12-02",
+      app: "web",
+      route: "/",
+      name: "LCP",
+      count: 3,
+      histogram: [0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    },
+  ] as const;
   let period: { id: string; name: string } | null = null;
   let secretariatHolders = 0;
 
@@ -48,6 +69,7 @@ describe("admin dashboard: only what needs the viewer", () => {
       overdue: [tasks[0]],
       graduatedOfficers: null,
       noLpjSecretariat: false,
+      speed: null,
     });
     expect((await dashboard(staff(["appointments.edit"]))).graduatedOfficers).toEqual([
       {
@@ -60,6 +82,14 @@ describe("admin dashboard: only what needs the viewer", () => {
     ]);
   });
 
+  it("the Site speed card (7 days) is for holders of dashboard.speed only", async () => {
+    expect((await dashboard(staff(["dashboard.read"]))).speed).toBeNull();
+    expect(speedFrom).toBe("");
+    const speed = (await dashboard(staff(["dashboard.speed"]))).speed;
+    expect(speed?.apps[0]?.metrics[0]).toMatchObject({ name: "LCP", count: 3, p75: 1000 });
+    expect(speedFrom).toBe(new Date(now.getTime() - 6 * 86_400_000).toISOString().slice(0, 10));
+  });
+
   it("warns LPJ desks, approvers and role editors when nobody holds the secretariat desk", async () => {
     for (const permissions of [["lpj.read"], ["programs.approve"], ["roles.edit"]]) {
       expect((await dashboard(staff(permissions))).noLpjSecretariat).toBe(true);
@@ -67,6 +97,41 @@ describe("admin dashboard: only what needs the viewer", () => {
     expect((await dashboard(staff(["events.read"]))).noLpjSecretariat).toBe(false);
     secretariatHolders = 1;
     expect((await dashboard(staff(["lpj.read"]))).noLpjSecretariat).toBe(false);
+  });
+
+  it("events waiting for approval go to the holders of events.publish in the event's chapter", async () => {
+    const counts = async (principal: Principal) =>
+      (await dashboard(principal)).queues.map((q) => [q.label, q.count]);
+    expect(await counts(staff(["events.publish"]))).toEqual([["Events waiting for approval", 2]]);
+    expect(await counts(staff(["events.publish"], { type: "chapter", chapterId: "jp" }))).toEqual([
+      ["Events waiting for approval", 1],
+    ]);
+    expect(await counts(staff(["events.edit"]))).toEqual([]);
+  });
+
+  it("payment proofs waiting go to the holders of events.payments", async () => {
+    const counts = async (principal: Principal) =>
+      (await dashboard(principal)).queues.map((q) => [q.label, q.count]);
+    expect(await counts(staff(["events.payments"]))).toEqual([["Payments waiting for a check", 3]]);
+    expect(await counts(staff(["events.publish"]))).toEqual([["Events waiting for approval", 2]]);
+  });
+
+  it("donations waiting go to the holders of finance.donations", async () => {
+    period = { id: "p1", name: "2026" };
+    const counts = async (principal: Principal) =>
+      (await dashboard(principal)).queues.map((q) => [q.label, q.count]);
+    expect(await counts(staff(["finance.donations"]))).toEqual([
+      ["Donations waiting for a check", 2],
+    ]);
+    expect(await counts(staff(["finance.read"]))).toEqual([]);
+  });
+
+  it("loans waiting or overdue go to the holders of inventory.approve", async () => {
+    period = { id: "p1", name: "2026" };
+    const counts = async (principal: Principal) =>
+      (await dashboard(principal)).queues.map((q) => [q.label, q.count]);
+    expect(await counts(staff(["inventory.approve"]))).toEqual([["Loans waiting or overdue", 1]]);
+    expect(await counts(staff(["inventory.read"]))).toEqual([]);
   });
 
   it("queues count only what waits at my desks, in my units, that the module would let me do", async () => {
@@ -105,6 +170,19 @@ describe("admin dashboard: only what needs the viewer", () => {
 });
 
 const now = new Date("2026-11-05T00:00:00Z");
+const waiting = {
+  approvalRequestedAt: now,
+  approvedAt: null,
+  deletedAt: null,
+  rejectionNote: null,
+};
+const payments = [{ chapterId: null }, { chapterId: null }, { chapterId: "jp" }];
+const events = [
+  { id: "e1", chapterId: null, ...waiting },
+  { id: "e2", chapterId: "jp", ...waiting },
+  { id: "e3", chapterId: null, ...waiting, approvedAt: now },
+  { id: "e4", chapterId: null, ...waiting, deletedAt: now },
+] as unknown as EventEntity[];
 const revisions = [
   { id: "r1", requestedBy: "x", orgUnitPath: ["dirs", "media"] },
   { id: "r2", requestedBy: "u", orgUnitPath: ["dirs", "media"] },

@@ -23,16 +23,22 @@ import { DataTable, Pagination, type Column } from "@/components/ui/data-table";
 import { MenuDivider, MenuItem, RowMenu, Tabs, useListTable } from "@/components/ui/list-controls";
 import { Modal } from "@/components/ui/modal";
 import { ToastBanner, useToastMessage } from "@/components/ui/toast";
-import { CHAPTER_RISK_LABELS, label } from "@/labels";
+import { CHAPTER_REGION_LABELS, CHAPTER_RISK_LABELS, label } from "@/labels";
 import type { ChapterItem } from "./chapters-model";
 import type { PeriodItem } from "./periods-model";
 import { Select } from "@/components/ui/select";
+import { OrgDocumentsPanel, type OrgDocumentRow } from "./org-documents-panel";
 import { ReviewQueue, type ProposalRow } from "./university-review-queue";
 
 export const ORG_SUBTITLE =
   "Manage the board periods, their structure and the PPI chapters shown on the public site.";
 
-export type OrgView = "period" | "ppi" | "universities";
+export type OrgView = "period" | "ppi" | "universities" | "documents";
+
+export interface DocumentsTabData {
+  rows: OrgDocumentRow[];
+  canEdit: boolean;
+}
 
 export interface UniversitiesTabData {
   country: string;
@@ -52,17 +58,20 @@ export function OrgTabs({
   onSelect,
   showPeriod = true,
   showUniversities = false,
+  showDocuments = false,
 }: {
   view: OrgView;
   onSelect?: (view: OrgView) => void;
   showPeriod?: boolean;
   showUniversities?: boolean;
+  showDocuments?: boolean;
 }) {
   const router = useRouter();
   const tabs: { key: OrgView; label: string }[] = [
     ...(showPeriod ? [{ key: "period" as const, label: "Period" }] : []),
     { key: "ppi", label: "PPI" },
     ...(showUniversities ? [{ key: "universities" as const, label: "Universities" }] : []),
+    ...(showDocuments ? [{ key: "documents" as const, label: "Documents" }] : []),
   ];
   return (
     <Tabs
@@ -140,6 +149,7 @@ interface OrganizationsProps {
   periods: PeriodItem[] | null;
   canEditPeriods: boolean;
   universities: UniversitiesTabData | null;
+  documents: DocumentsTabData | null;
   initialView: OrgView;
 }
 
@@ -156,19 +166,18 @@ function OrganizationsList({
   periods: periodList,
   canEditPeriods,
   universities,
+  documents,
   initialView,
 }: OrganizationsProps) {
   const periods = useMemo(() => periodList ?? [], [periodList]);
   const toast = useToastMessage();
   const router = useRouter();
-  const nextMapNo = useMemo(
-    () => ppis.reduce((max, c) => Math.max(max, c.mapNo ?? 0), 0) + 1,
-    [ppis],
-  );
   const [chapterForm, setChapterForm] = useState<ChapterItem | "new" | null>(null);
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<OrgView>(
-    (initialView === "period" && !periodList) || (initialView === "universities" && !universities)
+    (initialView === "period" && !periodList) ||
+      (initialView === "universities" && !universities) ||
+      (initialView === "documents" && !documents)
       ? "ppi"
       : initialView,
   );
@@ -317,6 +326,7 @@ function OrganizationsList({
         onSelect={switchView}
         showPeriod={periodList !== null}
         showUniversities={universities !== null}
+        showDocuments={documents !== null}
       />
     </>
   );
@@ -463,56 +473,63 @@ function OrganizationsList({
             </div>
           }
         >
-          {(
-            [
+          <div className="admin-form-grid">
+            {(
               [
-                "name",
-                "Period *",
-                "e.g 2026-2027",
-                {
-                  pattern: String.raw`\s*\d{4}\s*(?:-|/)\s*\d{4}\s*`,
-                  title: "The years of the period, e.g. 2026-2027",
-                },
-              ],
-              ["cabinet", "Cabinet *", "Cabinet Name", { minLength: 2 }],
-              ["coreLabel", "Core group *", "Bapelha Inti", { minLength: 2 }],
-              [
-                "coordinatorTitle",
-                "Top desk title",
-                "Empty: Sekretaris Jenderal",
-                { required: false },
-              ],
-              [
-                "signerTitle",
-                "Signer desk title",
-                "Empty: Sekretaris Eksekutif",
-                { required: false },
-              ],
-            ] as const
-          ).map(([key, text, placeholder, rules]) => (
-            <div className="admin-field" key={key}>
-              <label className="admin-field__label" htmlFor={`org-period-${key}`}>
-                {text}
-              </label>
-              <input
-                id={`org-period-${key}`}
-                className="admin-input"
-                required
-                {...rules}
-                placeholder={placeholder}
-                defaultValue={
-                  periodModal?.mode === "edit"
-                    ? periodModal.item[key]
-                    : key === "coreLabel"
-                      ? DEFAULT_CORE_LABEL
-                      : ""
+                [
+                  "name",
+                  "Period *",
+                  "e.g 2026-2027",
+                  {
+                    pattern: String.raw`\s*\d{4}\s*(?:-|/)\s*\d{4}\s*`,
+                    title: "The years of the period, e.g. 2026-2027",
+                  },
+                ],
+                ["cabinet", "Cabinet *", "Cabinet Name", { minLength: 2 }],
+                ["coreLabel", "Core group *", "Bapelha Inti", { minLength: 2 }],
+                [
+                  "coordinatorTitle",
+                  "Top desk title",
+                  "Empty: Sekretaris Jenderal",
+                  { required: false },
+                ],
+                [
+                  "signerTitle",
+                  "Signer desk title",
+                  "Empty: Sekretaris Eksekutif",
+                  { required: false },
+                ],
+              ] as const
+            ).map(([key, text, placeholder, rules]) => (
+              <div
+                className={
+                  key === "coreLabel" ? "admin-field admin-form-grid__full" : "admin-field"
                 }
-                aria-invalid={periodErrors[key] ? true : undefined}
-                aria-describedby={`org-period-${key}-error`}
-              />
-              <FieldError id={`org-period-${key}-error`} message={periodErrors[key]} />
-            </div>
-          ))}
+                key={key}
+              >
+                <label className="admin-field__label" htmlFor={`org-period-${key}`}>
+                  {text}
+                </label>
+                <input
+                  id={`org-period-${key}`}
+                  className="admin-input"
+                  required
+                  {...rules}
+                  placeholder={placeholder}
+                  defaultValue={
+                    periodModal?.mode === "edit"
+                      ? periodModal.item[key]
+                      : key === "coreLabel"
+                        ? DEFAULT_CORE_LABEL
+                        : ""
+                  }
+                  aria-invalid={periodErrors[key] ? true : undefined}
+                  aria-describedby={`org-period-${key}-error`}
+                />
+                <FieldError id={`org-period-${key}-error`} message={periodErrors[key]} />
+              </div>
+            ))}
+          </div>
         </Modal>
 
         <ConfirmDialog
@@ -529,6 +546,19 @@ function OrganizationsList({
         </ConfirmDialog>
 
         {deleteDialog}
+        <ToastBanner message={toast.message} />
+      </div>
+    );
+  }
+
+  if (view === "documents" && documents) {
+    return (
+      <div>
+        <OrgDocumentsPanel
+          rows={documents.rows}
+          canEdit={documents.canEdit}
+          header={(actions) => header("Organizations > Documents", actions)}
+        />
         <ToastBanner message={toast.message} />
       </div>
     );
@@ -716,7 +746,7 @@ function OrganizationsList({
           </a>
           <div className="admin-table__sub admin-org-code">
             #{r.countryCode}
-            {r.mapNo !== null ? ` · №${r.mapNo}` : ""}
+            {` · ${label(CHAPTER_REGION_LABELS, r.region)}`}
           </div>
         </div>
       ),
@@ -852,7 +882,6 @@ function OrganizationsList({
       {chapterForm !== null ? (
         <ChapterForm
           chapter={chapterForm === "new" ? null : chapterForm}
-          suggestedMapNo={nextMapNo}
           contactOnly={!canEdit}
           onClose={() => setChapterForm(null)}
           onSaved={(text) => {

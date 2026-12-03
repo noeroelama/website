@@ -148,36 +148,38 @@ export function AppointModal(props: {
           message={errors["email"] ?? "The person signs in on the website once first."}
         />
       </div>
-      <div className="admin-field">
-        <label className="admin-field__label" htmlFor="appoint-seat">
-          Seat *
-        </label>
-        <Select
-          id="appoint-seat"
-          className="admin-select"
-          value={seat}
-          onChange={(e) => setSeat(e.target.value as AppointmentSeat)}
-        >
-          {(unit ? seatsFor(unit) : []).map((s) => (
-            <option key={s} value={s}>
-              {seatLabel(s, unit as SeatUnit)}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <div className="admin-field">
-        <label className="admin-field__label" htmlFor="appoint-title">
-          Title
-        </label>
-        <input
-          id="appoint-title"
-          className="admin-input"
-          value={title}
-          placeholder={unit ? seatLabel(seat, unit) : ""}
-          onChange={(e) => setTitle(e.target.value)}
-          aria-describedby="appoint-title-error"
-        />
-        <FieldError id="appoint-title-error" message={errors["title"]} />
+      <div className="admin-form-grid">
+        <div className="admin-field">
+          <label className="admin-field__label" htmlFor="appoint-seat">
+            Seat *
+          </label>
+          <Select
+            id="appoint-seat"
+            className="admin-select"
+            value={seat}
+            onChange={(e) => setSeat(e.target.value as AppointmentSeat)}
+          >
+            {(unit ? seatsFor(unit) : []).map((s) => (
+              <option key={s} value={s}>
+                {seatLabel(s, unit as SeatUnit)}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="admin-field">
+          <label className="admin-field__label" htmlFor="appoint-title">
+            Title
+          </label>
+          <input
+            id="appoint-title"
+            className="admin-input"
+            value={title}
+            placeholder={unit ? seatLabel(seat, unit) : ""}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-describedby="appoint-title-error"
+          />
+          <FieldError id="appoint-title-error" message={errors["title"]} />
+        </div>
       </div>
       {message && (
         <p role="alert" className="admin-field__error">

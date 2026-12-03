@@ -1,4 +1,4 @@
-import { readCookie, SESSION_COOKIE, signInUrl } from "@website/auth";
+import { protectedPageRedirect } from "@website/auth";
 import {
   baseEnv,
   documentsEnv,
@@ -26,8 +26,14 @@ const getGuard = lazyEnv(() => {
     appEnv: env.APP_ENV,
     secret: env.RATE_LIMIT_SECRET,
     mode: "same-site",
-    privatePrefixes: ["/api/", "/account"],
+    privatePrefixes: ["/api/", "/settings"],
     extraLimits: [
+      {
+        // password sign-in, sign-up and reset links: slow down guessing and mail bombing
+        name: "sign-in",
+        policy: { perMinute: 10, perDay: 200, throttleDelayMs: 1000 },
+        applies: (request, path) => request.method === "POST" && path === "/api/session",
+      },
       {
         name: "verify",
         policy: { perMinute: 20, perDay: 10_000, throttleDelayMs: 500 },
@@ -53,10 +59,10 @@ export function guardRequest(request: Request): Promise<GuardResult> {
   return getGuard()(request);
 }
 
+const isSettings = (path: string) => path === "/settings" || path.startsWith("/settings/");
+
 export function signInRedirect(request: Request): string | null {
-  const { pathname, search } = new URL(request.url);
-  if (pathname !== "/account" && !pathname.startsWith("/account/")) return null;
-  return readCookie(request, SESSION_COOKIE) ? null : signInUrl("", pathname + search);
+  return protectedPageRedirect(request, isSettings, "");
 }
 
 const requestHost = (request: Request) =>

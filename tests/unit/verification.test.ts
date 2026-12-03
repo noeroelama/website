@@ -13,7 +13,7 @@ const letter = {
   signers: [
     {
       name: "Rina",
-      desk: "Sekretaris Jenderal PPIDK Asia-Oseania",
+      desk: "Sekretaris Jenderal PPIDK Asia dan Oseania",
       position: "Sekjen",
       period: "2026/2027",
       at,
@@ -77,7 +77,7 @@ describe("what the verification page shows", () => {
       wrongName: false,
       bodyHtml: null,
       canDownload: false,
-      signers: [{ desk: "Sekretaris Jenderal PPIDK Asia-Oseania", name: "Rina", signedAt: at }],
+      signers: [{ desk: "Sekretaris Jenderal PPIDK Asia dan Oseania", name: "Rina", signedAt: at }],
     });
     expect(letterVerification({ ...input, typedName: "Budi" })).toMatchObject({
       content: "needs_name",

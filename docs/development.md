@@ -31,13 +31,13 @@ pnpm dev
 | ------- | -------------------------------------------------------------------- |
 | web     | http://localhost:3000                                                |
 | admin   | http://localhost:3001                                                |
-| shop    | http://localhost:3002                                                |
+| store   | http://localhost:3002                                                |
 | gateway | http://localhost:3003/health · http://localhost:3003/v1/openapi.json |
 
 No `.env.local` is needed for the smoke pages. When you need real services, copy
-`apps/<app>/.env.example` to `apps/<app>/.env.local` and fill in real values (one Firebase project for every environment; never set emulator variables).
+`apps/<app>/.env.example` to `apps/<app>/.env.local` and fill in real values (one database for every environment; `NEXT_PUBLIC_GOOGLE_CLIENT_ID` needs `http://localhost:3000` among the OAuth client's JavaScript origins).
 
-Run one app: `pnpm --filter web dev` (or `admin`, `shop`, `gateway`).
+Run one app: `pnpm --filter web dev` (or `admin`, `store`, `gateway`).
 
 ### Database from your computer (SSH tunnel)
 
@@ -65,17 +65,27 @@ drafts and your own account.
 
 ## Tests
 
+Test first, and test the system only: behaviour that users, other apps or stored data depend on.
+Use the lowest level that proves it.
+
 ```text
-tests/unit         pure rules: permissions, audit/revert, env isolation, domain, api keys
-tests/integration  gateway over HTTP (in-process), admin guarded actions, boundary check
-tests/security     rate limit, origin, sanitization, sessions (OAuth), errors, race conditions, pooling, N+1
-tests/e2e          Playwright request-level smoke against built apps (no browser download needed)
+tests/unit         pure rules: domain, permissions, audit/revert, env isolation, api keys, CSV/PDF output
+tests/integration  guarded actions and server code with tests/support/fake-db.ts, gateway over HTTP, boundary check
+tests/security     request guard, rate limit, origin, sanitization, sessions, errors, race conditions, pooling, N+1
+tests/e2e          Playwright request-level smoke against built apps: status, headers, redirects (no browser)
 ```
+
+- **Test:** domain rules, permissions and guarded actions, `src/server/**`, repositories, security
+  code (100% coverage), and data the system hands out (CSV, PDF, public DTOs, query parsing).
+- **Do not test UI:** components, CSS and design tokens, layout, animation and canvas maths, labels
+  and translations, view models that only shape data for a page, browser-driven e2e, and checks that
+  read `.tsx`/`.css` source. Look at the page instead.
+- A rule worth testing that sits in a component moves to `packages/domain` or `src/server` first.
 
 ## Conventions
 
 - Strict TypeScript; `any` is a lint error. Justify any `eslint-disable` inline.
 - Server-only code in apps lives in `src/server/**` and starts with `import "server-only"`.
 - Admin mutations are defined only with `createGuardedAction`.
-- Money is integer minor units (`domain/shop`).
+- Money is integer minor units (`domain/store`).
 - Telemetry: `npx turbo telemetry disable` and `npx next telemetry disable` if you prefer.

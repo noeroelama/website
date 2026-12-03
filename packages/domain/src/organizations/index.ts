@@ -27,12 +27,25 @@ export const CHAPTER_REGIONS = [
 ] as const;
 export type ChapterRegion = (typeof CHAPTER_REGIONS)[number];
 
+const REGION_COUNTRIES: Readonly<Record<Exclude<ChapterRegion, "others">, string>> = {
+  oceania: "AS AU CK FJ FM GU KI MH MP NC NF NR NU NZ PF PG PN PW SB TO TV VU WF WS",
+  southeastAsia: "BN ID KH LA MM MY PH SG TH TL VN",
+  eastAsia: "CN HK JP KP KR MN MO TW",
+  southAsia: "AF BD BT IN IR LK MV NP PK",
+  middleAsia: "KG KZ TJ TM UZ",
+};
+
+export function chapterRegion(countryCode: string): ChapterRegion {
+  const found = Object.entries(REGION_COUNTRIES).find(([, codes]) =>
+    codes.split(" ").includes(countryCode),
+  );
+  return (found?.[0] as ChapterRegion | undefined) ?? "others";
+}
+
 export interface Chapter extends EntityMeta {
   readonly slug: string;
   readonly name: string;
   readonly countryCode: string;
-  readonly region: ChapterRegion | null;
-  readonly mapNo: number | null;
   readonly active: boolean;
   readonly timezone: string;
   readonly logo: FeaturedImage | null;
@@ -44,9 +57,12 @@ export interface Chapter extends EntityMeta {
   readonly website: string | null;
   readonly email: string | null;
   readonly instagram: string | null;
+  readonly facebook: string | null;
+  readonly x: string | null;
+  readonly youtube: string | null;
+  readonly linkedin: string | null;
   readonly socials: readonly SocialLink[];
-  readonly latitude: number;
-  readonly longitude: number;
+  readonly scenery: FeaturedImage | null;
   readonly memberCount: number;
   readonly conditions: readonly string[];
   readonly risk: ChapterRisk;
@@ -73,21 +89,6 @@ export const ChapterInputSchema = z
       .trim()
       .toUpperCase()
       .refine(isValidCountryCode, "Use the 2-letter ISO country code, e.g. JP."),
-    region: z
-      .union([z.enum(CHAPTER_REGIONS), z.literal("")])
-      .default("")
-      .transform((v) => v || null),
-    mapNo: z
-      .union([
-        z
-          .string()
-          .trim()
-          .regex(/^\d{1,3}$/, "Use a whole number, e.g. 18."),
-        z.literal(""),
-      ])
-      .default("")
-      .transform((v) => (v === "" ? null : Number(v)))
-      .pipe(z.number().int().min(1).max(999).nullable()),
     timezone: TimezoneSchema,
     logo: FeaturedImageSchema.nullable(),
     contactName: optionalText(120),
@@ -100,11 +101,14 @@ export const ChapterInputSchema = z
       .union([z.literal(""), z.email("Enter a valid e-mail address.").max(254)])
       .transform((v) => v || null),
     instagram: optionalText(100).transform((v) => v || null),
+    facebook: optionalLink.default(null),
+    x: optionalLink.default(null),
+    youtube: optionalLink.default(null),
+    linkedin: optionalLink.default(null),
     socials: z
       .array(z.object({ label: safeText(40), url: httpLink }).strict())
-      .max(5, "At most 5 other links."),
-    latitude: z.number().min(-90).max(90),
-    longitude: z.number().min(-180).max(180),
+      .max(2, "At most 2 other links."),
+    scenery: FeaturedImageSchema.nullable().default(null),
     slug: z
       .string()
       .trim()
@@ -120,17 +124,11 @@ export const ChapterInputSchema = z
   .strict();
 export type ChapterInput = z.infer<typeof ChapterInputSchema>;
 
-export function mapPosition(latitude: number, longitude: number): { x: number; y: number } {
-  const clamp = (value: number) => Math.min(100, Math.max(0, Math.round(value * 100) / 100));
-  return { x: clamp(0.78094 * longitude - 46.762), y: clamp(57.991 - 0.71079 * latitude) };
-}
-
 export interface PublicChapter {
   readonly slug: string;
   readonly name: string;
   readonly countryCode: string;
-  readonly region: ChapterRegion | null;
-  readonly mapNo: number | null;
+  readonly region: ChapterRegion;
   readonly active: boolean;
   readonly timezone: string;
   readonly logo: FeaturedImage | null;
@@ -142,8 +140,12 @@ export interface PublicChapter {
   readonly website: string | null;
   readonly email: string | null;
   readonly instagram: string | null;
+  readonly facebook: string | null;
+  readonly x: string | null;
+  readonly youtube: string | null;
+  readonly linkedin: string | null;
   readonly socials: readonly SocialLink[];
-  readonly position: { x: number; y: number };
+  readonly scenery: FeaturedImage | null;
 }
 
 export function toPublicChapter(c: Chapter): PublicChapter {
@@ -151,8 +153,7 @@ export function toPublicChapter(c: Chapter): PublicChapter {
     slug: c.slug,
     name: c.name,
     countryCode: c.countryCode,
-    region: c.region,
-    mapNo: c.mapNo,
+    region: chapterRegion(c.countryCode),
     active: c.active,
     timezone: c.timezone,
     logo: c.logo,
@@ -164,8 +165,12 @@ export function toPublicChapter(c: Chapter): PublicChapter {
     website: c.website,
     email: c.email,
     instagram: c.instagram,
+    facebook: c.facebook,
+    x: c.x,
+    youtube: c.youtube,
+    linkedin: c.linkedin,
     socials: c.socials,
-    position: mapPosition(c.latitude, c.longitude),
+    scenery: c.scenery,
   };
 }
 
@@ -257,6 +262,18 @@ export const ORG_UNIT_TYPES = [
 ] as const;
 export type OrgUnitType = (typeof ORG_UNIT_TYPES)[number];
 
+export const CORE_UNIT_TYPES = [
+  "sekretaris_jenderal",
+  "wakil_sekretaris_jenderal",
+  "sekretaris_eksekutif",
+  "wakil_sekretaris_eksekutif",
+  "bendahara",
+  "wakil_bendahara",
+] as const satisfies readonly OrgUnitType[];
+export type CoreUnitType = (typeof CORE_UNIT_TYPES)[number];
+/** What a unit can be saved as. Bidang, divisi and staf are legacy: still readable, not selectable. */
+export const ORG_UNIT_INPUT_TYPES = [...CORE_UNIT_TYPES, "direktorat", "biro"] as const;
+
 export const UnitMemberSchema = z
   .object({
     name: safeText(120).pipe(z.string().min(2, "Enter the member's name.")),
@@ -304,7 +321,7 @@ export const OrgUnitInputSchema = z
       .trim()
       .toUpperCase()
       .regex(/^[A-Z0-9](?:[A-Z0-9-]{0,15})$/, "Use up to 16 letters, numbers and dashes."),
-    type: z.enum(ORG_UNIT_TYPES),
+    type: z.enum(ORG_UNIT_INPUT_TYPES),
     description: safeText(2000, { multiline: true, allowEmpty: true }),
     sort: z.number().int().min(0).max(999),
     active: z.boolean(),
@@ -405,15 +422,6 @@ export function seatLabel(seat: AppointmentSeat, unit: Pick<OrgUnit, "name" | "t
   return `${SEAT_WORDS[seat]} ${named.trim()}`;
 }
 
-export const CORE_UNIT_TYPES = [
-  "sekretaris_jenderal",
-  "wakil_sekretaris_jenderal",
-  "sekretaris_eksekutif",
-  "wakil_sekretaris_eksekutif",
-  "bendahara",
-  "wakil_bendahara",
-] as const satisfies readonly OrgUnitType[];
-export type CoreUnitType = (typeof CORE_UNIT_TYPES)[number];
 const isCoreUnit = (type: OrgUnitType): type is CoreUnitType =>
   (CORE_UNIT_TYPES as readonly OrgUnitType[]).includes(type);
 
@@ -554,3 +562,7 @@ export function activeSeats(
       : [];
   });
 }
+export * from "./documents";
+export * from "./unit-documents";
+export * from "./sponsors";
+export * from "./donations";

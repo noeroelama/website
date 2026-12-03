@@ -1,4 +1,4 @@
-import { readCookie, SESSION_COOKIE, signInUrl } from "@website/auth";
+import { protectedPageRedirect } from "@website/auth";
 import {
   baseEnv,
   databaseEnv,
@@ -56,14 +56,15 @@ export function guardRequest(request: Request): Promise<GuardResult> {
   return getGuard()(request);
 }
 
+const MACHINE_PREFIXES = ["/api/", "/cron/", "/webhooks/", "/certificates/"];
+
+/** Every admin page needs a session; machine routes, calendar feeds and /health do not. */
+const isPage = (path: string) =>
+  path !== "/health" &&
+  !MACHINE_PREFIXES.some((prefix) => path.startsWith(prefix)) &&
+  !(path.startsWith("/calendar/") && path.endsWith(".ics"));
+
 export function signInRedirect(request: Request): string | null {
-  const { pathname, search } = new URL(request.url);
-  const machine = ["/api/", "/cron/", "/webhooks/", "/certificates/"].some((prefix) =>
-    pathname.startsWith(prefix),
-  );
-  const feed = pathname.startsWith("/calendar/") && pathname.endsWith(".ics");
-  if (machine || feed || pathname === "/health") return null;
-  if (readCookie(request, SESSION_COOKIE)) return null;
   const { WEB_URL, ADMIN_URL } = getEnv();
-  return WEB_URL && ADMIN_URL ? signInUrl(WEB_URL, `${ADMIN_URL}${pathname}${search}`) : null;
+  return WEB_URL && ADMIN_URL ? protectedPageRedirect(request, isPage, WEB_URL, ADMIN_URL) : null;
 }

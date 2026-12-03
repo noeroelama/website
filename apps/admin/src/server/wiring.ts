@@ -1,8 +1,9 @@
 import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
-import { hasTwoSignInMethods } from "@website/auth";
+import { createAccountCreator, hasTwoSignInMethods } from "@website/auth";
 import { lazyEnv } from "@website/config/env";
 import {
+  createSqlAuthAccountStore,
   createSqlUserStore,
   createSqlRateLimitStore,
   createSqlWebhookEventStore,
@@ -14,7 +15,7 @@ import {
   type FinanceListQuery,
 } from "@website/db/sql";
 import { CERTIFICATE_EMAIL_PURPOSE, type Letter } from "@website/domain/documents";
-import { orgUnitPath } from "@website/domain/organizations";
+import { DEFAULT_UNIT_CAP_BYTES, orgUnitPath } from "@website/domain/organizations";
 import sharp from "sharp";
 import { trackingLinkData, unsubscribeLinkData } from "@website/domain/newsletter";
 import { logSecurityEvent } from "@website/observability";
@@ -33,9 +34,13 @@ import { createCronRoute, CRON_JOBS } from "./cron";
 import { createChapterRecords } from "./chapter-records";
 import { createDashboard } from "./dashboard";
 import { createEventActions } from "./events";
+import { createEventRegistrationActions } from "./event-registration";
 import { createFinanceActions } from "./finance";
 import { createFormActions } from "./forms";
-import { createGalleryActions } from "./gallery";
+import { createAlbumPurge, createGalleryActions } from "./gallery";
+import { createLogRecorder } from "./logs";
+import { createOrgDocumentActions } from "./org-documents";
+import { createUnitDocumentActions } from "./unit-documents";
 import { getAdminEnv, getAppUrls } from "./env";
 import { createImageUploads } from "./images";
 import { createIncomingActions } from "./incoming";
@@ -49,6 +54,7 @@ import { createLetterActions } from "./letters";
 import {
   createCertificateActions,
   createCertificateSending,
+  MESSAGE_RETRY_JOB,
   createCertificateFileRoute,
   createCertificatePickupRoute,
 } from "./certificates";
@@ -62,18 +68,30 @@ import { WHATSAPP_LINK_PURPOSE } from "@website/domain/members";
 import { createPolls, createWahaWebhookRoute } from "./polls";
 import { cloudApiReply, createChatbot, createWhatsappWebhook } from "./chatbot";
 import { geminiCampusMatcher } from "./gemini";
-import { createFirebaseAccountCreator } from "@website/auth/firebase-admin";
 import {
   interviewScope,
   isRecruitmentOpen,
   recruitmentRecap,
   type InterviewScope,
 } from "@website/domain/recruitment";
-import { can, scopedOrgUnitIds } from "@website/permissions";
+import { can, scopedOrgUnitIds, SUPERADMIN_ROLE_ID } from "@website/permissions";
 import { createNewsletterActions } from "./newsletter";
 import { createNewsActions } from "./news";
 import { createOrgUnitActions } from "./org-units";
 import { createPeriodActions } from "./periods";
+import { createCheckInActions } from "./event-checkin";
+import { createCommitteeActions, createCommitteeRoles } from "./event-committee";
+import { createEventCertificateActions } from "./event-certificates";
+import { createJobRunner } from "./jobs";
+import { committeeRole } from "@website/domain/events";
+import { createDonationActions } from "./donations";
+import { createInventoryActions } from "./inventory";
+import { createInventoryFlowActions } from "./inventory-flows";
+import { createLoanActions } from "./loans";
+import { createOpportunityActions } from "./opportunities";
+import { createOpportunityApplicationActions } from "./opportunity-applications";
+import { createPublicPageActions } from "./public-page";
+import { createSponsorActions } from "./sponsors";
 import { createRecruitmentActions } from "./recruitment";
 import { createRoleActions } from "./roles";
 import { createUniversityActions } from "./universities";
@@ -113,7 +131,7 @@ export const accountActions = lazyEnv(() =>
 function inviteMessage(to: string, roleName: string, webUrl: string): Message {
   const login = `${webUrl}/login`;
   const body =
-    `Anda diundang ke admin PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA-OSEANIA sebagai ${roleName}. Masuk dengan ` +
+    `Anda diundang ke admin PERHIMPUNAN PELAJAR INDONESIA DUNIA KAWASAN ASIA DAN OSEANIA sebagai ${roleName}. Masuk dengan ` +
     `alamat e-mail ini (Google atau e-mail dan kata sandi). / You are invited to the ` +
     `Overseas Indonesian Students’ Association Alliance for Asia-Oceania Region admin as ${roleName}. Sign in with this e-mail address (Google or ` +
     `e-mail and password).`;
@@ -124,7 +142,7 @@ function inviteMessage(to: string, roleName: string, webUrl: string): Message {
   return {
     channel: "email",
     to,
-    subject: "Undangan admin PPIDK Asia-Oseania / PPIDK Asia-Oseania admin invitation",
+    subject: "Undangan admin PPIDK Asia dan Oseania / PPIDK Asia dan Oseania admin invitation",
     text: `${body}\n\n${login}\n\n${staff}`,
     html: `<p>${body}</p><p><a href="${login}">Masuk / Sign in</a></p><p>${staff}</p>`,
   };
@@ -137,14 +155,198 @@ export const newsActions = lazyEnv(() =>
   createNewsActions({ content: adminStores().content, now: () => new Date() }),
 );
 
+export const eventRegistrationActions = lazyEnv(() =>
+  createEventRegistrationActions({
+    committeeRole: (userId, eventId) => committeeRoleOf()(userId, eventId),
+    events: adminStores().events,
+    forms: adminStores().forms,
+    registrations: adminStores().eventRegistrations,
+    users: (uids) => adminStores().accounts.getMany(uids),
+    shorten: (url, title) => linkActions().shorten(url, title, "events"),
+    storage: imageStorage(),
+    notify: {
+      paymentDecided: (event, uid, verified, note, at) =>
+        notices().eventPaymentDecided(event, uid, verified, note, at),
+    },
+    uuid: randomUUID,
+    webUrl: getAppUrls().WEB_URL ?? "",
+    now: () => new Date(),
+  }),
+);
+
+export const committeeActions = lazyEnv(() =>
+  createCommitteeActions({
+    committeeRole: (userId, eventId) => committeeRoleOf()(userId, eventId),
+    forms: adminStores().forms,
+    accountByEmail: (email) => adminStores().accounts.findByEmail(email),
+    notify: { placed: (event, uid, placement) => notices().eventPlacement(event, uid, placement) },
+    events: adminStores().events,
+    committees: adminStores().committees,
+    users: (uids) => adminStores().accounts.getMany(uids),
+    findPeople: async (query) =>
+      (await adminStores().accounts.searchByPrefix(query, 8)).map(({ uid, name, email }) => ({
+        uid,
+        name,
+        email,
+      })),
+    now: () => new Date(),
+  }),
+);
+
+export const committeeRoleOf = lazyEnv(() =>
+  createCommitteeRoles({
+    events: adminStores().events,
+    committees: adminStores().committees,
+    now: () => new Date(),
+  }),
+);
+
+export const checkInActions = lazyEnv(() =>
+  createCheckInActions({
+    committeeRole: (userId, eventId) => committeeRoleOf()(userId, eventId),
+    events: adminStores().events,
+    registrations: adminStores().eventRegistrations,
+    users: (uids) => adminStores().accounts.getMany(uids),
+    now: () => new Date(),
+  }),
+);
+
 export const eventActions = lazyEnv(() =>
-  createEventActions({ events: adminStores().events, now: () => new Date(), uuid: randomUUID }),
+  createEventActions({
+    events: adminStores().events,
+    releaseReservations: (id, now) => adminStores().flows.releaseForEvent(id, now),
+    notify: {
+      approvalAsked: (event) => notices().eventApprovalAsked(event),
+      approvalDecided: (event, approved, askedBy) =>
+        notices().eventApprovalDecided(event, approved, askedBy),
+      cancelled: (event) => notices().eventCancelled(event),
+    },
+    now: () => new Date(),
+    uuid: randomUUID,
+  }),
+);
+
+export const orgDocumentActions = lazyEnv(() =>
+  createOrgDocumentActions({
+    documents: adminStores().orgDocuments,
+    storage: imageStorage(),
+    now: () => new Date(),
+    uuid: randomUUID,
+  }),
+);
+
+export const publicPageActions = lazyEnv(() =>
+  createPublicPageActions({ publicPage: adminStores().publicPage }),
+);
+export const sponsorActions = lazyEnv(() =>
+  createSponsorActions({ sponsors: adminStores().sponsors, now: () => new Date() }),
+);
+
+export const opportunityActions = lazyEnv(() =>
+  createOpportunityActions({
+    opportunities: adminStores().opportunities,
+    chapterExists: async (id) => (await adminStores().chapters.get(id)) !== null,
+    isAccountForm: async (id) =>
+      (await adminReads.listRegistrationForms()).some((form) => form.id === id),
+    now: () => new Date(),
+  }),
+);
+
+export const opportunityApplicationActions = lazyEnv(() =>
+  createOpportunityApplicationActions({
+    opportunities: adminStores().opportunities,
+    applications: adminStores().opportunityApplications,
+    storage: imageStorage(),
+    notify: {
+      applicationStatus: (userId, application, title, status) =>
+        notices().applicationStatus(userId, application, title, status),
+    },
+    now: () => new Date(),
+  }),
+);
+
+export const inventoryActions = lazyEnv(() =>
+  createInventoryActions({
+    inventory: adminStores().inventory,
+    unitPath: async (id) => {
+      const unit = await adminStores().orgUnits.get(id);
+      return unit ? orgUnitPath(unit) : null;
+    },
+    chapterExists: async (id) => (await adminStores().chapters.get(id)) !== null,
+    now: () => new Date(),
+  }),
+);
+
+export const inventoryFlowActions = lazyEnv(() =>
+  createInventoryFlowActions({
+    flows: adminStores().flows,
+    inventory: adminStores().inventory,
+    unitPath: async (id) => {
+      const unit = await adminStores().orgUnits.get(id);
+      return unit ? orgUnitPath(unit) : null;
+    },
+    chapterExists: async (id) => (await adminStores().chapters.get(id)) !== null,
+    committeeRole: (userId, eventId) => committeeRoleOf()(userId, eventId),
+    now: () => new Date(),
+  }),
+);
+
+export const loanActions = lazyEnv(() =>
+  createLoanActions({
+    loans: adminStores().loans,
+    inventory: adminStores().inventory,
+    storage: imageStorage(),
+    notify: {
+      loanStep: (loan, itemName, step, note) => notices().loanStep(loan, itemName, step, note),
+    },
+    now: () => new Date(),
+  }),
+);
+
+export const donationActions = lazyEnv(() =>
+  createDonationActions({
+    donations: adminStores().donations,
+    storage: imageStorage(),
+    notify: {
+      decided: (uid, id, verified, note) => notices().donationDecided(uid, id, verified, note),
+    },
+    users: (uids) => adminStores().accounts.getMany(uids),
+    logExport: (actorId, details) =>
+      logSecurityEvent(adminStores().logger, { type: "data.export", actorId, details }),
+  }),
+);
+
+export const unitDocumentActions = lazyEnv(() =>
+  createUnitDocumentActions({
+    documents: adminStores().unitDocuments,
+    storage: imageStorage(),
+    activePeriod,
+    seats: (uid) => adminStores().appointments.activeSeats(uid),
+    unitPeriod: async (id) => {
+      const unit = await adminStores().orgUnits.get(id);
+      return unit && !unit.deletedAt ? unit.periodId : null;
+    },
+    capBytes: async () => {
+      const mb = (await adminDb().collection("settings").doc("documents").get()).get("unitCapMb");
+      return typeof mb === "number" && mb > 0 ? mb * 1024 * 1024 : DEFAULT_UNIT_CAP_BYTES;
+    },
+    now: () => new Date(),
+    uuid: randomUUID,
+  }),
 );
 
 export const galleryActions = lazyEnv(() =>
   createGalleryActions({
     albums: adminStores().galleries,
     events: adminStores().events,
+    now: () => new Date(),
+  }),
+);
+
+export const albumPurge = lazyEnv(() =>
+  createAlbumPurge({
+    albums: adminStores().galleries,
+    storage: imageStorage(),
     now: () => new Date(),
   }),
 );
@@ -249,6 +451,24 @@ export const certificateActions = lazyEnv(() =>
   }),
 );
 
+export const eventCertificateActions = lazyEnv(() =>
+  createEventCertificateActions({
+    certificates: adminStores().certificates,
+    getLetter: (id) => adminStores().letters.get(id),
+    hashEmail: (email) => {
+      const secret = getAdminEnv().SUBSCRIBER_HASH_SECRET;
+      if (!secret) throw new Error("SUBSCRIBER_HASH_SECRET is required for e-mail columns.");
+      return keyedHash(CERTIFICATE_EMAIL_PURPOSE, email, secret);
+    },
+    events: adminStores().events,
+    registrations: adminStores().eventRegistrations,
+    committees: adminStores().committees,
+    forms: adminStores().forms,
+    users: (uids) => adminStores().accounts.getMany(uids),
+    now: () => new Date(),
+  }),
+);
+
 export const certificateSending = lazyEnv(() =>
   createCertificateSending({
     getLetter: (id) => adminStores().letters.get(id),
@@ -267,7 +487,7 @@ export const certificateSending = lazyEnv(() =>
     },
     log: adminStores().messageLog,
     send: (message, key) => messenger().send(message, key),
-    retry: (id) => messenger().retry(id),
+    enqueue: (job) => adminStores().jobs.enqueue(job, new Date()),
     pickupUrl: `${getAppUrls().WEB_URL ?? ""}/certificates`,
   }),
 );
@@ -506,7 +726,11 @@ export const cronRoute = lazyEnv(() =>
     jobs: {
       ...CRON_JOBS,
       "newsletter-send": () => newsletterActions().runBatch(),
-      expire: () => deleteExpired(adminDb(), new Date()),
+      expire: async () => ({
+        ...(await deleteExpired(adminDb(), new Date())),
+        unitDocuments: await unitDocumentActions().purge(),
+        albumsPurged: await albumPurge()(),
+      }),
       "meeting-reminders": async () => ({
         ...(await meetingActions().sendReminders()),
         ...(await interviewReminders()()),
@@ -515,11 +739,38 @@ export const cronRoute = lazyEnv(() =>
       "recording-archive": () => recordingArchive()(),
       "deadline-reminders": () => deadlineReminders()(),
       "ai-jobs": () => analysisActions().runNext(),
+      jobs: () => jobRunner()(),
     },
     log: ({ message, ...fields }) =>
       message === "cron_job_failed"
         ? adminStores().logger.error(String(message), fields)
         : adminStores().logger.info(String(message), fields),
+  }),
+);
+
+export const jobRunner = lazyEnv(() =>
+  createJobRunner({
+    store: adminStores().jobs,
+    handlers: {
+      [MESSAGE_RETRY_JOB]: async ({ id }) => {
+        // null: the message is no longer failed (already sent), nothing to do.
+        if ((await messenger().retry(String(id))) === "failed")
+          throw new Error("send failed again");
+      },
+    },
+    now: () => new Date(),
+  }),
+);
+
+export const logRecorder = lazyEnv(() =>
+  createLogRecorder({
+    store: adminStores().logs,
+    superadmins: async () =>
+      (await adminStores().accounts.listRoleHolders([SUPERADMIN_ROLE_ID])).map((u) => u.uid),
+    contacts: adminStores().contacts,
+    send: (message, key) => messenger().send(message, key),
+    adminUrl: getAppUrls().ADMIN_URL ?? "",
+    now: () => new Date(),
   }),
 );
 
@@ -548,6 +799,7 @@ export const notices = lazyEnv(() =>
   createNotices({
     contacts: adminStores().contacts,
     send: (message, key) => messenger().send(message, key),
+    eventRegistrants: (id) => adminStores().eventRegistrations.activeUserIds(id),
     letterType: (id) => adminStores().letterTypes.get(id),
     webUrl: getAppUrls().WEB_URL ?? "",
     adminUrl: getAppUrls().ADMIN_URL ?? "",
@@ -639,12 +891,7 @@ export const whatsappWebhook = lazyEnv(() => {
         .map((c) => ({ id: c.id, name: c.name, countryCode: c.countryCode })),
     universities: (countryCode) => adminStores().universities.listApproved(countryCode),
     matchCampus: env.GEMINI_API_KEY ? geminiCampusMatcher(env.GEMINI_API_KEY, fetch) : null,
-    ensureAccount: createFirebaseAccountCreator({
-      appEnv: env.APP_ENV,
-      projectId: env.FIREBASE_PROJECT_ID,
-      clientEmail: env.FIREBASE_CLIENT_EMAIL,
-      privateKey: env.FIREBASE_PRIVATE_KEY,
-    }),
+    ensureAccount: createAccountCreator(createSqlAuthAccountStore(adminDb())),
     recordUser: async (uid, email, name) => {
       await userDirectoryStore().recordSignIn(
         { uid, email, name, emailVerified: false },
@@ -731,6 +978,36 @@ export const dashboard = lazyEnv(() =>
     zoom: (from) =>
       adminStores().zoom.listBetween(from, new Date(from.getTime() + 365 * 86_400_000)),
     revisions: (periodId) => adminStores().programs.listPendingRevisions(periodId),
+    events: () => adminStores().events.listForAdmin(),
+    payments: async () => {
+      const [waiting, events] = await Promise.all([
+        adminStores().eventRegistrations.listSubmitted(),
+        adminStores().events.listForAdmin(),
+      ]);
+      const chapters = new Map(events.map((e) => [e.id, e.chapterId]));
+      return waiting.map((w) => ({ chapterId: chapters.get(w.eventId) ?? null }));
+    },
+    donations: async () =>
+      Array.from({ length: await adminStores().donations.countPending() }, () => ({
+        chapterId: null,
+      })),
+    loans: async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const [waiting, late, items] = await Promise.all([
+        adminStores().loans.list(),
+        adminStores().loans.overdue(today),
+        adminStores().inventory.list(),
+      ]);
+      const chapterOf = new Map(
+        items.map((i) => [i.id, i.owner.kind === "chapter" ? i.owner.chapterId : null]),
+      );
+      const open = [
+        ...waiting.filter((l) => l.status === "pending"),
+        ...late.filter((l) => !waiting.some((w) => w.id === l.id && w.status === "pending")),
+      ];
+      return open.map((l) => ({ chapterId: chapterOf.get(l.itemId) ?? null }));
+    },
+    speedRows: (fromDay) => adminStores().vitals.since(fromDay),
     myTasks: (uid) => tasks().mine(uid),
     now: () => new Date(),
   }),
@@ -1026,6 +1303,18 @@ export const deadlineReminders = lazyEnv(() =>
       const period = await activePeriod();
       return period ? adminStores().lpj.listForPeriod(period.id) : [];
     },
+    overdueLoans: async (today) => {
+      const late = await adminStores().loans.overdue(today);
+      return Promise.all(
+        late.map(async (l) => ({
+          id: l.id,
+          to: l.to,
+          itemName: (await adminStores().inventory.get(l.itemId))?.name ?? "",
+          userId: l.borrower.kind === "member" ? l.borrower.userId : null,
+          email: l.borrower.kind === "outsider" ? l.borrower.email : null,
+        })),
+      );
+    },
     contacts: (uids) => adminStores().contacts.contacts(uids),
     send: (message, key) => messenger().send(message, key),
     adminUrl: getAppUrls().ADMIN_URL ?? "",
@@ -1069,6 +1358,10 @@ export const calendar = lazyEnv(() =>
       return period ? adminStores().lpj.listForPeriod(period.id) : [];
     },
     store: adminStores().calendar,
+    unitPath: async (id) => {
+      const unit = await adminStores().orgUnits.get(id);
+      return unit ? orgUnitPath(unit) : null;
+    },
     principalOf: (uid) => userDirectoryStore().findPrincipalByUid(uid),
     secret: getAdminEnv().CALENDAR_FEED_SIGNING_SECRET ?? null,
     adminUrl: getAppUrls().ADMIN_URL ?? "",
@@ -1090,6 +1383,30 @@ export const adminReads = {
   listNews: () => adminStores().content.listForAdmin("news"),
   getContent: (id: string) => adminStores().content.get(id),
   listEvents: () => adminStores().events.listForAdmin(),
+  // The events an account serves on through a committee seat, with its role there (N1.5).
+  servingEvents: async (userId: string) => {
+    const [events, committees] = await Promise.all([
+      adminStores().events.listForAdmin(),
+      adminStores().committees.listAll(),
+    ]);
+    const now = new Date();
+    const serving: Record<string, "board" | "member"> = {};
+    for (const event of events) {
+      const role = committeeRole(
+        committees.find((c) => c.eventId === event.id) ?? null,
+        userId,
+        event,
+        now,
+      );
+      if (role) serving[event.id] = role;
+    }
+    return serving;
+  },
+  // Forms an event may ask at registration: public ones answered with an account.
+  listRegistrationForms: async () =>
+    (await adminStores().forms.listForAdmin()).filter(
+      (f) => f.usage === "public" && f.respondents === "account" && f.deletedAt === null,
+    ),
   listForms: () => adminStores().forms.listForAdmin(),
   listLetters: (query: LetterListQuery) => adminStores().letters.list(query),
   getLetter: (id: string) => adminStores().letters.get(id),
@@ -1116,6 +1433,36 @@ export const adminReads = {
   currentFormVersions: (forms: Parameters<SqlFormStore["currentVersions"]>[0]) =>
     adminStores().forms.currentVersions(forms),
   listAlbums: () => adminStores().galleries.listForAdmin(),
+  listOrgDocuments: () => adminStores().orgDocuments.listForAdmin(),
+  listSponsors: () => adminStores().sponsors.listForAdmin(),
+  welcome: () => adminStores().publicPage.welcome(),
+  listOpportunities: async () => {
+    const rows = await adminStores().opportunities.listForAdmin();
+    const [clicks, applicants] = await Promise.all([
+      adminStores().opportunities.clickCounts(rows.map((o) => o.id)),
+      adminStores().opportunityApplications.counts(),
+    ]);
+    return rows.map((o) => ({
+      ...o,
+      clicks: clicks.get(o.id) ?? 0,
+      applicants: applicants.get(o.id) ?? 0,
+    }));
+  },
+  getOpportunity: (id: string) => adminStores().opportunities.get(id),
+  listApplicants: (opportunityId: string) =>
+    adminStores().opportunityApplications.forOpportunity(opportunityId),
+  mentorshipFormId: () => adminStores().opportunities.mentorshipFormId(),
+  listInventory: () => adminStores().inventory.list(),
+  listLoans: () => adminStores().loans.list(),
+  listReservations: () => adminStores().flows.listReservations(),
+  listContributions: () => adminStores().flows.listContributions(),
+  listProcurement: () => adminStores().flows.listProcurement(),
+  listOutsideLoans: () => adminStores().flows.listOutside(),
+  inventoryLog: (limit: number) => adminStores().inventory.log(null, limit),
+  listDonationChannels: () => adminStores().donations.listChannels(),
+  listDonations: () => adminStores().donations.list(),
+  seats: (uid: string) => adminStores().appointments.activeSeats(uid),
+  listUnitDocuments: (periodId: string) => adminStores().unitDocuments.listForPeriod(periodId),
   listChapters: () => adminStores().chapters.listForAdmin(),
   getChapter: (id: string) => adminStores().chapters.get(id),
   chapterOfficers: (id: string) => adminStores().chapterRecords.officers(id),
@@ -1159,6 +1506,7 @@ export const adminReads = {
   zoomSettings: () => adminStores().zoom.readSettings(),
   activePeriod,
   listHolidays: () => adminStores().calendar.listHolidays(),
+  listLogs: (level?: "warn" | "error") => adminStores().logs.list(level ? { level } : {}),
   sharedBoards: (uid: string) => adminStores().taskShares.listForUser(uid),
   boardShares: (orgUnitId: string) => adminStores().taskShares.listForUnit(orgUnitId),
   surveysLastYear: () => adminStores().surveys.since(new Date(Date.now() - 365 * 86_400_000)),

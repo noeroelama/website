@@ -12,8 +12,8 @@ vi.mock("@website/db/sql", () => ({
   })),
 }));
 
-const apps = ["web", "admin", "shop"] as const;
-const roles = { web: "web_ro", admin: "admin_rw", shop: "shop_rw" } as const;
+const apps = ["web", "admin", "store"] as const;
+const roles = { web: "web_ro", admin: "admin_rw", store: "store_rw" } as const;
 type GuardModule = typeof WebGuardModule;
 const load = async (app: (typeof apps)[number]) => {
   vi.resetModules();
@@ -72,20 +72,43 @@ describe.each(apps)("%s request guard wiring", (app) => {
   });
 });
 
+describe("web sign-in rate limit", () => {
+  it("allows 10 sign-in, sign-up or reset posts a minute per client, then answers 429", async () => {
+    vi.stubEnv("APP_ENV", "test");
+    const { guardRequest } = await load("web");
+    const post = () =>
+      guardRequest(
+        new Request("https://site.example/api/session", {
+          method: "POST",
+          headers: { origin: "https://site.example" },
+        }),
+      );
+    for (let i = 0; i < 10; i++) expect((await post()).blocked).toBeNull();
+    expect((await post()).blocked?.status).toBe(429);
+    const signOut = await guardRequest(
+      new Request("https://site.example/api/session", {
+        method: "DELETE",
+        headers: { origin: "https://site.example" },
+      }),
+    );
+    expect(signOut.blocked).toBeNull();
+  });
+});
+
 describe("sign-in redirect before the page renders (proxy)", () => {
   const signedIn = { headers: { cookie: `theme=dark; ${SESSION_COOKIE}=token` } };
 
-  it("web sends a visitor without a session cookie from /account to /login", async () => {
+  it("web sends a visitor without a session cookie from /settings to /login", async () => {
     vi.stubEnv("APP_ENV", "test");
     const { signInRedirect } = await load("web");
-    expect(signInRedirect(new Request("https://site.example/account?tab=keys"))).toBe(
-      `/login?next=${encodeURIComponent("/account?tab=keys")}`,
+    expect(signInRedirect(new Request("https://site.example/settings?tab=keys"))).toBe(
+      `/login?next=${encodeURIComponent("/settings?tab=keys")}`,
     );
-    expect(signInRedirect(new Request("https://site.example/account/passkeys"))).toBe(
-      `/login?next=${encodeURIComponent("/account/passkeys")}`,
+    expect(signInRedirect(new Request("https://site.example/settings/account"))).toBe(
+      `/login?next=${encodeURIComponent("/settings/account")}`,
     );
-    expect(signInRedirect(new Request("https://site.example/account", signedIn))).toBeNull();
-    for (const path of ["/", "/accounts", "/login", "/api/session"]) {
+    expect(signInRedirect(new Request("https://site.example/settings", signedIn))).toBeNull();
+    for (const path of ["/", "/settingsx", "/login", "/api/session"]) {
       expect(signInRedirect(new Request(`https://site.example${path}`)), path).toBeNull();
     }
   });
@@ -108,6 +131,25 @@ describe("sign-in redirect before the page renders (proxy)", () => {
     expect(signInRedirect(new Request("https://admin.example/calendar/uid.sig.ics"))).toBeNull();
     expect(signInRedirect(new Request("https://admin.example/calendar"))).not.toBeNull();
     expect(signInRedirect(new Request("https://admin.example/calendar/x"))).not.toBeNull();
+  });
+
+  it("store sends signed-out visitors of the account and checkout to the web sign-in", async () => {
+    vi.stubEnv("APP_ENV", "test");
+    vi.stubEnv("WEB_URL", "https://web.example");
+    vi.stubEnv("STORE_URL", "https://store.example");
+    const { signInRedirect } = await load("store");
+    expect(signInRedirect(new Request("https://store.example/checkout?step=2"))).toBe(
+      `https://web.example/login?next=${encodeURIComponent("https://store.example/checkout?step=2")}`,
+    );
+    expect(signInRedirect(new Request("https://store.example/account/orders"))).not.toBeNull();
+    expect(signInRedirect(new Request("https://store.example/account", signedIn))).toBeNull();
+    for (const path of ["/", "/cart", "/accounting", "/api/session"]) {
+      expect(signInRedirect(new Request(`https://store.example${path}`)), path).toBeNull();
+    }
+    vi.stubEnv("WEB_URL", "");
+    expect(
+      (await load("store")).signInRedirect(new Request("https://store.example/account")),
+    ).toBeNull();
   });
 
   it("admin leaves signed-out visitors to the page when WEB_URL/ADMIN_URL are not set", async () => {
@@ -140,8 +182,8 @@ vi.mock("../../apps/admin/node_modules/next/navigation.js", () => ({
     throw new Error("forbidden");
   },
 }));
-vi.mock("@website/auth/firebase-admin", () => ({
-  createFirebaseIdentityProvider: () => ({
+vi.mock("../../apps/admin/src/server/session", () => ({
+  identity: () => ({
     verifySessionCookie: () => Promise.resolve({ uid: "u", email: "u@example.org" }),
   }),
 }));
@@ -217,9 +259,45 @@ describe("admin page gate (requireAdminViewer)", () => {
     for (const consent of [null, "2020-01-01"]) {
       adminSession.profileConsent = consent;
       await expect(gate()).rejects.toThrow(
-        `redirect https://web.example/account/profile?next=${encodeURIComponent("https://admin.example/events")}`,
+        `redirect https://web.example/settings/profile?next=${encodeURIComponent("https://admin.example/events")}`,
       );
     }
     expect(await getPrincipal()).toBeNull();
+  });
+});
+
+describe("web maintenance mode", () => {
+  const proxyAt = async (url: string, maintenance: "true" | undefined) => {
+    vi.stubEnv("APP_ENV", "test");
+    if (maintenance) vi.stubEnv("MAINTENANCE_MODE", maintenance);
+    vi.resetModules();
+    const { proxy } = await import("../../apps/web/src/proxy");
+    const { NextRequest } = await import("../../apps/web/node_modules/next/server.js");
+    return proxy(new NextRequest(url));
+  };
+
+  it("answers a page with 503, Retry-After and no database call", async () => {
+    const page = await proxyAt("https://site.example/events", "true");
+    expect(page.status).toBe(503);
+    expect(page.headers.get("Retry-After")).toBe("3600");
+    expect(await page.text()).toContain("maintenance");
+    const api = await proxyAt("https://site.example/api/account/profile", "true");
+    expect(api.status).toBe(503);
+  });
+
+  it("keeps /health, /verify, /files and the session routes working", async () => {
+    for (const path of [
+      "/health",
+      "/verify/ABCDE-FGHJK",
+      "/files/documents/x.pdf",
+      "/api/session",
+    ]) {
+      // The request guard may still answer (the session route wants a same-site call); never 503.
+      expect((await proxyAt(`https://site.example${path}`, "true")).status).not.toBe(503);
+    }
+  });
+
+  it("does nothing when the switch is off", async () => {
+    expect((await proxyAt("https://site.example/events", undefined)).status).toBe(200);
   });
 });

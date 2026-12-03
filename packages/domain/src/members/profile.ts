@@ -254,7 +254,7 @@ export interface MemberProfileRepository {
   save(profile: MemberProfile, expectedVersion: number | null): Promise<MemberProfile>;
 }
 
-export const PRIVACY_POLICY_VERSION = "2026-10-18";
+export const PRIVACY_POLICY_VERSION = "2026-12-01";
 
 export function isProfileComplete(profile: Pick<MemberProfile, "consent"> | null): boolean {
   return profile !== null && profile.consent.privacyPolicyVersion === PRIVACY_POLICY_VERSION;

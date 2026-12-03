@@ -1,16 +1,18 @@
 import { z } from "zod";
-import { safeText } from "@website/security/validation";
+import { safeId, safeText } from "@website/security/validation";
 import type { Meeting } from "../meetings";
+import { wallTimeToUtc } from "../shared";
 import type { LpjReport, Program } from "../programs";
 import type { ZoomRequest } from "../zoom";
 
-export type CalendarKind = "meeting" | "zoom" | "milestone" | "lpj" | "holiday";
+export type CalendarKind = "meeting" | "zoom" | "milestone" | "lpj" | "holiday" | "entry";
 export const CALENDAR_KIND_LABELS: Record<CalendarKind, string> = {
   meeting: "Meeting",
   zoom: "Zoom",
   milestone: "Milestone",
   lpj: "LPJ due",
   holiday: "Holiday",
+  entry: "Entry",
 };
 
 export interface CalendarItem {
@@ -22,6 +24,7 @@ export interface CalendarItem {
   readonly day: string | null;
   readonly href: string | null;
   readonly warnings: readonly string[];
+  readonly note?: string;
 }
 
 export const HolidayInputSchema = z
@@ -35,6 +38,96 @@ export interface Holiday extends HolidayInput {
   readonly id: string;
 }
 
+export const CALENDAR_ENTRY_SCOPES = ["region", "unit", "chapter"] as const;
+export type CalendarEntryScope = (typeof CALENDAR_ENTRY_SCOPES)[number];
+
+const validZone = (zone: string) => {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+};
+const wall = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Choose the time.");
+
+/** A free entry (16.1): one all-day date, or a start and end in the entry's own zone. */
+export const CalendarEntryInputSchema = z
+  .object({
+    title: safeText(120).pipe(z.string().min(2, "Name the entry.")),
+    note: safeText(500, { multiline: true, allowEmpty: true }).default(""),
+    scope: z.enum(CALENDAR_ENTRY_SCOPES),
+    /** The unit or chapter the entry belongs to; null for the whole region. */
+    scopeId: safeId.nullable(),
+    allDay: z.boolean(),
+    date: z.iso.date("Choose the date.").nullable().default(null),
+    startsAtLocal: wall.nullable().default(null),
+    endsAtLocal: wall.nullable().default(null),
+    timeZone: z.string().max(64).nullable().default(null),
+  })
+  .strict()
+  .superRefine((v, ctx) => {
+    const issue = (path: string, message: string) =>
+      ctx.addIssue({ code: "custom", path: [path], message });
+    if ((v.scope === "region") !== (v.scopeId === null)) {
+      issue(
+        "scopeId",
+        v.scope === "region" ? "The region has no unit." : "Choose the unit or chapter.",
+      );
+    }
+    if (v.allDay) {
+      if (v.date === null) issue("date", "Choose the date.");
+      if (v.startsAtLocal !== null || v.endsAtLocal !== null || v.timeZone !== null) {
+        issue("allDay", "An all-day entry has a date only.");
+      }
+      return;
+    }
+    if (v.date !== null) issue("date", "A timed entry has a start and an end, not a date.");
+    if (v.startsAtLocal === null || v.endsAtLocal === null || v.timeZone === null) {
+      return issue("startsAtLocal", "Choose the start, the end and the time zone.");
+    }
+    if (!validZone(v.timeZone)) return issue("timeZone", "Choose a time zone.");
+    const start = wallTimeToUtc(v.startsAtLocal, v.timeZone) as Date;
+    const end = wallTimeToUtc(v.endsAtLocal, v.timeZone) as Date;
+    if (end <= start) issue("endsAtLocal", "The end must be after the start.");
+  });
+export type CalendarEntryInput = z.infer<typeof CalendarEntryInputSchema>;
+
+export interface CalendarEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly note: string;
+  readonly scope: CalendarEntryScope;
+  readonly orgUnitId: string | null;
+  readonly orgUnitPath: readonly string[];
+  readonly chapterId: string | null;
+  /** All-day entries only: a calendar date, never an instant. */
+  readonly day: string | null;
+  readonly startsAt: Date | null;
+  readonly endsAt: Date | null;
+  readonly timeZone: string | null;
+}
+
+/** What is stored, from a validated input; `orgUnitPath` is the unit's path (scope "unit"). */
+export function entryFields(
+  input: CalendarEntryInput,
+  orgUnitPath: readonly string[],
+): Omit<CalendarEntry, "id"> {
+  const timed = !input.allDay;
+  return {
+    title: input.title,
+    note: input.note,
+    scope: input.scope,
+    orgUnitId: input.scope === "unit" ? input.scopeId : null,
+    orgUnitPath: input.scope === "unit" ? orgUnitPath : [],
+    chapterId: input.scope === "chapter" ? input.scopeId : null,
+    day: input.allDay ? input.date : null,
+    startsAt: timed ? wallTimeToUtc(input.startsAtLocal as string, input.timeZone as string) : null,
+    endsAt: timed ? wallTimeToUtc(input.endsAtLocal as string, input.timeZone as string) : null,
+    timeZone: input.timeZone,
+  };
+}
+
 const dayIn = (instant: Date, timeZone: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone }).format(instant);
 
@@ -44,6 +137,7 @@ export function calendarItems(input: {
   readonly programs: readonly Program[];
   readonly lpj: readonly LpjReport[];
   readonly holidays: readonly Holiday[];
+  readonly entries?: readonly CalendarEntry[];
   readonly zoomCapacity: number;
   /** Chapter names, so a chapter's booking shows who it is for. */
   readonly chapterNames?: ReadonlyMap<string, string>;
@@ -117,6 +211,32 @@ export function calendarItems(input: {
         href: `/lpj/${l.id}`,
         warnings: [],
       })),
+    ...(input.entries ?? []).map((e) => {
+      const timed = e.startsAt !== null && e.endsAt !== null;
+      const clashes = timed
+        ? input.meetings
+            .filter((m) => !m.cancelledAt && m.startsAt < e.endsAt! && e.startsAt! < m.endsAt)
+            .map((m) => `Same time as: ${m.title}`)
+        : [];
+      return {
+        id: `entry:${e.id}`,
+        kind: "entry" as const,
+        title: e.title,
+        start: e.startsAt,
+        end: e.endsAt,
+        day: e.day,
+        href: null,
+        warnings: [
+          ...(timed
+            ? holidayWarning(e.startsAt, e.timeZone as string)
+            : holidayOn.has(e.day as string)
+              ? [`Holiday: ${holidayOn.get(e.day as string)}`]
+              : []),
+          ...clashes,
+        ],
+        ...(e.note && { note: e.note }),
+      };
+    }),
     ...input.holidays.map((h) => ({
       id: `holiday:${h.id}`,
       kind: "holiday" as const,
@@ -170,7 +290,7 @@ export function toIcs(
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//PPIDK Asia-Oseania//Calendar//EN",
+    "PRODID:-//PPIDK Asia dan Oseania//Calendar//EN",
     "CALSCALE:GREGORIAN",
     `X-WR-CALNAME:${escapeText(options.name)}`,
   ];
@@ -189,7 +309,8 @@ export function toIcs(
       lines.push(`DTSTART:${utcStamp(item.start as Date)}`, `DTEND:${utcStamp(item.end as Date)}`);
     }
     lines.push(`SUMMARY:${escapeText(`[${CALENDAR_KIND_LABELS[item.kind]}] ${item.title}`)}`);
-    if (item.warnings.length) lines.push(`DESCRIPTION:${escapeText(item.warnings.join("\n"))}`);
+    const description = [...(item.note ? [item.note] : []), ...item.warnings];
+    if (description.length) lines.push(`DESCRIPTION:${escapeText(description.join("\n"))}`);
     if (item.href) lines.push(`URL:${options.baseUrl}${item.href}`);
     lines.push("END:VEVENT");
   }

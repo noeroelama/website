@@ -46,10 +46,12 @@
   --color-frame: var(--color-brand-950);
 
   --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-light: 300;
   --font-regular: 400;
   --font-medium: 500;
   --font-semibold: 600;
   --font-bold: 700;
+  --font-extrabold: 800;
   --tracking-wide: 0.08em;
 
   --text-xs: 0.75rem;
@@ -162,6 +164,29 @@ a {
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
+}
+
+.ui-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: var(--space-1);
+  background: var(--color-highlight);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.ui-progress[data-pending="true"] {
+  opacity: 1;
+  animation: ui-progress 10s var(--ease-out) forwards;
+}
+
+@keyframes ui-progress {
+  to {
+    transform: scaleX(0.9);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -286,24 +311,205 @@ a {
   color: var(--color-success);
 }
 
-.ui-error-status {
+.ui-error {
+  --ui-error-tint: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-8);
+  min-height: 70vh;
   margin: 0;
-  color: var(--color-accent);
-  font-size: var(--text-5xl);
-  font-weight: var(--font-bold);
-  line-height: var(--leading-5xl);
+  padding: var(--space-12) var(--space-4);
+  background:
+    radial-gradient(
+      circle at 50% 35%,
+      color-mix(in srgb, var(--color-highlight) 22%, transparent),
+      transparent 55%
+    ),
+    var(--color-bg);
+  color: var(--color-text);
+  text-align: center;
 }
 
-.ui-error-reference {
+.ui-error-art {
+  display: grid;
+  place-items: center;
+  width: min(20rem, 76vw);
+  aspect-ratio: 4 / 3;
+  color: var(--color-accent);
+  transform: perspective(40rem) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+  transform-style: preserve-3d;
+  transition: transform var(--duration-base) var(--ease-out);
+  animation: ui-error-in 600ms var(--ease-out) both;
+}
+
+.ui-error-art > * {
+  grid-area: 1 / 1;
+}
+
+.ui-error-code {
+  margin: 0;
+  background: linear-gradient(
+    160deg,
+    var(--color-accent),
+    color-mix(in srgb, var(--color-highlight) 70%, var(--color-accent))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(var(--text-6xl), 22vw, 8.5rem);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-6xl);
+  align-self: start;
+  opacity: 0.3;
+  transform: translateZ(-2rem);
+  user-select: none;
+}
+
+.ui-error-art svg {
+  align-self: end;
+  width: 58%;
+  transform: translateZ(3rem);
+  overflow: visible;
+  animation: ui-error-float 6s ease-in-out infinite;
+}
+
+.ui-error-fill {
+  fill: var(--ui-error-tint);
+}
+
+.ui-error-body {
+  max-width: var(--measure);
+  animation: ui-error-in 600ms 90ms var(--ease-out) both;
+}
+
+.ui-error-eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  line-height: var(--leading-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.ui-error-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-3xl);
+}
+
+.ui-error-message {
+  margin: 0 0 var(--space-6);
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
 }
 
 .ui-error-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-3);
+}
+
+.ui-error .ui-button {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-full);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    translate var(--duration-fast) var(--ease-out);
+}
+
+.ui-error .ui-button:hover {
+  translate: 0 -1px;
+}
+
+.ui-error .ui-button[data-variant="quiet"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+  color: var(--color-text);
+}
+
+.ui-error .ui-button[data-variant="quiet"]:hover {
+  background: var(--color-hover);
+}
+
+.ui-error-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-6) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.ui-error-reference code {
+  overflow-wrap: anywhere;
+}
+
+.ui-error-copy {
+  min-height: var(--size-touch);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+}
+
+.ui-error-live:empty {
+  display: none;
+}
+
+.ui-error-live {
+  flex-basis: 100%;
+}
+
+@media (min-width: 48rem) {
+  .ui-error {
+    grid-template-columns: auto minmax(0, var(--measure));
+    justify-content: center;
+    gap: var(--space-12);
+    text-align: start;
+  }
+  .ui-error-actions,
+  .ui-error-reference {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  body:has(> .ui-error),
+  .ui-error {
+    --color-bg: var(--color-brand-950);
+    --color-surface: color-mix(in srgb, var(--color-white) 6%, var(--color-brand-950));
+    --color-text: var(--color-brand-50);
+    --color-text-muted: color-mix(in srgb, var(--color-brand-50) 74%, transparent);
+    --color-accent: color-mix(in srgb, var(--color-brand-600) 45%, var(--color-brand-200));
+    --color-primary: var(--color-brand-50);
+    --color-on-primary: var(--color-brand-950);
+    --color-border-subtle: color-mix(in srgb, var(--color-white) 18%, transparent);
+    --color-hover: color-mix(in srgb, var(--color-white) 8%, transparent);
+    --color-focus: var(--color-brand-400);
+    color-scheme: dark;
+  }
+}
+
+@keyframes ui-error-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-3);
+  }
+}
+
+@keyframes ui-error-float {
+  50% {
+    translate: 0 calc(var(--space-2) * -1);
+  }
 }
 
 a.ui-button {
@@ -350,4 +556,240 @@ a.ui-button {
   gap: var(--space-2);
   padding: 0;
   list-style: none;
+}
+
+.ui-map {
+  position: relative;
+}
+
+.ui-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 900;
+  background: var(--color-brand-200);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.ui-map__svg:active {
+  cursor: grabbing;
+}
+
+.ui-map__hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.ui-map__country {
+  fill: color-mix(in srgb, var(--color-brand-950) 40%, var(--color-brand-200));
+  stroke: var(--color-brand-200);
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  outline: none;
+  transition:
+    fill 200ms ease,
+    stroke 200ms ease;
+}
+
+.ui-map__country--marked {
+  fill: var(--color-brand-950);
+}
+
+.ui-map__country[data-hover],
+.ui-map__country:focus-visible {
+  fill: color-mix(in srgb, var(--color-brand-600) 60%, var(--color-brand-950));
+}
+
+.ui-map__country[aria-pressed="true"] {
+  fill: var(--color-brand-600);
+}
+
+.ui-map__outline {
+  fill: none;
+  stroke: var(--color-brand-400);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  animation: ui-map-outline 200ms ease;
+}
+
+@keyframes ui-map-outline {
+  from {
+    stroke-opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-map__country,
+  .ui-map__outline {
+    transition: none;
+    animation: none;
+  }
+}
+
+.ui-map__controls {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ui-map__control {
+  width: var(--space-8);
+  height: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: var(--color-brand-950);
+  color: var(--color-brand-50);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  cursor: pointer;
+}
+
+/* Upload in progress (upload.tsx): label, bar, X to cancel. The track is drawn from the text
+   colour, so it shows on dark and light surfaces alike. */
+.ui-upload-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.ui-upload-bar__label {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-upload-bar__track {
+  flex: 1;
+  min-width: 0;
+  height: var(--space-1-5);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  overflow: hidden;
+  appearance: none;
+}
+
+.ui-upload-bar__track::-webkit-progress-bar {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.ui-upload-bar__track::-webkit-progress-value {
+  background: var(--color-highlight);
+  border-radius: var(--radius-full);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.ui-upload-bar__track::-moz-progress-bar {
+  background: var(--color-highlight);
+  border-radius: var(--radius-full);
+}
+
+.ui-upload-bar__cancel {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ui-upload-bar__cancel:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+}
+
+/* Scrollbars (every app): thin rounded thumb, no track. A surface picks the thumb for its
+   background: --scrollbar-on-light (default) or --scrollbar-on-dark. */
+:root {
+  --scrollbar-on-light: color-mix(in srgb, var(--color-brand-950) 30%, transparent);
+  --scrollbar-on-light-hover: color-mix(in srgb, var(--color-brand-950) 50%, transparent);
+  --scrollbar-on-dark: var(--color-panel-line);
+  --scrollbar-on-dark-hover: var(--color-on-panel-muted);
+  --scrollbar-thumb: var(--scrollbar-on-light);
+  --scrollbar-thumb-hover: var(--scrollbar-on-light-hover);
+}
+
+*::-webkit-scrollbar {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+/* The page's own scrollbar floats over the content (PageScrollbar): the browser's column is
+   hidden only while that script runs, so without JavaScript the normal scrollbar stays. */
+html[data-page-scrollbar] {
+  scrollbar-width: none;
+}
+
+html[data-page-scrollbar]::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-page-scrollbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 90;
+  width: 0.75rem;
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  /* a light rim keeps the handle visible where it floats over a dark header or footer */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-white) 45%, transparent);
+  opacity: 0.85;
+  touch-action: none;
+  cursor: default;
+}
+
+.ui-page-scrollbar[hidden] {
+  display: none;
+}
+
+.ui-page-scrollbar:hover,
+.ui-page-scrollbar[data-dragging="true"] {
+  background-color: var(--scrollbar-thumb-hover);
+  opacity: 1;
 }

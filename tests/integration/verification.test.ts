@@ -42,7 +42,7 @@ const stored = {
   signers: [
     {
       name: "Rina",
-      desk: "Sekretaris Jenderal PPIDK Asia-Oseania",
+      desk: "Sekretaris Jenderal PPIDK Asia dan Oseania",
       position: null,
       period: "2026/2027",
       at,
@@ -148,7 +148,7 @@ describe("public verification of letters (D7)", () => {
     fake.docs.delete("periods/p1");
     expect(await verification().view("8F3KM-QRTVW", null)).toMatchObject({
       content: "shown",
-      unitName: "PPIDK Asia-Oseania",
+      unitName: "PPIDK Asia dan Oseania",
       periodName: null,
     });
   });
@@ -339,11 +339,32 @@ describe("certificate pickup (D5-P)", () => {
     expect(result).toMatchObject({ ok: true, sheets: [{ activity: "Activity b5", number: "" }] });
   });
 
+  it("my certificates: an unnumbered batch prints no number", async () => {
+    batch("b5", { sheetNumberTemplate: null });
+    sheet("b5", 1, "h:rina@example.org");
+    expect(await pickup().own({ email: "rina@example.org", emailVerified: true })).toMatchObject([
+      { activity: "Activity b5", number: "" },
+    ]);
+  });
+
   it("no partial matches, no lists: a near address finds nothing", async () => {
     expect(await pickup().lookup({ email: "arif@example.or", captcha: "ok" })).toEqual({
       ok: true,
       sheets: [],
     });
+  });
+
+  it("my certificates: only by the verified e-mail, a cancelled batch is listed without a download", async () => {
+    const own = (email: string | null, emailVerified = true) =>
+      pickup().own({ email, emailVerified });
+    const sheets = await own("  Arif@Example.org ");
+    expect(sheets.map((s) => [s.activity, s.cancelled, s.href])).toEqual([
+      ["Activity b1", false, "https://admin.example.org/certificates/pickup?code=B1AAA-AAAA1"],
+      ["Activity b2", true, null],
+    ]);
+    expect(await own("arif@example.org", false)).toEqual([]);
+    expect(await own(null)).toEqual([]);
+    expect(await own("other-person@example.org")).toEqual([]);
   });
 
   it("refuses a failed captcha before reading anything, and a malformed e-mail", async () => {

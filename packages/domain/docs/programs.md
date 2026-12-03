@@ -209,14 +209,21 @@ Code: `src/programs/report.ts` (pure maths), `packages/db/src/sql/programs.ts`
   `infrastructure/scripts/import-ppidk-programs.mjs --dir <tsv folder> [--files <downloaded PPIDK
 PDFs>] [--apply]` (dry run by default, writes `import-programs-report.json`). Run it after the
   people import (it refuses otherwise) and after freezing the PPIDK proker and finance screens.
-  Tables: `users`, `org_units`, `objectives`, `key_results`, `programs`, `program_members`,
+  Tables: `users`, `org_units`, `objectives`, `key_results`, `programs`, `key_result_program`,
+  `program_revisions`, `program_members`,
   `program_milestones`, `program_checkins`, `program_reports`, `keuangan_pengajuan`,
   `keuangan_transaksi`. Ids come from PPIDK (`ppidk-objective-<id>`, `ppidk-keyresult-<id>`,
   `ppidk-program-<id>`, `ppidk-milestone-<id>`; check-ins `{programId}_{weekStartUtc}`; the LPJ
   is `lpjReports/{programId}`).
-- Step 13.1 changes to the programme import are only partly done here: `draf` → draft and the
-  single `key_result_id` → `keyResultIds: [id]`. The `key_result_program` table,
-  `program_revisions` and `programs.created_by_user_id` are left for step 16.4.
+- Key results come from the pivot `key_result_program` (a programme may support several; the
+  old `programs.key_result_id` column is gone, so it is not read). A link to a key result or
+  programme that was not imported is reported. `programs.created_by_user_id` becomes `createdBy`
+  (`ppidk` when empty).
+- `program_revisions` (`menunggu` → pending, `disetujui` → approved, `ditolak` → rejected) become
+  `programRevisions/ppidk-revision-<id>` with their plan changes in the platform's names
+  (`name`, `goal`, `org_unit_id`, `planned_start`, `planned_end`, `key_results`,
+  `budget_estimate` + `budget_currency` → one budget line). A changed column the platform does not
+  keep is reported; a revision left with no importable change is reported and skipped.
 - Statuses: `draf` → draft, `usulan` → proposed, `disetujui` → approved, `berjalan` → running, `selesai` →
   finished, `dibatalkan` → cancelled; key result direction `naik` → up, `turun` → down; LPJ
   `diajukan` → submitted, `revisi` → returned, `disetujui` → approved.

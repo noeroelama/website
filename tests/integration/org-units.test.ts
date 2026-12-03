@@ -78,7 +78,7 @@ describe("organisation structure (org units)", () => {
     ).toEqual({ ok: false, error: "forbidden" });
     const koor = await create("Koordinator", "koor", null, "sekretaris_jenderal");
     const media = await create("Direktorat Media", "MED", koor);
-    const design = await create("Bidang Desain", "MED-DSN", media, "bidang");
+    const design = await create("Bidang Desain", "MED-DSN", media, "biro");
     expect(await units.get(design)).toMatchObject({
       code: "MED-DSN",
       parentId: media,
@@ -159,8 +159,8 @@ describe("organisation structure (org units)", () => {
     const koor = await create("Koordinator", "KOOR", null, "sekretaris_jenderal");
     const sekjen = await create("Sekretaris Jenderal", "SEKJEN", koor, "sekretaris_eksekutif");
     const media = await create("Direktorat Media", "MED", koor);
-    const design = await create("Bidang Desain", "MED-DSN", media, "bidang");
-    const staffUnit = await create("Staf Desain", "MED-DSN-S", design, "staf");
+    const design = await create("Bidang Desain", "MED-DSN", media, "biro");
+    const staffUnit = await create("Staf Desain", "MED-DSN-S", design, "biro");
 
     expect(
       await actions().move(...as(secretary))({ id: media, version: 1, parentId: design }),

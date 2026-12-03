@@ -34,7 +34,7 @@ export type Letterhead = z.infer<typeof LetterheadSchema>;
 
 export const DEFAULT_LETTERHEAD: Letterhead = LetterheadSchema.parse({
   parentName: "PERHIMPUNAN PELAJAR INDONESIA DUNIA",
-  mainName: "PPIDK ASIA-OSEANIA",
+  mainName: "PPIDK ASIA DAN OSEANIA",
 });
 
 export const ORGANISATION_TIME_ZONE = "Asia/Jakarta";

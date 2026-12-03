@@ -2,10 +2,11 @@
   "extends": "./packages/config/tsconfig/node.json",
   "compilerOptions": {
     "noEmit": true,
+    "lib": ["ES2023", "DOM"],
     "types": ["node"],
     "allowJs": true,
     "checkJs": true
   },
   "include": ["tests/**/*.ts", "scripts/**/*.mjs", "vitest.config.ts", "playwright.config.ts"],
-  "exclude": ["node_modules", "tests/unit/browser"]
+  "exclude": ["node_modules"]
 }

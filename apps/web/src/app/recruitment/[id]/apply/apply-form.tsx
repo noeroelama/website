@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { SEAT_WORDS, type AppointmentSeat } from "@website/domain/organizations";
 import type { AnswerValue, Question } from "@website/domain/forms";
 import { FormFields } from "@/components/form-fields";
+import { UploadBar } from "@website/ui";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { answersFrom, valuesFrom, type FieldValues } from "@/lib/form-answers";
+import { useUpload } from "@/lib/use-upload";
 import type { ApplyResult } from "@/server/recruitment";
 import { saveApplicationDraftAction } from "../actions";
 
@@ -54,6 +56,7 @@ export function ApplyForm(props: {
   const [errors, setErrors] = useState<Readonly<Record<string, string>>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const sending = useUpload();
 
   const chosen = choices.filter(Boolean);
   const needsPortfolio = props.units.some((u) => u.portfolioRequired && chosen.includes(u.id));
@@ -121,15 +124,16 @@ export function ApplyForm(props: {
         return;
       }
       const query = questionId ? `?question=${encodeURIComponent(questionId)}` : "";
-      const response = await fetch(`/api/recruitment/${props.recruitmentId}/portfolio${query}`, {
-        method: "POST",
-        body: file,
-        headers: {
-          "Content-Type": "application/pdf",
-          "X-File-Name": encodeURIComponent(file.name),
+      setMessage(null); // the upload bar takes over
+      const response = await sending.send(
+        `/api/recruitment/${props.recruitmentId}/portfolio${query}`,
+        file,
+        {
+          contentType: "application/pdf",
+          headers: { "X-File-Name": encodeURIComponent(file.name) },
         },
-      });
-      const body = (await response.json()) as { ok?: boolean; name?: string; error?: string };
+      );
+      const body = response.data as { ok?: boolean; name?: string; error?: string };
       if (body.ok && body.name) {
         const name = body.name;
         if (questionId === null) setPortfolio(name);
@@ -244,6 +248,7 @@ export function ApplyForm(props: {
           {t.steps.review}
         </button>
       </div>
+      <UploadBar upload={sending} label={t.uploading} />
       {message && (
         <p role="status" className="ui-message">
           {message}

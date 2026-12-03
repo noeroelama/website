@@ -25,9 +25,11 @@ export const ADMIN_UPLOAD_PRESETS = {
   newsletter: "newsletter.edit",
   gallery: "gallery.edit",
   logo: "organizations.edit",
+  scenery: "organizations.edit",
   cabinet: "structure.edit",
   ktm: "members.edit",
   letterhead: "letter_types.edit",
+  welcome: "public_page.edit",
 } as const satisfies Partial<Record<ImagePresetName, PagePermission>>;
 type AdminPreset = keyof typeof ADMIN_UPLOAD_PRESETS;
 const isAdminPreset = (name: string): name is AdminPreset =>

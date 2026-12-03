@@ -6,6 +6,32 @@ type Op = "==" | "in" | "array-contains" | "array-contains-any" | "<" | "<=" | "
 type Direction = "asc" | "desc";
 type Runner = Pick<PoolConnection, "query">;
 
+/** Times a database call. The apps set it at start-up from `@website/observability/tracing` (step 17.1). */
+export type QueryTrace = <T>(label: string, run: () => Promise<T>) => Promise<T>;
+let queryTrace: QueryTrace = (_label, run) => run();
+export const setQueryTrace = (next: QueryTrace): void => {
+  queryTrace = next;
+};
+
+/** "db select events": operation and table only, never a value. */
+export function sqlLabel(sql: unknown): string {
+  if (typeof sql !== "string") return "db query";
+  const match = /^\s*(select|insert|update|delete|create)\b[\s\S]*?`(\w+)`/i.exec(sql);
+  const operation = /^\s*(\w+)/.exec(sql)?.[1]?.toLowerCase();
+  return match ? `db ${match[1]?.toLowerCase()} ${match[2]}` : `db ${operation ?? "query"}`;
+}
+
+const timed = new WeakSet<object>();
+/** Wraps `query` of a pool or connection once, however often a pooled connection is handed out. */
+export function withQueryTrace<R extends Runner>(runner: R, trace: QueryTrace = queryTrace): R {
+  if (timed.has(runner)) return runner;
+  timed.add(runner);
+  const query = runner.query.bind(runner) as (...args: unknown[]) => Promise<unknown>;
+  (runner as { query: unknown }).query = (sql: unknown, ...rest: unknown[]) =>
+    trace(sqlLabel(sql), () => query(sql, ...rest));
+  return runner;
+}
+
 export class StoredTimestamp {
   private readonly ms: number;
   constructor(ms: number) {
@@ -400,7 +426,7 @@ const ATTEMPTS = 5;
 async function runTransaction<T>(engine: Engine, fn: (tx: Transaction) => Promise<T>): Promise<T> {
   await engine.ready();
   for (let attempt = 1; ; attempt++) {
-    const connection = await engine.pool.getConnection();
+    const connection = withQueryTrace(await engine.pool.getConnection());
     try {
       await connection.beginTransaction();
       const tx = new Transaction(connection);
@@ -465,6 +491,7 @@ export function getDatabase(config: DatabaseConfig): Database {
     charset: "utf8mb4",
     timezone: "Z",
   });
+  withQueryTrace(pool as unknown as Runner);
   let ready: Promise<void> | null = null;
   const engine: Engine = {
     pool,

@@ -1,9 +1,10 @@
 import type { FeaturedImage } from "@website/domain/content";
-import type {
-  Chapter,
-  ChapterRegion,
-  ChapterRisk,
-  SocialLink,
+import {
+  chapterRegion,
+  type Chapter,
+  type ChapterRegion,
+  type ChapterRisk,
+  type SocialLink,
 } from "@website/domain/organizations";
 
 export interface ChapterItem {
@@ -12,8 +13,7 @@ export interface ChapterItem {
   name: string;
   slug: string;
   countryCode: string;
-  region: ChapterRegion | null;
-  mapNo: number | null;
+  region: ChapterRegion;
   country: string;
   timezone: string;
   utcOffset: string;
@@ -27,9 +27,12 @@ export interface ChapterItem {
   website: string | null;
   email: string | null;
   instagram: string | null;
+  facebook: string | null;
+  x: string | null;
+  youtube: string | null;
+  linkedin: string | null;
   socials: SocialLink[];
-  latitude: number;
-  longitude: number;
+  scenery: FeaturedImage | null;
   memberCount: number;
   conditions: string[];
   risk: ChapterRisk;
@@ -51,8 +54,7 @@ export function toChapterItem(c: Chapter): ChapterItem {
     name: c.name,
     slug: c.slug,
     countryCode: c.countryCode,
-    region: c.region,
-    mapNo: c.mapNo,
+    region: chapterRegion(c.countryCode),
     country: regionNames.of(c.countryCode) ?? c.countryCode,
     timezone: c.timezone,
     utcOffset: utcOffset(c.timezone),
@@ -66,9 +68,12 @@ export function toChapterItem(c: Chapter): ChapterItem {
     website: c.website,
     email: c.email,
     instagram: c.instagram,
+    facebook: c.facebook,
+    x: c.x,
+    youtube: c.youtube,
+    linkedin: c.linkedin,
     socials: [...c.socials],
-    latitude: c.latitude,
-    longitude: c.longitude,
+    scenery: c.scenery,
     memberCount: c.memberCount,
     conditions: [...c.conditions],
     risk: c.risk,

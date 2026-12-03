@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createSqlFormStore, createSqlFormWebStore } from "@website/db/sql";
+import {
+  createSqlCommitteeStore,
+  createSqlFormStore,
+  createSqlFormWebStore,
+} from "@website/db/sql";
+import { RuleViolationError } from "@website/domain/shared";
 import { normalizePermissions, type Principal } from "@website/permissions";
 import { createFormActions } from "../../apps/admin/src/server/forms";
 import { createFormSubmission, createPublicFormReader } from "../../apps/web/src/server/forms";
@@ -286,6 +291,43 @@ describe("missing or malformed data", () => {
       issues: ["Add at least one question."],
     });
   });
+
+  it("only a published form has a public token to register an event on", async () => {
+    const { id, publicToken } = await published();
+    const draft = await actions().save(...as(owner))({ ...formInput(), version: null });
+    if (!draft.ok) throw new Error(JSON.stringify(draft));
+    expect(await web.tokenOf(id)).toBe(publicToken);
+    expect(await web.tokenOf(draft.data.id)).toBeNull();
+    expect(await web.tokenOf("missing")).toBeNull();
+    expect(await web.tokenOf("a/b")).toBeNull();
+  });
+
+  it("a guest answer can run another write in the same transaction", async () => {
+    const { id, publicToken } = await published();
+    const ids = await questionIds(id);
+    const saved: unknown[] = [];
+    const outcome = await web.submit(
+      publicToken,
+      1,
+      { [ids[0]!]: "Ari", [ids[1]!]: "Good" },
+      clock,
+      { user: null, guest: guestOf },
+      (_tx, result) => Promise.resolve(void saved.push(result)),
+    );
+    expect(outcome).toEqual({ ok: true });
+    expect(saved).toEqual([{ formId: id, version: 1, responseId: null }]);
+  });
+
+  it("does not hide an unexpected failure behind a form error", async () => {
+    const failing = createFormSubmission({
+      submit: () => Promise.reject(new Error("database down")),
+      captcha,
+      now: () => clock,
+    });
+    await expect(
+      failing(null, { token: "token", version: 1, answers: {}, captcha: "human" }),
+    ).rejects.toThrow("database down");
+  });
 });
 
 describe("responses and export (forms.responses, forms.export)", () => {
@@ -452,6 +494,69 @@ describe("who may answer (10.3)", () => {
     clock = new Date("2027-01-01T00:00:00Z");
     await actions().close(...as(owner))({ id, version: (await store.get(id))?.version ?? 0 });
     expect(await answerNow(publicToken, ids, ari)).toEqual({ ok: false, error: "closed" });
+  });
+
+  it("a committee evaluation form takes answers only from the committee, inside its window (N1.7)", async () => {
+    seed();
+    const { id, publicToken } = await published({ respondents: "account" });
+    const ids = await questionIds(id);
+    const committees = createSqlCommitteeStore(fake.db as unknown as Db);
+    fake.docs.set("eventCommittees/ev1", {
+      divisions: [],
+      members: [{ userId: "u1", name: "", divisionId: "x", seat: "member" }],
+      committeeEvalFormId: id,
+      committeeEvalOpensAt: new Date("2026-10-19T00:00:00Z"),
+      committeeEvalClosesAt: new Date("2026-10-30T00:00:00Z"),
+      version: 1,
+    });
+    // The same hook as apps/web/src/server/forms-wiring.ts.
+    const gated = (user: Signed) =>
+      createFormSubmission({
+        submit: (token, version, answers, now, who) =>
+          web.submit(token, version, answers, now, who, async (tx, saved) => {
+            const refused = await committees.refuseCommitteeAnswer(
+              tx,
+              saved.formId,
+              who.user?.uid ?? null,
+              now,
+            );
+            if (refused) throw new RuleViolationError("committee only");
+          }),
+        captcha,
+        now: () => clock,
+      })(user, {
+        token: publicToken,
+        version: 1,
+        answers: { [ids[0]!]: "x", [ids[1]!]: "Good" },
+        captcha: "human",
+      });
+    expect(await gated(budi)).toEqual({ ok: false, error: "committee" });
+    expect(responses()).toHaveLength(0);
+    expect(await gated(ari)).toEqual({ ok: true });
+    expect(responses()).toEqual([`formResponses/${id}_u1`]);
+    clock = new Date("2026-11-05T00:00:00Z");
+    expect(await gated(ari)).toEqual({ ok: false, error: "committee" });
+  });
+
+  it("the answer window also closes account and officers forms (N2.1)", async () => {
+    seed();
+    appoint("u1");
+    for (const respondents of ["account", "officers"]) {
+      const { id, publicToken } = await published({
+        respondents,
+        opensAt: "2026-10-21T00:00:00.000Z",
+        closesAt: "2026-10-22T00:00:00.000Z",
+      });
+      const ids = await questionIds(id);
+      clock = new Date("2026-10-20T05:00:00Z");
+      expect(await answerNow(publicToken, ids, ari)).toEqual({ ok: false, error: "closed" });
+      expect(await reader(ari)(publicToken)).toMatchObject({ state: "upcoming" });
+      clock = new Date("2026-10-21T10:00:00Z");
+      expect(await answerNow(publicToken, ids, ari)).toEqual({ ok: true });
+      clock = new Date("2026-10-23T00:00:00Z");
+      expect(await answerNow(publicToken, ids, ari)).toEqual({ ok: false, error: "closed" });
+      expect(await reader(ari)(publicToken)).toMatchObject({ state: "closed" });
+    }
   });
 
   it("officers forms refuse accounts without an active seat in the active period", async () => {

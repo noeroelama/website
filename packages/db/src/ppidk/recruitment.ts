@@ -10,9 +10,15 @@ import {
   APPLICATION_STATUSES,
   applicationId,
   revisionDocId,
+  assessmentId,
   holdsSeat,
+  interviewKey,
+  NO_RELATION,
   seatCounterId,
+  WaGroupSchema,
   type ApplicationStatus,
+  type Recommendation,
+  type RubricAspect,
 } from "@website/domain/recruitment";
 import type { PlannedWrite, TsvRow } from "./people";
 
@@ -28,6 +34,7 @@ export const PPIDK_RECRUITMENT_TABLES = [
   "application_revisions",
   "interview_slots",
   "interviews",
+  "interview_assessments",
   "personality_results",
 ] as const;
 export type PpidkRecruitmentTables = Readonly<
@@ -66,6 +73,15 @@ const FORM_STATUS: Readonly<Record<string, FormStatus>> = {
 
 const RESPONDENT_NAME = "q_respondentname";
 const RESPONDENT_EMAIL = "q_respondentemail";
+
+const RECOMMENDATION: Readonly<Record<string, Recommendation>> = {
+  sangat: "strongly_recommended",
+  ya: "recommended",
+  ragu: "unsure",
+  tidak: "not_recommended",
+};
+// The platform has no position on a choice or an offer: the seat is set when the offer is made.
+const NO_POSITIONS = "the platform sets the seat when it makes the offer";
 
 const at = (value: string | null | undefined) => (value ? new Date(`${value}Z`) : null);
 const json = <T>(value: string | null | undefined, fallback: T): T => {
@@ -318,6 +334,41 @@ export function mapPpidkRecruitment(
         reason: `pact template is a file (${r["pakta_template_path"]}): set its link on the Recruitment page`,
       });
     }
+    const rubric = json<unknown>(r["interview_rubric"], []);
+    const rubricOk =
+      Array.isArray(rubric) &&
+      rubric.every(
+        (a: Partial<RubricAspect>) =>
+          typeof a.key === "string" &&
+          typeof a.label === "string" &&
+          typeof a.weight === "number" &&
+          a.weight >= 1 &&
+          a.weight <= 5,
+      );
+    if (!rubricOk) {
+      skipped.push({
+        table: "recruitments",
+        id: r["id"] ?? "",
+        reason: "interview rubric not imported (unreadable): the default rubric applies",
+      });
+    }
+    const group = r["wa_group_id"]
+      ? WaGroupSchema.safeParse({ id: r["wa_group_id"], name: r["wa_group_name"] ?? "" })
+      : null;
+    if (group && !group.success) {
+      skipped.push({
+        table: "recruitments",
+        id: r["id"] ?? "",
+        reason: `WhatsApp group ${r["wa_group_id"]} not imported: set it on the Recruitment page`,
+      });
+    }
+    if (r["asks_position"] === "1") {
+      skipped.push({
+        table: "recruitments",
+        id: r["id"] ?? "",
+        reason: `positions are not imported (${NO_POSITIONS})`,
+      });
+    }
     set(`recruitments/${recruitmentId}`, {
       periodId: id("period", r["period_id"]),
       title: (form["title"] ?? "").slice(0, 160),
@@ -337,6 +388,10 @@ export function mapPpidkRecruitment(
       formId: id("form", r["form_id"]),
       formVersion: Number(versionsOf.get(r["form_id"] ?? "")?.at(-1)?.["version"]),
       pactTemplateUrl: null,
+      personalityTest: r["require_personality_test"] !== "0",
+      documentDeadline: at(r["document_deadline"]),
+      interviewRubric: rubricOk ? rubric : [],
+      waGroup: group?.success ? group.data : null,
       published: form["status"] !== "draft",
       version: 1,
       createdAt: at(r["created_at"]) ?? now,
@@ -377,6 +432,7 @@ export function mapPpidkRecruitment(
     });
   }
 
+  const interviewOf = new Map<string, { appId: string; recruitmentId: string; choiceId: string }>();
   const latestPerPerson = new Map<string, TsvRow>();
   for (const a of [...tables.recruitment_applications].sort(byNumber("id"))) {
     const key = `${a["recruitment_id"] ?? ""}|${a["user_id"] ?? ""}`;
@@ -444,13 +500,31 @@ export function mapPpidkRecruitment(
         resubmittedAt: at(r["resubmitted_at"]),
       });
     });
-    const booking = bookings.find((i) => i["application_id"] === a["id"]);
-    const slot =
-      booking && tables.interview_slots.find((s) => s["id"] === booking["interview_slot_id"]);
-    const bookedUnit = id(
-      "unit",
-      (choices.find((c) => c["id"] === booking?.["choice_id"]) ?? choices[0])?.["org_unit_id"],
-    );
+    // One booking per choice (11.5): the booking's own choice, else the first one.
+    const booked = bookings
+      .filter((i) => i["application_id"] === a["id"])
+      .flatMap((booking) => {
+        const slot = tables.interview_slots.find((s) => s["id"] === booking["interview_slot_id"]);
+        const choice = choices.find((c) => c["id"] === booking["choice_id"]) ?? choices[0];
+        return slot && choice ? [{ booking, slot, unit: id("unit", choice["org_unit_id"]) }] : [];
+      });
+    for (const { booking, unit } of booked) {
+      interviewOf.set(booking["id"] ?? "", { appId, recruitmentId, choiceId: unit });
+    }
+    for (const c of choices.filter((c) => c["position"])) {
+      skipped.push({
+        table: "application_choices",
+        id: c["id"] ?? "",
+        reason: `position ${c["position"]} not imported (${NO_POSITIONS})`,
+      });
+    }
+    if (a["offered_position"]) {
+      skipped.push({
+        table: "recruitment_applications",
+        id: a["id"] ?? "",
+        reason: `position ${a["offered_position"]} not imported (${NO_POSITIONS})`,
+      });
+    }
     const pact = pdf(
       "recruitment_applications",
       a["id"] ?? "",
@@ -480,25 +554,65 @@ export function mapPpidkRecruitment(
             expiresAt: at(a["offer_deadline"]) ?? at(a["offered_at"]) ?? now,
           }
         : null,
-      // one booking per choice (11.5): the booking's own choice, else the first one
-      interviews: slot
-        ? {
-            [bookedUnit]: {
-              slotId: id("slot", slot["id"]),
-              startsAt: at(slot["starts_at"]) ?? now,
-              attendance: booking?.["status"] === "attended" ? "attended" : null,
-              attendanceNote: null,
-            },
-          }
-        : {},
-      interviewChanged: slot && Number(booking?.["perubahan_pelamar"] ?? 0) > 0 ? [bookedUnit] : [],
+      interviews: Object.fromEntries(
+        booked.map(({ booking, slot, unit }) => [
+          unit,
+          {
+            slotId: id("slot", slot["id"]),
+            startsAt: at(slot["starts_at"]) ?? now,
+            attendance: booking["status"] === "attended" ? "attended" : null,
+            attendanceNote: null,
+          },
+        ]),
+      ),
+      interviewChanged: booked
+        .filter(({ booking }) => Number(booking["perubahan_pelamar"] ?? 0) > 0)
+        .map(({ unit }) => unit),
       pacts: pact ? [pact] : [],
       pactNote: a["pakta_rejection_note"] ?? null,
-      appointmentId: null,
+      appointmentId: a["appointment_id"] ? id("appointment", a["appointment_id"]) : null,
       submittedAt: at(a["submitted_at"]),
       version: 1,
       createdAt: at(a["created_at"]) ?? now,
       updatedAt: now,
+    });
+  }
+
+  for (const v of tables.interview_assessments) {
+    const interview = interviewOf.get(v["interview_id"] ?? "");
+    const owner = uid(v["user_id"]);
+    const recommendation = RECOMMENDATION[v["recommendation"] ?? ""];
+    if (!interview || !owner || !recommendation) {
+      skipped.push({
+        table: "interview_assessments",
+        id: v["id"] ?? "",
+        reason: !interview
+          ? "interview not imported"
+          : !owner
+            ? "unknown user"
+            : `recommendation ${v["recommendation"] ?? ""}`,
+      });
+      continue;
+    }
+    const key = interviewKey(interview.appId, interview.choiceId);
+    const when = at(v["submitted_at"]) ?? now;
+    set(`interviewAssessments/${assessmentId(key, owner)}`, {
+      interviewKey: key,
+      applicationId: interview.appId,
+      recruitmentId: interview.recruitmentId,
+      choiceId: interview.choiceId,
+      uid: owner,
+      rubric: json<Array<Partial<RubricAspect>>>(v["rubric"], []).map((a) => ({
+        key: a.key,
+        label: a.label,
+        weight: a.weight,
+      })),
+      scores: json<Record<string, number>>(v["scores"], {}),
+      recommendation,
+      note: v["note"] ?? "",
+      relation: v["conflict_declared"] === "1" ? (v["conflict_note"] ?? "") : NO_RELATION,
+      createdAt: when,
+      updatedAt: when,
     });
   }
 

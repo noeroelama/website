@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "zod": "4.6.5",
+    "zod": "4.6.7",
     "sanitize-html": "2.18.1"
   },
   "devDependencies": {
